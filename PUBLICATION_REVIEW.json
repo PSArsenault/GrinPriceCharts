@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-04",
+  "version": "0.7.4-beta.1",
+  "archive": "GrinPriceGraph-0.7.4-beta.1.zip",
+  "package_sha256": "6002628d2c780c472bf448bdbd75c03477ae9850f492510a04caec1f08f02d46",
+  "review_record": "RELEASING.md",
+  "tests": "Packaged Lua 5.4 and 5.1: history, providers, UI passed",
+  "unresolved_findings": []
+}
