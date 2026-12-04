@@ -47,3 +47,15 @@ Checked the [CurseForge moderation policy](https://support.curseforge.com/suppor
 | 04-expanded.png | 67b808ef361a5aa23277ed0d849619cfbe8ba1015c17a48c56be14c86cca0160 |
 | 05-sources-and-history.png | 0519b55359aa3911166a99b41992fefdb6755217b5a0cdc1ba829ce7d60cfae7 |
 | 06-appearance-and-shortcut.png | 7af91392942f47ece49f0aac5c5b786a78f3d2eb0c3fc3e7f5a502257b530cc8 |
+
+## Beta publication review for 0.7.10-beta.3
+
+Reviewed on December 4, 2026. The runtime revision is `4305b04bddf8ce1cd0052980c7ff390a6b7903d6`. The reviewed archive is `GrinPriceCharts-0.7.10-beta.3.zip`, SHA-256 `d1285fe2edd2350318f3473b9580d4328632467f9eb35bb23aea1ceb6aad75df`. The target is CurseForge Beta for WoW Forever 1.60.1.
+
+Checked the [CurseForge Moderation Policies, revised October 22, 2026](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies), the [Blizzard UI Add-On Development Policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534), the [Blizzard EULA](https://www.blizzard.com/en-us/legal/simple/2c72a35c-bf1b-4ae6-99ec-80624e1b429c/blizzard-end-user-license-agreement) and the [Blizzard legal FAQ](https://www.blizzard.com/en-us/legal/28d5ebbf-c245-4408-8ba9-043dd5f056bf/legal-faq). Checked the English project name and description against the release scope, GitHub support links, changelog and project media. The existing original 400 × 400 avatar and author-supplied gameplay gallery are unchanged. The gallery documents the addon's functionality and includes views from the earlier UI. No new promotional media accompanies this upload.
+
+Inspected the ZIP entries, packaged manifest, license and release notes. Both packaged Lua 5.1 and 5.4 test runs passed. The project distributes readable code for free. It includes no ads, paid features, external game controls, credentials, SavedVariables or test dependencies. No outstanding issue was identified in this review.
+
+The import and export feature transfers data through the player's clipboard on request. Graphs read local provider prices and user-initiated auction results. The packaged tests exercised name lookup, command aliases, history, providers, settings and two-PC transfers with 10,000 items on both Lua versions.
+
+Rebuilt the 20,534-name English index from BetterBags - Forever v0.4.2 and matched its bytes against the packaged source. The upstream addon identifies M05final as its author and includes the MIT license. The copyright notice and full MIT terms appear in `GrinPrices/ItemNames.lua`, with the license exception in `GrinPrices/LICENSE.txt`. Blizzard item names and IDs identify items for interoperability. The ZIP includes no third-party textures, game descriptions or market data. [Upstream project and license](https://www.curseforge.com/wow/addons/betterbags-forever/license)
