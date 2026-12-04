@@ -9,6 +9,7 @@ on:
       - '.github/workflows/release.yml'
       - 'release.py'
       - 'test_*.py'
+      - 'PUBLICATION_REVIEW.json'
 
 permissions:
   contents: read
