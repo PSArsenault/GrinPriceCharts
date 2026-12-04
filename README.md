@@ -35,3 +35,7 @@ Report bugs through [GitHub Issues](https://github.com/PSArsenault/GrinPriceGrap
 See [CHANGELOG.md](CHANGELOG.md) for the complete development history and [RELEASING.md](RELEASING.md) for release channels.
 
 GrinPriceGraph is an independent addon and is not affiliated with Blizzard, TradeSkillMaster or Auctionator.
+
+## Report a problem or request help
+
+Use the [issue forms](https://github.com/PSArsenault/GrinPriceGraph/issues/new/choose) for bugs, feature requests and questions. See [support guidance](.github/SUPPORT.md) for details and privacy precautions. CurseForge comments are for casual feedback.
