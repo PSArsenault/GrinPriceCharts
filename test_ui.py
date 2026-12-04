@@ -169,3 +169,5 @@ hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPrice
 SlashCmdList.GRINPRICES('settings')
 ''')
 print('PASS: graph UI, docking, standalone links, click shortcut, settings controls and history-preserving defaults')
+
+l.execute("assert(SLASH_GRINPRICES1 == '/grinpricecharts' and SLASH_GRINPRICES5 == '/grinpricegraph' and SLASH_GRINPRICES6 == '/gpc')")

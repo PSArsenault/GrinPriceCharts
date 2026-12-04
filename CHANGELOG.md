@@ -2,6 +2,10 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## Unreleased
+
+Renamed to GrinPriceCharts. Updated project and support links; retained existing settings and command aliases. Added /gpc and /grinpricecharts.
+
 ## 0.7.4 — First public beta
 
 - Package the current feature set for public beta testing on WoW Forever 1.60.1.
@@ -64,10 +68,10 @@ The early versions below were local development builds. Dates group the December
 - Guard cached docking targets and restoration when a frame becomes inaccessible.
 - Add regression coverage for forbidden-frame errors.
 
-## 0.4.1 — GrinPriceGraph name
+## 0.4.1 — GrinPriceCharts name
 
-- Rename the displayed addon and window to GrinPriceGraph while retaining `GrinPrices` saved data compatibility.
-- Add `/grinpricegraph`, `/grinprice` and `/gringraph`; retain `/grinprices`.
+- Rename the displayed addon and window to GrinPriceCharts while retaining `GrinPrices` saved data compatibility.
+- Add `/grinpricecharts`, `/grinprice` and `/gringraph`; retain `/grinprices`.
 - Widen title spacing for the new name.
 
 ## 0.4.0 — Selling and detachable graphs

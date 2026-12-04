@@ -18,7 +18,7 @@ function H.CreateSettings()
     local body=CreateFrame('Frame',nil,scroll); body:SetSize(620,700)
     scroll:SetScrollChild(body)
     scroll:SetScript('OnSizeChanged',function(self) body:SetWidth(math.max(420,self:GetWidth())) end)
-    label(body,'GrinPriceGraph',18,-16,'GameFontNormalLarge')
+    label(body,'GrinPriceCharts',18,-16,'GameFontNormalLarge')
     label(body,'Your local price history, at the auction house or anywhere else.',18,-44)
     local function section(title,y,height)
         local card=CreateFrame('Frame',nil,body,'BackdropTemplate')
@@ -86,7 +86,7 @@ function H.CreateSettings()
     label(body,'Restoring defaults keeps your price history and saved window position.',20,-774)
     panel:SetScript('OnShow',refresh)
     if Settings and Settings.RegisterCanvasLayoutCategory then
-        category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceGraph')
+        category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')
         Settings.RegisterAddOnCategory(category)
     end
 end

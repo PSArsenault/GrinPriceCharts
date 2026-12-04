@@ -1,6 +1,6 @@
 Copyright (c) 2026 Grinikth. All rights reserved.
 
-You may download, install and use GrinPriceGraph for personal gameplay.
+You may download, install and use GrinPriceCharts for personal gameplay.
 Redistribution, publication of modified versions, and reuse of its code or
 original artwork require prior permission from Grinikth.
 

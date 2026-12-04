@@ -214,7 +214,7 @@ local function create()
         if status then status:SetWidth(math.max(100,self:GetWidth()-25)) end
         if plot then draw() end
     end)
-    label(frame,'GameFontNormal',10,-8,'GrinPriceGraph')
+    label(frame,'GameFontNormal',10,-8,'GrinPriceCharts')
     local close = CreateFrame('Button',nil,frame,'UIPanelCloseButton'); close:SetPoint('TOPRIGHT',-3,-3)
     close:SetScript('OnClick',function() if H.Detached then saveWindow() end; suppressed=true; frame:Hide(); H.RestoreDock() end)
     heading=label(frame,'GameFontHighlight',130,-8); heading:SetWidth(190); heading:SetJustifyH('LEFT')
@@ -429,10 +429,12 @@ events:SetScript('OnEvent',function(_,event,name)
         H.RestoreDock()
     end
 end)
-SLASH_GRINPRICES1='/grinpricegraph'
+SLASH_GRINPRICES1='/grinpricecharts'
 SLASH_GRINPRICES2='/grinprices'
 SLASH_GRINPRICES3='/grinprice'
 SLASH_GRINPRICES4='/gringraph'
+SLASH_GRINPRICES5='/grinpricegraph'
+SLASH_GRINPRICES6='/gpc'
 function H.SetProvider(name)
     if name~='Auto' and name~='TSM' and name~='Auctionator' then return end
     GrinPricesDB.priceProvider=name; nextScan=0
@@ -469,18 +471,18 @@ SlashCmdList.GRINPRICES=function(text)
         local minutes=tonumber(interval)
         if minutes==5 or minutes==15 or minutes==30 or minutes==60 then
             H.SetInterval(minutes)
-            print('|cffffcc55GrinPriceGraph:|r Sampling every '..minutes..' minutes while logged in.')
-        else print('|cffffcc55GrinPriceGraph:|r Use /gringraph interval 5, 15, 30 or 60. Current: '..(H.Interval()/60)..' minutes.') end
+            print('|cffffcc55GrinPriceCharts:|r Sampling every '..minutes..' minutes while logged in.')
+        else print('|cffffcc55GrinPriceCharts:|r Use /gpc interval 5, 15, 30 or 60. Current: '..(H.Interval()/60)..' minutes.') end
         return
     end
     if text=='status' then
         local scan=GrinPricesDB.lastScan
-        print('|cffffcc55GrinPriceGraph:|r '..#H.Catalog..' catalog items; '..(collecting and 'collecting (pauses in combat)' or 'idle'))
+        print('|cffffcc55GrinPriceCharts:|r '..#H.Catalog..' catalog items; '..(collecting and 'collecting (pauses in combat)' or 'idle'))
         if scan then print('Last sweep: '..scan.priced..' items with prices / '..scan.total..' at '..date('%b %d %H:%M',scan.at)..' — '..scan.market) end
         return
     end
     local id=tonumber(text:match('^%s*(%d+)%s*$') or text:match('item:(%d+)'))
     if id then suppressed=false; selectItem(id,text:find('item:',1,true) and text or nil,nil,true)
     elseif selected then suppressed=false; selectItem(selected)
-    else print('|cffffcc55GrinPriceGraph:|r Select an AH item, or use /grinpricegraph itemID (or an item link).') end
+    else print('|cffffcc55GrinPriceCharts:|r Select an AH item, or use /grinpricecharts itemID (or an item link).') end
 end
