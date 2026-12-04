@@ -10,7 +10,7 @@ for f in ['History.lua','Providers.lua']:
 l.execute('''
 GrinPricesDB={}
 assert(H.ReadPrices(1)==nil)
-Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=='GrinPriceGraph'); return 50 end}}}
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=='GrinPriceCharts'); return 50 end}}}
 local low,value,source=H.ReadPrices(1); assert(low==50 and value==nil and source=='Auctionator')
 TSM_API={GetCustomPriceValue=function(key) return key=='DBMarket' and 120 or 100 end}
 local low,_,source=H.ReadPrices(1); assert(low==100 and source=='TSM')

@@ -7,7 +7,7 @@ Canonical source: this repository. The historical `grinprices` workspace is an a
 - `vX.Y.Z` tags on main: stable CurseForge release after review.
 - GitHub beta releases use a `beta-X.Y.Z.N` tag without the stable `v` prefix.
 
-CurseForge project: **1851438**, slug `grinpricegraph`, game version **Forever 1.60.1**. Keep the CurseForge packager disabled to avoid duplicate uploads. The publishing token belongs only in the `CF_API_TOKEN` GitHub Actions secret.
+CurseForge project: **1851438**, slug `grinpricecharts`, game version **Forever 1.60.1**. Keep the CurseForge packager disabled to avoid duplicate uploads. The publishing token belongs only in the `CF_API_TOKEN` GitHub Actions secret.
 
 Before every upload, follow AGENTS.md and re-read the current moderation policy. Run all three tests under Lua 5.4 and Lua 5.1, build with `python release.py --ref beta`, inspect the actual ZIP and record its SHA-256 in PUBLICATION_REVIEW.json. The uploader refuses a package that does not match the review. Update the reviewed hash for other channels or later code changes. This is a review gate, not a legal or moderation guarantee.
 

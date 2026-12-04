@@ -22,7 +22,7 @@ function H.ReadPrices(id,previous)
         if low or value then t={low=low,value=value,source='TSM'} end
     end
     if mode~='TSM' and H.ProviderAvailable('Auctionator') then
-        local low=read(Auctionator.API.v1.GetAuctionPriceByItemID,'GrinPriceGraph',id)
+        local low=read(Auctionator.API.v1.GetAuctionPriceByItemID,'GrinPriceCharts',id)
         if low then a={low=low,source='Auctionator'} end
     end
     -- Neither public price API provides a comparable exact timestamp here.

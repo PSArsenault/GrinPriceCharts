@@ -35,10 +35,10 @@ jobs:
           RELEASE_REF: ${{ github.event_name == 'pull_request' && 'main' || github.ref_name }}
         run: |
           python release.py --ref "$RELEASE_REF"
-          mkdir -p "$RUNNER_TEMP/grinpricegraph-tests"
-          unzip -q dist/*.zip -d "$RUNNER_TEMP/grinpricegraph-tests"
-          cp test_*.py "$RUNNER_TEMP/grinpricegraph-tests/"
-          cd "$RUNNER_TEMP/grinpricegraph-tests"
+          mkdir -p "$RUNNER_TEMP/grinpricecharts-tests"
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/grinpricecharts-tests"
+          cp test_*.py "$RUNNER_TEMP/grinpricecharts-tests/"
+          cd "$RUNNER_TEMP/grinpricecharts-tests"
           python test_history.py
           python test_providers.py
           python test_ui.py
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: validated-package
-          path: dist/GrinPriceGraph-*.zip
+          path: dist/GrinPriceCharts-*.zip
   publish:
     needs: validate
     if: github.event_name == 'push' && (github.ref_name == 'alpha' || github.ref_name == 'beta' || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')))

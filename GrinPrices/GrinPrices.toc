@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: GrinPriceGraph
+## Title: GrinPriceCharts
 ## Notes: Local TSM price history beside the auction house.
 ## Author: Grinikth
 ## Version: 0.7.4
