@@ -1,0 +1,34 @@
+# Release channels
+
+Canonical source: this repository. The historical `grinprices` workspace is an archive; do not develop or publish it independently.
+
+- `main`: validate changes, no automatic CurseForge upload.
+- `alpha` / `beta`: validate, build, then upload the reviewed package to that CurseForge channel.
+- `vX.Y.Z` tags on main: stable CurseForge release after review.
+- GitHub beta releases use a `beta-X.Y.Z.N` tag without the stable `v` prefix.
+
+CurseForge project: **1851438**, slug `grinpricegraph`, game version **Forever 1.60.1**. Keep the CurseForge packager disabled to avoid duplicate uploads. The publishing token belongs only in the `CF_API_TOKEN` GitHub Actions secret.
+
+Before every upload, follow AGENTS.md and re-read the current moderation policy. Run all three tests under Lua 5.4 and Lua 5.1, build with `python release.py --ref beta`, inspect the actual ZIP and record its SHA-256 in PUBLICATION_REVIEW.json. The uploader refuses a package that does not match the review. Update the reviewed hash for other channels or later code changes. This is a review gate, not a legal or moderation guarantee.
+
+The ZIP uses the internal folder `GrinPrices` to preserve users' SavedVariables. An allowlist admits only the TOC, runtime files and license. No caches, prices, credentials, backups or test dependencies are shipped. The initial runtime commit produces beta.1; prerelease counters are based on commits touching GrinPrices and are stable across retries.
+
+After publishing, verify the upload status before retrying: a timeout may still have created a file. Review the project and file moderation status separately.
+
+## Initial publication review — December 4, 2026
+
+Reviewed CurseForge Moderation Policies, revised October 22, 2026:
+https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies
+
+Reviewed Blizzard UI Add-On Development Policy:
+https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534
+
+- Free, readable Lua code; no in-game advertising, payment requests or external gameplay automation. Data collection reads cached prices in bounded batches and pauses in combat. AH data is observed from requests made by the player; the addon does not initiate trades, posting or searches.
+- English name, description and summary explain the function, supported game version and beta limitations. Auction & Economy category; issue tracker and comments available. Description clearly states that online history is not queried and history accumulates locally.
+- Original 400x400 geometric chart-and-coin avatar, drawn from basic shapes; no game logo, extracted texture, third-party illustration or misleading generated gameplay screenshot. No showcase images submitted in this initial beta.
+- Runtime Lua and tests were created for this project. Integration calls external addon APIs without bundling their implementation. License matches the user's GrinMail/GrinHitsplats All Rights Reserved license.
+- Catalog.lua contains only numeric item identifiers selected from locally available item data. It includes no prices, names, textures, source code or market records. The original extraction script and source AppHelper dataset are not distributed. These identifiers are factual references needed for interoperability; no ownership of game identifiers is asserted.
+- Blizzard interface assets are referenced by path and resolved by the client, not copied into the ZIP. No fonts, music, character art or third-party libraries are bundled. Test dependencies remain external and are not shipped.
+- No personal contacts, characters, SavedVariables, account identifiers or authentication material are included. Existing history stays on the user's machine.
+- Source provenance is displayed and source switches are not joined. No claim that Auto always chooses the freshest cache. Auctionator support remains explicitly beta and needs live validation; no claims of comprehensive item coverage or guaranteed account safety.
+- Final artifact hash and version are recorded in PUBLICATION_REVIEW.json after archive inspection. No known unresolved publication blocker identified; this review is not a guarantee of copyright clearance or moderator approval.

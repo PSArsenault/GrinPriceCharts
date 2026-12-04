@@ -1,0 +1,95 @@
+# Changelog
+
+The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
+
+## 0.7.4 — First public beta
+
+- Package the current feature set for public beta testing on WoW Forever 1.60.1.
+- Add GitHub issue reporting, complete development history, public release channels and publication review records.
+- Correct the graph's source caption to identify Auctionator and other recorded sources instead of always saying TSM.
+- Existing `GrinPrices` installation identity and saved history are preserved.
+
+## 0.7.3 — Price appearance
+
+- Choose coin icons or g/s/c letters for axis prices, summaries and tooltips.
+- Optionally display the item icon beside its name, with adjusted heading space.
+- Add Appearance controls and include them in history-preserving defaults.
+
+## 0.7.2 — Tighter maximum
+
+- Keep the Y-axis at zero and place its ceiling 5% above the highest displayed price instead of rounding to a distant price interval.
+
+## 0.7.1 — Graph axes
+
+- Add time/date labels to the X-axis, price labels and subtle horizontal gridlines to the Y-axis.
+- Use fewer labels on compact graphs and reserve space beneath the plot.
+- Always start prices at zero.
+
+## 0.7.0 — Price providers
+
+- Make TSM optional and add Auctionator's public price API.
+- Add Auto, TSM and Auctionator settings with availability indicators.
+- Preserve source identity per observation, retain old history, and stop connecting lines across provider changes.
+- Fall back per item when a provider has no data; keep the previous provider when both have prices and freshness cannot be compared.
+- Add provider failure/fallback tests and scrollable settings.
+
+## 0.6.0 — Settings page
+
+- Add settings for collection interval, default graph range and Ctrl+Shift-click.
+- Show collection status and allow restoring preferences without deleting history.
+- Open settings with `/gringraph`, `/gringraph settings` or `/gringraph options`.
+
+## 0.5.0 — More frequent history
+
+- Replace daily-only storage with configurable 5, 15, 30 or 60-minute snapshots; default to 30 minutes.
+- Add a 24-hour graph view alongside 7/30/90-day views.
+- Condense older data into hourly and daily observations with a 600-point per-item cap.
+- Explain when a single saved point has no connecting line.
+
+## 0.4.4 — Standalone item graphs
+
+- Open linked items outside the AH in a movable, resizable standalone window.
+- Hide Expand/Dock controls outside the AH and restore them on return.
+- Add Ctrl+Shift-click item links in chat or inventory through standard UI hooks.
+- Preserve standalone window position and dimensions.
+
+## 0.4.3 — Selling layout
+
+- Place the selling graph beneath the right-hand listing column, leaving Create Auction clear.
+- Adapt labels to narrower panels and retain right-column alignment when expanded.
+
+## 0.4.2 — Forbidden-frame fix
+
+- Skip forbidden frames before checking visibility or traversing UI children.
+- Guard cached docking targets and restoration when a frame becomes inaccessible.
+- Add regression coverage for forbidden-frame errors.
+
+## 0.4.1 — GrinPriceGraph name
+
+- Rename the displayed addon and window to GrinPriceGraph while retaining `GrinPrices` saved data compatibility.
+- Add `/grinpricegraph`, `/grinprice` and `/gringraph`; retain `/grinprices`.
+- Widen title spacing for the new name.
+
+## 0.4.0 — Selling and detachable graphs
+
+- Support Blizzard selling views as well as buying views.
+- Add downward expansion, detach/dock, dragging and resizing with saved window geometry.
+- Restore the original auction layout when the graph closes or changes docking mode.
+
+## 0.3.0 — Auction integration and variants
+
+- Dock graphs inside Blizzard and TSM auction windows.
+- Track observed random-stat suffix variants separately from base-item TSM estimates.
+- Capture minimum per-item buyout observations from results already requested by the player.
+
+## 0.2.0 — Background collection
+
+- Extend collection to a numeric base-item catalog and newly discovered items.
+- Read cached TSM prices in bounded batches, pause in combat and repeat collection while logged in.
+- Store compact history, separate market/ruleset scopes, prune old data and cap rendered points.
+
+## 0.1.0 — Initial GrinPrices prototype
+
+- Plot locally observed TSM minimum-buyout and market-value prices.
+- Add item selection by auction UI, item ID or link, hover details and multiple time ranges.
+- Save daily observations, skip missing prices and avoid connecting long gaps.

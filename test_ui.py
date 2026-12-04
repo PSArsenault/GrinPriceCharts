@@ -1,0 +1,171 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'test-runtime'))
+from lupa.lua54 import LuaRuntime
+root=Path(__file__).resolve().parent
+l=LuaRuntime(unpack_returned_tuples=True)
+l.execute('''
+unpack=table.unpack or unpack
+frames={}; hooks={}; timers={}; SlashCmdList={}; UISpecialFrames={}
+local methods={}
+function methods:SetPoint(p,r,rp,x,y)
+ if type(r)=='number' then x,y,r,rp=r,rp,self.parent,p end
+ for i,v in ipairs(self.points) do if v[1]==p then self.points[i]={p,r,rp,x or 0,y or 0}; return end end
+ self.points[#self.points+1]={p,r,rp,x or 0,y or 0}
+end
+function methods:GetPoint(i) return unpack(self.points[i]) end
+function methods:GetNumPoints() return #self.points end
+function methods:ClearAllPoints() self.points={} end
+function methods:SetSize(w,h) self.w,self.h=w,h end
+function methods:SetWidth(w) self.w=w end
+function methods:SetHeight(h) self.h=h end
+function methods:GetWidth() return rawget(self,'w') or 600 end
+function methods:GetHeight() return rawget(self,'h') or 300 end
+function methods:GetChildren() return unpack(self.children) end
+function methods:GetParent() return self.parent end
+function methods:SetParent(p) self.parent=p end
+function methods:IsShown() return not rawget(self,'hidden') end
+function methods:IsForbidden() return rawget(self,'forbidden') or false end
+function methods:Hide() self.hidden=true end
+function methods:Show() self.hidden=false end
+function methods:GetFrameStrata() return 'MEDIUM' end
+function methods:GetFrameLevel() return 10 end
+function methods:SetScript(k,f) self.scripts[k]=f end
+function methods:IsObjectType(t) return self.kind==t end
+function methods:SetText(t) self.text=t end
+function methods:GetFontString() return self end
+function methods:SetChecked(value) self.checked=value end
+function methods:GetChecked() return self.checked end
+function methods:CreateFontString() return CreateFrame('FontString',nil,self) end
+function methods:CreateTexture() return CreateFrame('Texture',nil,self) end
+function methods:CreateLine() return CreateFrame('Line',nil,self) end
+setmetatable(methods,{__index=function() return function() end end})
+function CreateFrame(kind,name,parent)
+ local f=setmetatable({kind=kind,parent=parent,points={},children={},scripts={}}, {__index=methods})
+ if parent then parent.children[#parent.children+1]=f end
+ if name then _G[name]=f end
+ frames[#frames+1]=f; return f
+end
+UIParent=CreateFrame('Frame')
+AuctionHouseFrame=CreateFrame('Frame',nil,UIParent)
+local ah=AuctionHouseFrame
+ah.CommoditiesBuyFrame=CreateFrame('Frame',nil,ah)
+local c=ah.CommoditiesBuyFrame
+c.ItemList=CreateFrame('Frame',nil,c); c.ItemList:SetPoint('TOPLEFT',c,'TOPLEFT',0,0); c.ItemList:SetPoint('BOTTOMLEFT',c,'BOTTOMLEFT',0,0)
+c.SetItemIDAndPrice=function() end
+ah.ItemBuyFrame=CreateFrame('Frame',nil,ah); ah.ItemBuyFrame:Hide()
+ah.ItemBuyFrame.SetItemKey=function() end; ah.SelectBrowseResult=function() end
+ah.CommoditiesSellFrame=CreateFrame('Frame',nil,ah); ah.CommoditiesSellFrame:Hide()
+ah.ItemSellFrame=CreateFrame('Frame',nil,ah); ah.ItemSellFrame:Hide()
+ah.CommoditiesSellFrame.SetItem=function() end; ah.ItemSellFrame.SetItem=function() end
+ah.CommoditiesSellList=CreateFrame('Frame',nil,ah)
+ah.CommoditiesSellList:SetPoint('TOPLEFT',ah,'TOPLEFT',0,0)
+ah.CommoditiesSellList:SetPoint('BOTTOMRIGHT',ah,'BOTTOMRIGHT',0,0)
+function hooksecurefunc(obj,name,fn) if type(obj)=='string' then hooks[obj]=name else hooks[name]=fn end end
+function HandleModifiedItemClick() end
+function SetItemRef() end
+function IsControlKeyDown() return ctrl or false end
+function IsShiftKeyDown() return shift or false end
+function time() return 1000000 end
+function date() return 'test date' end
+function debugprofilestop() return 0 end
+function InCombatLockdown() return false end
+function UnitFactionGroup() return 'Horde' end
+function GetRealmName() return 'Normal' end
+function GetCurrentRegion() return 1 end
+Enum={GameRule={HardcoreRuleset=1,PvPRuleset=2,RPRuleset=3}}
+C_GameRules={IsGameRuleActive=function() return false end}
+TSM_API={GetCustomPriceValue=function() return 100 end,IsUIVisible=function() return false end}
+C_Timer={After=function() end,NewTicker=function(_,f) local t={run=f,Cancel=function() end}; timers[#timers+1]=t; return t end}
+C_Item={GetItemInfo=function() return 'Test Item' end}
+GameTooltip={Hide=function() end}
+C_AuctionHouse={}
+''')
+ns=l.table(Catalog=l.table_from([123]))
+for f in ['History.lua','Providers.lua','Variants.lua','Dock.lua','Main.lua']:
+    l.execute((root/'GrinPrices'/f).read_text(),'GrinPrices',ns)
+l.globals().H=ns
+l.execute('''
+local event=frames[#frames].scripts.OnEvent
+event(nil,'ADDON_LOADED','GrinPrices'); event(nil,'PLAYER_LOGIN'); event(nil,'AUCTION_HOUSE_SHOW')
+hooks.SetItemIDAndPrice(AuctionHouseFrame.CommoditiesBuyFrame,123)
+assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesBuyFrame)
+local list=AuctionHouseFrame.CommoditiesBuyFrame.ItemList
+local _,_,_,_,y=list:GetPoint(2); assert(y==138)
+event(nil,'AUCTION_HOUSE_CLOSED')
+local _,_,_,_,restored=list:GetPoint(2); assert(restored==0)
+-- A TSM result scroll container reserves space above the existing purchase footer.
+local host=CreateFrame('Frame',nil,UIParent)
+local scroll=CreateFrame('ScrollFrame',nil,host)
+scroll.TSMSetScript=function() end; scroll:SetSize(800,450)
+scroll:SetPoint('TOPLEFT',host,'TOPLEFT',0,0); scroll:SetPoint('BOTTOMRIGHT',host,'BOTTOMRIGHT',0,0)
+TSM_API.IsUIVisible=function() return true end
+-- Forbidden frames must never be inspected or traversed, even while visible.
+local forbidden=CreateFrame('Frame',nil,UIParent)
+forbidden.forbidden=true
+forbidden.IsShown=function() error('forbidden IsShown called') end
+forbidden.GetChildren=function() error('forbidden subtree traversed') end
+assert(H.Dock(GrinPricesFrame))
+assert(GrinPricesFrame:GetParent()==host)
+local _,_,_,_,offset=scroll:GetPoint(2); assert(offset==138)
+-- A cached result may become forbidden between docking ticks.
+scroll.forbidden=true
+scroll.IsShown=function() error('forbidden cached scroll queried') end
+scroll.ClearAllPoints=function() error('forbidden scroll restored') end
+H.Dock(GrinPricesFrame)
+scroll.forbidden=false; scroll.IsShown=nil; scroll.ClearAllPoints=nil
+-- Recreate the original anchor after simulating the now-inaccessible host.
+scroll:SetPoint('BOTTOMRIGHT',host,'BOTTOMRIGHT',0,0)
+assert(H.Dock(GrinPricesFrame))
+H.RestoreDock(); local _,_,_,_,offset=scroll:GetPoint(2); assert(offset==0)
+TSM_API.IsUIVisible=function() return false end
+AuctionHouseFrame.CommoditiesBuyFrame:Hide(); AuctionHouseFrame.CommoditiesSellFrame:Show()
+assert(H.Dock(GrinPricesFrame))
+assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesSellFrame)
+local point,relative,relativePoint,x,y=GrinPricesFrame:GetPoint(1)
+assert(point=='TOPLEFT' and relative==AuctionHouseFrame.CommoditiesSellList and relativePoint=='BOTTOMLEFT' and y==-8)
+local _,right=GrinPricesFrame:GetPoint(2); assert(right==AuctionHouseFrame.CommoditiesSellList)
+local _,_,_,_,offset=AuctionHouseFrame.CommoditiesSellList:GetPoint(2); assert(offset==138)
+H.Expanded=true; assert(H.Dock(GrinPricesFrame)); assert(GrinPricesFrame:GetHeight()==280)
+local point=GrinPricesFrame:GetPoint(1); assert(point=='TOPLEFT')
+local _,relative=GrinPricesFrame:GetPoint(1); assert(relative==AuctionHouseFrame.CommoditiesSellList)
+H.RestoreDock(); H.Detached=true
+GrinPricesFrame:SetParent(UIParent); GrinPricesFrame:SetSize(800,400)
+assert(H.Dock(GrinPricesFrame) and GrinPricesFrame:GetWidth()==800 and GrinPricesFrame:GetHeight()==400)
+event(nil,'AUCTION_HOUSE_CLOSED'); H.Detached=false
+AuctionHouseFrame:Hide(); TSM_API.IsUIVisible=function() return false end
+SlashCmdList.GRINPRICES('|Hitem:123|h[Test Item]|h')
+assert(H.Detached and GrinPricesFrame:IsShown() and GrinPricesFrame:GetParent()==UIParent)
+local controls={}
+for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
+assert(not controls.Expand:IsShown() and not controls.Detach:IsShown())
+GrinPricesFrame:Hide(); ctrl=true; shift=false
+hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPricesFrame:IsShown())
+shift=true; hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
+GrinPricesFrame:Hide(); hooks.SetItemRef('item:123','|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
+event(nil,'AUCTION_HOUSE_SHOW'); assert(not H.Detached and controls.Expand:IsShown() and controls.Detach:IsShown())
+''')
+l.execute((root/'GrinPrices/Settings.lua').read_text(),'GrinPrices',ns)
+l.execute('''
+Settings={RegisterCanvasLayoutCategory=function() return {GetID=function() return 91 end} end,
+ RegisterAddOnCategory=function() end,OpenToCategory=function(id) assert(id==91) end}
+local panelIndex=#frames+1
+H.CreateSettings(); H.OpenSettings(); frames[panelIndex].scripts.OnShow()
+local controls={}
+for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
+controls['5 min'].scripts.OnClick(); assert(H.Interval()==300)
+controls['Coin icons'].scripts.OnClick()
+assert(H.FormatMoney(10203):find('UI-GoldIcon',1,true))
+assert(H.FormatMoney(10203):find('UI-SilverIcon',1,true))
+assert(H.FormatMoney(10203):find('UI-CopperIcon',1,true))
+controls['g / s / c'].scripts.OnClick(); assert(H.FormatMoney(10203)=='1g 2s 3c')
+H.SetAppearance('showItemIcon',true); assert(GrinPricesDB.showItemIcon)
+controls['30 days'].scripts.OnClick(); assert(GrinPricesDB.defaultDays==30)
+local history=GrinPricesDB.markets
+controls['Restore defaults'].scripts.OnClick()
+assert(H.Interval()==1800 and GrinPricesDB.defaultDays==1 and GrinPricesDB.markets==history)
+GrinPricesDB.clickShortcut=false; GrinPricesFrame:Hide()
+hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPricesFrame:IsShown())
+SlashCmdList.GRINPRICES('settings')
+''')
+print('PASS: graph UI, docking, standalone links, click shortcut, settings controls and history-preserving defaults')

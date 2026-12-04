@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a GrinPriceGraph problem
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Addon and game versions
+      description: Include ruleset and TSM/Auctionator version where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Lua error or redacted screenshot
+      description: Do not include SavedVariables, personal names or credentials.
