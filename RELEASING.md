@@ -32,3 +32,18 @@ https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534
 - No personal contacts, characters, SavedVariables, account identifiers or authentication material are included. Existing history stays on the user's machine.
 - Source provenance is displayed and source switches are not joined. No claim that Auto always chooses the freshest cache. Auctionator support remains explicitly beta and needs live validation; no claims of comprehensive item coverage or guaranteed account safety.
 - Final artifact hash and version are recorded in PUBLICATION_REVIEW.json after archive inspection. No known unresolved publication blocker identified; this review is not a guarantee of copyright clearance or moderator approval.
+
+## Gallery review — December 4, 2026
+
+Six author-supplied gameplay captures show browsing, selling, the standalone graph, the expanded graph, collection settings and appearance settings. The gallery uses PNG crops at native resolution. Opaque masks cover player names in the two selling captures. Graph values, fonts and controls come from the original captures. World of Warcraft game imagery belongs to Blizzard Entertainment. These files are project media outside the addon ZIP.
+
+Checked the [CurseForge moderation policy](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies) and the [Blizzard Legal FAQ covering gameplay screenshots](https://www.blizzard.com/en-us/legal/c1ae32ac-7ff9-4ac3-a03b-fc04b8697010/blizzard-legal-faq). The images illustrate the free addon in use. The author supplied the captures for publication. No additional third-party artwork or generated UI is included. Reviewed the final PNGs for readability, accurate representation and visible names.
+
+| Gallery file | Reviewed SHA-256 |
+| --- | --- |
+| 01-browsing.png | f7248c870eb02cc906b2f5c0f3dbe1d10f847c7cdfd18a121bdb1048432d582e |
+| 02-selling.png | 6b7cb52cf4c55fb9f89136f46bd4bd90b51e3818875d85d0d3a9df43be299891 |
+| 03-standalone.png | f93394b9a57add15d920dd28e06a7f18548900a9a99f43eaed08a1851c6ce4cb |
+| 04-expanded.png | 67b808ef361a5aa23277ed0d849619cfbe8ba1015c17a48c56be14c86cca0160 |
+| 05-sources-and-history.png | 0519b55359aa3911166a99b41992fefdb6755217b5a0cdc1ba829ce7d60cfae7 |
+| 06-appearance-and-shortcut.png | 7af91392942f47ece49f0aac5c5b786a78f3d2eb0c3fc3e7f5a502257b530cc8 |
