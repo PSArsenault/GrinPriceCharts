@@ -10,18 +10,187 @@ local function button(parent,title,x,y,width,action)
     b:SetPoint('TOPLEFT',x,y); b:SetSize(width,26); b:SetText(title)
     b:SetScript('OnClick',action); return b
 end
+-- The shield sits outside the scrolling canvas so the whole dialog stays visible.
+local function createTransferDialog(refresh,feedback)
+    local shield=CreateFrame('Frame','GrinPriceChartsTransferDialog',UIParent)
+    shield:SetAllPoints(UIParent)
+    shield:SetFrameStrata('FULLSCREEN_DIALOG')
+    shield:EnableMouse(true)
+    shield:EnableMouseWheel(true)
+    shield:SetScript('OnMouseWheel',function() end)
+    local dimmer=shield:CreateTexture(nil,'BACKGROUND')
+    dimmer:SetAllPoints()
+    dimmer:SetColorTexture(0,0,0,.55)
+    local dialog=CreateFrame('Frame',nil,shield,'BackdropTemplate')
+    dialog:SetSize(500,320)
+    dialog:SetPoint('CENTER',UIParent,'CENTER',0,0)
+    dialog:SetBackdrop({bgFile='Interface\\DialogFrame\\UI-DialogBox-Background',
+        edgeFile='Interface\\DialogFrame\\UI-DialogBox-Border',edgeSize=22,
+        insets={left=5,right=5,top=5,bottom=5}})
+    dialog:EnableMouse(true)
+    local title=label(dialog,'',22,-18,'GameFontNormalLarge')
+    local instructions=label(dialog,'',22,-50)
+    local scroll=CreateFrame('ScrollFrame',nil,dialog,'InputScrollFrameTemplate')
+    scroll:SetPoint('TOPLEFT',26,-80)
+    scroll:SetSize(448,154)
+    scroll.CharCount:Hide()
+    local field=scroll.EditBox
+    field:SetWidth(scroll:GetWidth()-18)
+    field:SetMaxLetters(1048700)
+    local status=label(dialog,'',22,-249)
+    status:SetPoint('TOPRIGHT',dialog,'TOPRIGHT',-22,-249)
+    local exported, importing, reader
+    local function close() shield:Hide() end
+    local function selectAll()
+        field:SetFocus()
+        field:SetCursorPosition(0)
+        field:HighlightText()
+        scroll:SetVerticalScroll(0)
+    end
+    local dismiss=button(dialog,'Close',372,-276,105,close)
+    local action=button(dialog,'Apply import',211,-276,150,function()
+        if exported then
+            selectAll()
+        elseif importing and reader then
+            local ok,result=pcall(reader,field:GetText())
+            if not ok then status:SetText(result); return end
+            refresh()
+            feedback:SetText(result)
+            close()
+        end
+    end)
+    field:SetScript('OnEscapePressed',close)
+    field:HookScript('OnTextChanged',function(self,userInput)
+        if exported then
+            if userInput then
+                self:SetText(exported)
+                selectAll()
+            end
+            return
+        end
+        if not importing then return end
+        local text=self:GetText()
+        local prefix=text:match('^%s*(GPG[HS]1:)')
+        if prefix=='GPGH1:' then
+            reader=H.ImportHistory
+            action:SetText('Merge history')
+            status:SetText('Price history will merge with your existing records.')
+        elseif prefix=='GPGS1:' then
+            reader=H.ImportPreferences
+            action:SetText('Apply settings')
+            status:SetText('These settings will replace your current preferences.')
+        else
+            reader=nil
+            action:SetText('Apply import')
+            status:SetText(text=='' and '' or 'Unrecognized string. Copy the entire GrinPriceCharts export.')
+        end
+        action:SetEnabled(reader~=nil)
+    end)
+    shield:SetScript('OnHide',function()
+        importing,exported,reader=false,nil,nil
+        field:ClearFocus()
+        field:SetText('')
+    end)
+    shield:Hide()
+    table.insert(UISpecialFrames,'GrinPriceChartsTransferDialog')
+    panel:SetScript('OnHide',close)
+    return function(heading,exporter)
+        importing,exported,reader=not exporter,nil,nil
+        title:SetText(heading)
+        instructions:SetText(exporter and 'Copy the selected string with Ctrl+C.' or
+            'Press Ctrl+V to paste your history or settings string.')
+        dismiss:SetText(exporter and 'Close' or 'Cancel')
+        status:SetText('')
+        field:SetText('')
+        scroll:Show()
+        action:SetText(exporter and 'Select all' or 'Apply import')
+        action:SetEnabled(false)
+        shield:Show()
+        if exporter then
+            local ok,result=pcall(exporter)
+            if ok then field:SetText(result) end
+            if not ok or field:GetText()~=result then
+                field:SetText('')
+                scroll:Hide()
+                instructions:SetText('Export unavailable')
+                status:SetText(ok and 'Use the file transfer described in the README.' or result)
+                return
+            end
+            exported=result
+            action:SetEnabled(true)
+        end
+        if exporter then
+            selectAll()
+        else
+            scroll:SetVerticalScroll(0)
+            field:SetFocus()
+        end
+    end
+end
+
+local function createSettingsTabs(parent)
+    local bar=CreateFrame('Frame',nil,parent)
+    bar:SetPoint('TOPLEFT',16,-50)
+    bar:SetSize(336,26)
+    local rule=bar:CreateTexture(nil,'BACKGROUND')
+    rule:SetPoint('BOTTOMLEFT')
+    rule:SetPoint('BOTTOMRIGHT')
+    rule:SetHeight(1)
+    rule:SetColorTexture(.46,.36,.2,.7)
+
+    local scroll=CreateFrame('ScrollFrame',nil,parent,'ScrollFrameTemplate')
+    scroll:SetPoint('TOPLEFT',0,-84)
+    scroll:SetPoint('BOTTOMRIGHT',-28,8)
+    scroll.ScrollBar:SetHideIfUnscrollable(true)
+    local body=CreateFrame('Frame',nil,scroll)
+    body:SetSize(math.max(1,scroll:GetWidth()),1)
+    scroll:SetScrollChild(body)
+    scroll:HookScript('OnSizeChanged',function(self) body:SetWidth(math.max(1,self:GetWidth())) end)
+
+    local pages,tabs={},{}
+    local function selectPage(name)
+        for id,page in pairs(pages) do
+            page:SetShown(id==name)
+            tabs[id]:SetEnabled(id~=name)
+            tabs[id].indicator:SetShown(id==name)
+        end
+        body:SetHeight(pages[name]:GetHeight())
+        scroll:SetVerticalScroll(0)
+    end
+    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Backup',336}}
+    for i,entry in ipairs(sections) do
+        local name=entry[1]
+        local page=CreateFrame('Frame',nil,body)
+        page:SetPoint('TOPLEFT')
+        page:SetPoint('TOPRIGHT')
+        page:SetHeight(entry[2])
+        pages[name]=page
+        local tab=CreateFrame('Button',nil,bar)
+        tab:SetPoint('TOPLEFT',(i-1)*84,0)
+        tab:SetSize(83,26)
+        tab:SetNormalFontObject('GameFontHighlightSmall')
+        tab:SetHighlightFontObject('GameFontNormalSmall')
+        tab:SetDisabledFontObject('GameFontNormalSmall')
+        tab:SetText(name)
+        tab.indicator=tab:CreateTexture(nil,'ARTWORK')
+        tab.indicator:SetPoint('BOTTOMLEFT',3,0)
+        tab.indicator:SetPoint('BOTTOMRIGHT',-3,0)
+        tab.indicator:SetHeight(2)
+        tab.indicator:SetColorTexture(1,.8,.25,1)
+        tab:SetScript('OnClick',function() selectPage(name) end)
+        tabs[name]=tab
+    end
+    selectPage('Collection')
+    return pages
+end
+
 function H.CreateSettings()
     if panel then return end
     panel=CreateFrame('Frame',nil,UIParent); panel:Hide()
-    local scroll=CreateFrame('ScrollFrame',nil,panel,'UIPanelScrollFrameTemplate')
-    scroll:SetPoint('TOPLEFT',0,0); scroll:SetPoint('BOTTOMRIGHT',-28,8)
-    local body=CreateFrame('Frame',nil,scroll); body:SetSize(620,700)
-    scroll:SetScrollChild(body)
-    scroll:SetScript('OnSizeChanged',function(self) body:SetWidth(math.max(420,self:GetWidth())) end)
-    label(body,'GrinPriceCharts',18,-16,'GameFontNormalLarge')
-    label(body,'Your local price history, at the auction house or anywhere else.',18,-44)
-    local function section(title,y,height)
-        local card=CreateFrame('Frame',nil,body,'BackdropTemplate')
+    label(panel,'GrinPriceCharts',16,-16,'GameFontNormalLarge')
+    local pages=createSettingsTabs(panel)
+    local function section(page,title,y,height)
+        local card=CreateFrame('Frame',nil,page,'BackdropTemplate')
         card:SetPoint('TOPLEFT',16,y); card:SetPoint('TOPRIGHT',-16,y); card:SetHeight(height)
         card:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=12})
         card:SetBackdropColor(.05,.045,.025,.65); card:SetBackdropBorderColor(.45,.36,.16,.7)
@@ -40,50 +209,61 @@ function H.CreateSettings()
         end
         for i,entry in ipairs(entries) do
             local value=entry[1]
-            buttons[value]=button(parent,entry[2],14+(i-1)*91,-37,85,function() set(value); refresh() end)
+            local column = (i-1) % 4
+            local row = math.floor((i-1) / 4)
+            buttons[value]=button(parent,entry[2],14+column*91,-37-row*29,85,function() set(value); refresh() end)
         end
         refreshers[#refreshers+1]=refresh
     end
-    local provider=section('PRICE SOURCE',-72,112)
+    local provider=section(pages.Collection,'PRICE SOURCE',0,112)
     choices(provider,{{'Auto','Auto (both)'},{'TSM','TSM'},{'Auctionator','Auctionator'}},function() return GrinPricesDB.priceProvider or 'Auto' end,H.SetProvider)
     local available=label(provider,'',14,-71)
-    label(provider,'Auto uses available prices; when freshness is unknown, keeps the prior source.',14,-90)
+    label(provider,'Auto keeps the previous source when update times are unknown.',14,-90)
     refreshers[#refreshers+1]=function() available:SetText(H.ProviderStatus()) end
-    local sampling=section('PRICE COLLECTION',-196,126)
+    local sampling=section(pages.Collection,'SNAPSHOT INTERVAL',-122,126)
     choices(sampling,{{5,'5 min'},{15,'15 min'},{30,'30 min'},{60,'60 min'}},function() return H.Interval()/60 end,H.SetInterval)
-    label(sampling,'Snapshots while logged in. More frequent samples do not refresh the source addon.\nRecent points become hourly after 24 hours, then daily after 7 days.\nHistory is retained for up to 90 days; missing prices are never recorded as zero.',14,-74)
-    local display=section('GRAPH VIEW',-334,110)
+    label(sampling,'Snapshots use cached prices while you are logged in.\nAfter 24 hours, points become hourly. After 7 days, they become daily.\nHistory is kept for up to 90 days.',14,-74)
+    local display=section(pages.Graph,'DEFAULT TIME RANGE',0,110)
     choices(display,{{1,'24 hours'},{7,'7 days'},{30,'30 days'},{90,'90 days'}},function() return GrinPricesDB.defaultDays or 1 end,H.SetDefaultRange)
     label(display,'Default time range. Change it temporarily with the buttons on the graph.\nAt least two saved observations are needed to draw a line.',14,-74)
-    local appearance=section('APPEARANCE',-456,108)
+    local appearance=section(pages.Graph,'APPEARANCE',-120,108)
     choices(appearance,{{'letters','g / s / c'},{'icons','Coin icons'}},function() return GrinPricesDB.priceFormat or 'letters' end,function(value) H.SetAppearance('priceFormat',value) end)
     local iconCheck=CreateFrame('CheckButton',nil,appearance,'UICheckButtonTemplate')
     iconCheck:SetPoint('TOPLEFT',10,-70); iconCheck:SetSize(28,28)
     label(appearance,'Show item icon beside its name',44,-78,'GameFontHighlight')
     iconCheck:SetHitRectInsets(0,-260,0,0)
     iconCheck:SetScript('OnClick',function(self) H.SetAppearance('showItemIcon',self:GetChecked()) end)
-    local access=section('OPEN FROM AN ITEM',-576,105)
-    local shortcut=CreateFrame('CheckButton',nil,access,'UICheckButtonTemplate')
-    shortcut:SetPoint('TOPLEFT',10,-32); shortcut:SetSize(28,28)
-    label(access,'Ctrl + Shift-click an item in chat or your bags',44,-40,'GameFontHighlight')
-    shortcut:SetHitRectInsets(0,-340,0,0)
-    shortcut:SetScript('OnClick',function(self) GrinPricesDB.clickShortcut=self:GetChecked() and true or false end)
-    label(access,'Or use /gringraph followed by an item link. Outside the AH, the window\ncan be moved and resized. Other addons may also react to this shortcut.',14,-70)
-    body:SetHeight(820)
-    local state=label(body,'',20,-696)
+    local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
+    local modifiers = {}
+    for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do
+        modifiers[#modifiers+1] = {keys, keys}
+    end
+    choices(access, modifiers, H.ClickShortcut, function(keys) GrinPricesDB.clickShortcut = keys end)
+    label(access,'Hold the selected keys and click an item in chat or your bags.\nOr type /gringraph followed by an item name, link or ID.',14,-102)
+    local statusCard=section(pages.Collection,'COLLECTION STATUS',-258,103)
+    local state=label(statusCard,'',14,-34)
     local function refresh()
         for _,fn in ipairs(refreshers) do fn() end
-        shortcut:SetChecked(GrinPricesDB.clickShortcut~=false)
         iconCheck:SetChecked(GrinPricesDB.showItemIcon or false)
         state:SetText(H.SettingsStatus())
     end
-    button(body,'Refresh status',20,-737,120,refresh)
-    button(body,'Restore defaults',150,-737,130,function()
-        H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=true
+    button(statusCard,'Refresh status',14,-68,120,refresh)
+    local defaults=section(pages.Backup,'DEFAULT SETTINGS',-238,86)
+    button(defaults,'Restore defaults',14,-32,130,function()
+        H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=nil
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
         refresh()
     end)
-    label(body,'Restoring defaults keeps your price history and saved window position.',20,-774)
+    label(defaults,'Keeps your price history and window position.',14,-61)
+    local exportCard=section(pages.Backup,'EXPORT',0,86)
+    local importCard=section(pages.Backup,'IMPORT',-96,132)
+    local feedback=label(importCard,'Open a history or settings string from another installation.',14,-72)
+    feedback:SetPoint('TOPRIGHT',importCard,'TOPRIGHT',-14,-72)
+    label(importCard,'For a full PC move, see the file transfer steps in the README.',14,-102)
+    local openTransfer=createTransferDialog(refresh,feedback)
+    button(exportCard,'Export history',14,-36,145,function() openTransfer('Export history',H.ExportHistory) end)
+    button(exportCard,'Export settings',166,-36,145,function() openTransfer('Export settings',H.ExportPreferences) end)
+    button(importCard,'Import from string',14,-36,190,function() openTransfer('Import from string') end)
     panel:SetScript('OnShow',refresh)
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')

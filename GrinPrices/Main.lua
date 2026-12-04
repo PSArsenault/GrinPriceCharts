@@ -2,7 +2,7 @@ local _, H = ...
 local frame, plot, heading, status, detail, marketLabel, itemIcon
 local expandButton, detachButton, resizeGrip
 local selected, market, marketKey, ticker, ahOpen, suppressed
-local selectedLink, selectedKey
+local selectedLink, selectedKey, selectedName
 local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
 local points, chartStart, chartEnd = {}, 0, 1
@@ -67,7 +67,7 @@ local function draw()
     local now = time()
     local variant=type(selected)=='string'
     local name = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(selectedLink or selected)
-    heading:SetText(name or tostring(selected))
+    heading:SetText(name or selectedName or tostring(selected))
     local icon
     if GrinPricesDB.showItemIcon and C_Item and C_Item.GetItemIconByID then
         icon=C_Item.GetItemIconByID(selectedLink or selected)
@@ -197,6 +197,10 @@ local function toggleDetach()
     detachButton:SetText(H.Detached and 'Dock' or 'Detach')
     resizeGrip:SetShown(H.Detached); draw()
 end
+local nameLookup
+local function cancelNameLookup()
+    if nameLookup then nameLookup:Cancel(); nameLookup=nil end
+end
 local function create()
     if frame then return end
     frame = CreateFrame('Frame','GrinPricesFrame',UIParent,'BackdropTemplate')
@@ -268,15 +272,16 @@ local function create()
         GameTooltip:AddLine(type(selected)=='string' and 'Lowest observed variant listing; not a sale price.' or 'Cached source: '..(nearest.source or 'TSM')..'. Update time unknown.',.7,.7,.7); GameTooltip:Show()
     end)
     plot:SetScript('OnLeave',function() GameTooltip:Hide() end)
-    frame:SetScript('OnHide',function() GameTooltip:Hide() end)
+    frame:SetScript('OnHide',function() cancelNameLookup(); GameTooltip:Hide() end)
     table.insert(UISpecialFrames,'GrinPricesFrame')
 end
-local function selectItem(id,link,key,manual)
+local function selectItem(id,link,key,manual,displayName)
     id=plain(id)
     if type(id)~='number' or id<=0 then return end
+    cancelNameLookup()
     selected=math.floor(id)
     learn(selected)
-    selectedLink,selectedKey=link,key
+    selectedLink,selectedKey,selectedName=link,key,displayName
     if link then selected=H.Variant(link) or selected end
     create()
     if manual and not ahOpen then
@@ -316,10 +321,23 @@ local function capture(key)
     if frame and frame:IsShown() then draw() end
 end
 local hooked = {}
+function H.ClickShortcut()
+    local setting = GrinPricesDB.clickShortcut
+    if setting == false then return 'Off' end
+    if type(setting) == 'string' then return setting end
+    return 'Ctrl+Shift'
+end
+
 local function modifiedItem(link)
-    if GrinPricesDB.clickShortcut==false then return end
+    local shortcut = H.ClickShortcut()
+    if shortcut == 'Off' then return end
     link=plain(link)
-    if type(link)~='string' or not (IsControlKeyDown() and IsShiftKeyDown()) then return end
+    if type(link) ~= 'string' then return end
+    local keys = {}
+    if IsControlKeyDown() then keys[#keys+1] = 'Ctrl' end
+    if IsShiftKeyDown() then keys[#keys+1] = 'Shift' end
+    if IsAltKeyDown() then keys[#keys+1] = 'Alt' end
+    if #keys == 0 or table.concat(keys, '+') ~= shortcut then return end
     local id=tonumber(link:match('item:(%d+)'))
     if id then suppressed=false; selectItem(id,link,nil,true) end
 end
@@ -423,6 +441,7 @@ events:SetScript('OnEvent',function(_,event,name)
             end
         end)
     elseif event=='AUCTION_HOUSE_CLOSED' then
+        cancelNameLookup()
         ahOpen=false; selected=nil
         if ticker then ticker:Cancel(); ticker=nil end
         if frame then frame:Hide() end
@@ -455,13 +474,93 @@ function H.SetAppearance(key,value)
     else return end
     if frame and frame:IsShown() then draw() end
 end
+function H.FinishHistoryImport(extras)
+    for id in pairs(extras) do learn(id) end
+    resolveMarket()
+    if frame and frame:IsShown() then draw() end
+end
+function H.ApplyImportedSettings()
+    days=GrinPricesDB.defaultDays
+    nextScan=0
+    if frame and frame:IsShown() then
+        if H.Detached then
+            local w=GrinPricesDB.window
+            frame:ClearAllPoints()
+            frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
+            frame:SetSize(w and w.width or 760,w and w.height or 300)
+        end
+        draw()
+    end
+end
 function H.SettingsStatus()
     local scan=GrinPricesDB.lastScan
     if collecting then return 'Collecting cached prices (pauses during combat).' end
     if scan then return ('Last collection: %s\n%d items with prices out of %d.'):format(date('%b %d %H:%M',scan.at),scan.priced,scan.total) end
     return 'Waiting for the first collection of cached TSM prices.'
 end
+local function openManualItem(id,link,displayName)
+    suppressed=false
+    selectItem(id,link,nil,true,displayName)
+end
+
+local function openByName(query)
+    local lower=strlower or string.lower
+    local wanted=lower(query)
+    local name,link=C_Item.GetItemInfo(query)
+    name,link=plain(name),plain(link)
+    if name and lower(name)==wanted and type(link)=='string' then
+        local id=tonumber(link:match('item:(%d+)'))
+        if id then openManualItem(id,link); return end
+    end
+    local id=C_Item.GetItemInfoInstant and plain(C_Item.GetItemInfoInstant(query))
+    if type(id)=='number' and id>0 then openManualItem(id); return end
+
+    local ids=H.EnglishItemIDs(wanted)
+    if ids then
+        local uniqueID=tonumber(ids)
+        if uniqueID then
+            openManualItem(uniqueID,nil,query)
+        else
+            local examples=ids:match('^(%d+, %d+, %d+),') or ids
+            print('|cffffcc55GrinPriceCharts:|r Multiple items are named "'..query..'". Use a link or item ID ('..examples..(examples~=ids and ', ...' or '')..').')
+        end
+        return
+    end
+
+    local function missing()
+        print('|cffffcc55GrinPriceCharts:|r Could not find "'..query..'". Try its full name, Shift-click its link, or enter its item ID.')
+    end
+    if not C_Item.IsItemDataCachedByID then missing(); return end
+    -- Search only names already in the client cache, in short batches on demand.
+    local index,match=1,nil
+    nameLookup=C_Timer.NewTicker(.02,function()
+        local started=debugprofilestop()
+        for _=1,150 do
+            local candidate=H.Catalog[index]
+            if not candidate then
+                cancelNameLookup()
+                if match then openManualItem(match) else missing() end
+                return
+            end
+            index=index+1
+            if C_Item.IsItemDataCachedByID(candidate) then
+                local candidateName=plain(C_Item.GetItemInfo(candidate))
+                if candidateName and lower(candidateName)==wanted then
+                    if match and match~=candidate then
+                        cancelNameLookup()
+                        print('|cffffcc55GrinPriceCharts:|r Multiple items are named "'..query..'". Use an item link or ID.')
+                        return
+                    end
+                    match=candidate
+                end
+            end
+            if debugprofilestop()-started>=1 then break end
+        end
+    end)
+end
 SlashCmdList.GRINPRICES=function(text)
+    cancelNameLookup()
+    text=text:match('^%s*(.-)%s*$')
     if text:match('^%s*settings%s*$') or text:match('^%s*options%s*$') or text:match('^%s*$') then
         if H.OpenSettings then H.OpenSettings() end
         return
@@ -482,7 +581,7 @@ SlashCmdList.GRINPRICES=function(text)
         return
     end
     local id=tonumber(text:match('^%s*(%d+)%s*$') or text:match('item:(%d+)'))
-    if id then suppressed=false; selectItem(id,text:find('item:',1,true) and text or nil,nil,true)
-    elseif selected then suppressed=false; selectItem(selected)
-    else print('|cffffcc55GrinPriceCharts:|r Select an AH item, or use /grinpricecharts itemID (or an item link).') end
+    if id then openManualItem(id,text:find('item:',1,true) and text or nil); return end
+    local query=(text:match('^%[(.+)%]$') or text):gsub('%s+',' ')
+    openByName(query)
 end

@@ -2,16 +2,18 @@
 ## Title: GrinPriceCharts
 ## Notes: Local TSM price history beside the auction house.
 ## Author: Grinikth
-## Version: 0.7.4
+## Version: 0.7.10
 ## SavedVariables: GrinPricesDB
 ## OptionalDeps: TradeSkillMaster, TradeSkillMaster_AppHelper, Auctionator
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 History.lua
 Providers.lua
 Catalog.lua
+ItemNames.lua
 Variants.lua
 Dock.lua
 Main.lua
+Transfer.lua
 Settings.lua
 
 ## X-Curse-Project-ID: 1851438

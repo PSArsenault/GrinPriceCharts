@@ -61,7 +61,7 @@ GrinPricesDB=nil
 ''')
 # Compile every shipped Lua file without interacting with a game.
 compile_lua=lua.eval('function(s) return assert((loadstring or load)(s)) end')
-for path in (root/'GrinPrices').glob('*.lua'): compile_lua(path.read_text())
+for path in (root/'GrinPrices').glob('*.lua'): compile_lua(path.read_text(encoding='utf-8'))
 lua.execute('''
 frames={}; timers={}; afters={}; clock=1000000; combat=false; calls=0
 function time() return clock end

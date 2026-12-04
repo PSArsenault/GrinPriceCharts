@@ -26,13 +26,28 @@ function methods:GetParent() return self.parent end
 function methods:SetParent(p) self.parent=p end
 function methods:IsShown() return not rawget(self,'hidden') end
 function methods:IsForbidden() return rawget(self,'forbidden') or false end
-function methods:Hide() self.hidden=true end
+function methods:Hide()
+ local shown=self:IsShown()
+ self.hidden=true
+ if shown and self.scripts.OnHide then self.scripts.OnHide(self) end
+end
 function methods:Show() self.hidden=false end
+function methods:SetShown(visible) if visible then self:Show() else self:Hide() end end
+function methods:SetVerticalScroll(offset) self.scrollOffset=offset end
 function methods:GetFrameStrata() return 'MEDIUM' end
 function methods:GetFrameLevel() return 10 end
 function methods:SetScript(k,f) self.scripts[k]=f end
+function methods:HookScript(k,f)
+ local previous=self.scripts[k]
+ self.scripts[k]=function(...) if previous then previous(...) end; f(...) end
+end
 function methods:IsObjectType(t) return self.kind==t end
-function methods:SetText(t) self.text=t end
+function methods:SetText(t)
+ self.text=t
+ if self.kind=='EditBox' and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self,false) end
+end
+function methods:SetEnabled(value) self.enabled=value end
+function methods:GetText() return self.text end
 function methods:GetFontString() return self end
 function methods:SetChecked(value) self.checked=value end
 function methods:GetChecked() return self.checked end
@@ -40,11 +55,18 @@ function methods:CreateFontString() return CreateFrame('FontString',nil,self) en
 function methods:CreateTexture() return CreateFrame('Texture',nil,self) end
 function methods:CreateLine() return CreateFrame('Line',nil,self) end
 setmetatable(methods,{__index=function() return function() end end})
-function CreateFrame(kind,name,parent)
+function CreateFrame(kind,name,parent,template)
  local f=setmetatable({kind=kind,parent=parent,points={},children={},scripts={}}, {__index=methods})
  if parent then parent.children[#parent.children+1]=f end
  if name then _G[name]=f end
- frames[#frames+1]=f; return f
+ frames[#frames+1]=f
+ if template=='ScrollFrameTemplate' then f.ScrollBar=CreateFrame('Frame',nil,f) end
+ if template=='InputScrollFrameTemplate' then
+  f.CharCount=f:CreateFontString()
+  f.EditBox=CreateFrame('EditBox',nil,f)
+  f.EditBox:SetScript('OnTextChanged',function() f.layoutUpdated=true end)
+ end
+ return f
 end
 UIParent=CreateFrame('Frame')
 AuctionHouseFrame=CreateFrame('Frame',nil,UIParent)
@@ -66,6 +88,7 @@ function HandleModifiedItemClick() end
 function SetItemRef() end
 function IsControlKeyDown() return ctrl or false end
 function IsShiftKeyDown() return shift or false end
+function IsAltKeyDown() return alt or false end
 function time() return 1000000 end
 function date() return 'test date' end
 function debugprofilestop() return 0 end
@@ -76,14 +99,14 @@ function GetCurrentRegion() return 1 end
 Enum={GameRule={HardcoreRuleset=1,PvPRuleset=2,RPRuleset=3}}
 C_GameRules={IsGameRuleActive=function() return false end}
 TSM_API={GetCustomPriceValue=function() return 100 end,IsUIVisible=function() return false end}
-C_Timer={After=function() end,NewTicker=function(_,f) local t={run=f,Cancel=function() end}; timers[#timers+1]=t; return t end}
+C_Timer={After=function() end,NewTicker=function(_,f) local t={run=f,Cancel=function(self) self.cancelled=true end}; timers[#timers+1]=t; return t end}
 C_Item={GetItemInfo=function() return 'Test Item' end}
 GameTooltip={Hide=function() end}
 C_AuctionHouse={}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
-for f in ['History.lua','Providers.lua','Variants.lua','Dock.lua','Main.lua']:
-    l.execute((root/'GrinPrices'/f).read_text(),'GrinPrices',ns)
+for f in ['ItemNames.lua','History.lua','Providers.lua','Variants.lua','Dock.lua','Main.lua']:
+    l.execute((root/'GrinPrices'/f).read_text(encoding='utf-8'),'GrinPrices',ns)
 l.globals().H=ns
 l.execute('''
 local event=frames[#frames].scripts.OnEvent
@@ -139,13 +162,55 @@ assert(H.Detached and GrinPricesFrame:IsShown() and GrinPricesFrame:GetParent()=
 local controls={}
 for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
 assert(not controls.Expand:IsShown() and not controls.Detach:IsShown())
+-- Compare the item actually sampled through each slash-command entry point.
+local originalInfo,originalPrices=C_Item.GetItemInfo,H.ReadPrices
+local sampled
+local leather='|Hitem:12810|h[Enchanted Leather]|h'
+H.ReadPrices=function(id,...) sampled=id; return originalPrices(id,...) end
+C_Item.GetItemInfo=function(query)
+    if query=='Enchanted Leather' or query==12810 or query==leather then return 'Enchanted Leather',leather end
+    if query==14344 then return nil end
+    if query==123 then return 'Nom local' end
+    if type(query)=='number' then return 'Test Item' end
+end
+C_Item.GetItemInfoInstant=function() return nil end
+C_Item.IsItemDataCachedByID=function() return false end
+for _,argument in ipairs({'  Enchanted Leather ','12810',leather}) do
+    sampled=nil; SlashCmdList.GRINPRICES(argument)
+    assert(sampled==12810 and GrinPricesFrame:IsShown() and H.Detached)
+end
+local tickerCount=#timers
+sampled=nil; SlashCmdList.GRINPRICES('[enchanted   leather]')
+assert(sampled==12810 and #timers==tickerCount)
+GrinPricesFrame:Hide(); sampled=nil
+SlashCmdList.GRINPRICES('  Large   Brilliant Shard  ')
+assert(sampled==14344 and GrinPricesFrame:IsShown() and H.Detached and #timers==tickerCount)
+local headerFound=false
+for _,f in ipairs(frames) do if rawget(f,'text')=='Large Brilliant Shard' then headerFound=true end end
+assert(headerFound)
+GrinPricesFrame:Hide(); sampled=nil
+local originalPrint,message=print,nil
+print=function(s) message=s end
+SlashCmdList.GRINPRICES("Recruit's Shirt")
+print=originalPrint
+assert(message and message:find('38, 6120',1,true) and not sampled and not GrinPricesFrame:IsShown())
+C_Item.IsItemDataCachedByID=function(id) return id==123 end
+SlashCmdList.GRINPRICES('Nom local'); timers[#timers].run()
+assert(sampled==123 and GrinPricesFrame:IsShown())
+GrinPricesFrame:Hide(); sampled=nil
+SlashCmdList.GRINPRICES('Unknown item'); timers[#timers].run()
+assert(not sampled and not GrinPricesFrame:IsShown())
+SlashCmdList.GRINPRICES('unknown'); local pending=timers[#timers]
+SlashCmdList.GRINPRICES('123'); assert(pending.cancelled and sampled==123)
+C_Item.GetItemInfo=originalInfo; H.ReadPrices=originalPrices
 GrinPricesFrame:Hide(); ctrl=true; shift=false
 hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPricesFrame:IsShown())
 shift=true; hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
 GrinPricesFrame:Hide(); hooks.SetItemRef('item:123','|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
 event(nil,'AUCTION_HOUSE_SHOW'); assert(not H.Detached and controls.Expand:IsShown() and controls.Detach:IsShown())
 ''')
-l.execute((root/'GrinPrices/Settings.lua').read_text(),'GrinPrices',ns)
+for name in ['Transfer.lua','Settings.lua']:
+    l.execute((root/'GrinPrices'/name).read_text(), 'GrinPrices', ns)
 l.execute('''
 Settings={RegisterCanvasLayoutCategory=function() return {GetID=function() return 91 end} end,
  RegisterAddOnCategory=function() end,OpenToCategory=function(id) assert(id==91) end}
@@ -153,7 +218,17 @@ local panelIndex=#frames+1
 H.CreateSettings(); H.OpenSettings(); frames[panelIndex].scripts.OnShow()
 local controls={}
 for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
+local pages={Collection=controls['5 min'].parent.parent, Graph=controls['Coin icons'].parent.parent,
+    Shortcuts=controls['Ctrl+Shift'].parent.parent, Backup=controls['Import from string'].parent.parent}
+local function checkPage(selected)
+    for name,page in pairs(pages) do
+        assert(page:IsShown()==(name==selected) and controls[name].enabled==(name~=selected))
+    end
+    assert(pages[selected].parent.h==pages[selected].h and pages[selected].parent.parent.scrollOffset==0)
+end
+checkPage('Collection')
 controls['5 min'].scripts.OnClick(); assert(H.Interval()==300)
+controls.Graph.scripts.OnClick(); checkPage('Graph')
 controls['Coin icons'].scripts.OnClick()
 assert(H.FormatMoney(10203):find('UI-GoldIcon',1,true))
 assert(H.FormatMoney(10203):find('UI-SilverIcon',1,true))
@@ -161,8 +236,29 @@ assert(H.FormatMoney(10203):find('UI-CopperIcon',1,true))
 controls['g / s / c'].scripts.OnClick(); assert(H.FormatMoney(10203)=='1g 2s 3c')
 H.SetAppearance('showItemIcon',true); assert(GrinPricesDB.showItemIcon)
 controls['30 days'].scripts.OnClick(); assert(GrinPricesDB.defaultDays==30)
+local link='|Hitem:123|h[Test Item]|h'
+controls.Shortcuts.scripts.OnClick(); checkPage('Shortcuts')
+local shortcuts={'Off','Ctrl','Shift','Ctrl+Shift','Alt','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}
+for index, shortcut in ipairs(shortcuts) do
+    controls[shortcut].scripts.OnClick()
+    assert(GrinPricesDB.clickShortcut==shortcut)
+    for mask=0,7 do
+        ctrl=mask%2==1; shift=math.floor(mask/2)%2==1; alt=mask>=4
+        local shouldOpen = mask>0 and mask==index-1
+        GrinPricesFrame:Hide()
+        hooks.HandleModifiedItemClick(link)
+        assert(GrinPricesFrame:IsShown()==shouldOpen, 'bag: '..shortcut..' / '..mask)
+        GrinPricesFrame:Hide()
+        hooks.SetItemRef('item:123',link)
+        assert(GrinPricesFrame:IsShown()==shouldOpen, 'chat: '..shortcut..' / '..mask)
+    end
+end
+GrinPricesDB.clickShortcut=true; assert(H.ClickShortcut()=='Ctrl+Shift')
+GrinPricesDB.clickShortcut=false; assert(H.ClickShortcut()=='Off')
 local history=GrinPricesDB.markets
+controls.Backup.scripts.OnClick(); checkPage('Backup')
 controls['Restore defaults'].scripts.OnClick()
+assert(H.ClickShortcut()=='Ctrl+Shift')
 assert(H.Interval()==1800 and GrinPricesDB.defaultDays==1 and GrinPricesDB.markets==history)
 GrinPricesDB.clickShortcut=false; GrinPricesFrame:Hide()
 hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPricesFrame:IsShown())
@@ -171,3 +267,6 @@ SlashCmdList.GRINPRICES('settings')
 print('PASS: graph UI, docking, standalone links, click shortcut, settings controls and history-preserving defaults')
 
 l.execute("assert(SLASH_GRINPRICES1 == '/grinpricecharts' and SLASH_GRINPRICES5 == '/grinpricegraph' and SLASH_GRINPRICES6 == '/gpc')")
+
+from test_transfer import verify_transfer
+verify_transfer(l)

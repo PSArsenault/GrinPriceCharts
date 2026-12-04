@@ -1,0 +1,91 @@
+"""Exercise the settings panel using portable stand-ins for WoW's native codec."""
+import base64
+import zlib
+
+
+def verify_transfer(lua):
+    # Use hex inside the bridge so Lupa never decodes compressed binary as UTF-8.
+    lua.globals().C_EncodingUtil = lua.table(
+        CompressString=lambda s: zlib.compress(s.encode()).hex(),
+        DecompressString=lambda h: zlib.decompress(bytes.fromhex(h)).decode(),
+        EncodeBase64=lambda h: base64.b64encode(bytes.fromhex(h)).decode(),
+        DecodeBase64=lambda s: base64.b64decode(s, validate=True).hex(),
+    )
+    lua.execute("""
+    local controls,field={}
+    for _,f in ipairs(frames) do
+        if f.kind=='Button' and rawget(f,'text') then controls[f.text]=f end
+        if f.kind=='EditBox' then field=f end
+    end
+    local function click(label) controls[label].scripts.OnClick() end
+    local dialog=GrinPriceChartsTransferDialog
+    local action=controls['Apply import']
+    local function startImport()
+        click('Import from string')
+        assert(dialog:IsShown() and field:GetText()=='' and not action.enabled)
+    end
+    local db=GrinPricesDB
+    db.window={point='TOPLEFT',relative='BOTTOMLEFT',x=15.5,y=-40,width=750,height=250}
+    db.intervalMinutes=15; db.defaultDays=7; db.clickShortcut='Ctrl+Alt'
+    db.priceProvider='Auctionator'; db.showItemIcon=true; db.priceFormat='icons'
+    click('Export settings')
+    local prefs=field:GetText()
+    assert(dialog:IsShown() and action.text=='Select all')
+    field.text='accidental change'; field.scripts.OnTextChanged(field,true)
+    assert(field:GetText()==prefs)
+    click('Close'); assert(not dialog:IsShown() and field:GetText()=='')
+    click('Restore defaults')
+    db.window=nil
+    startImport()
+    field:SetText('wrong string'); assert(not action.enabled)
+    field:SetText(prefs); assert(action.enabled and action.text=='Apply settings')
+    field.scripts.OnEscapePressed()
+    assert(not dialog:IsShown() and db.window==nil)
+    startImport()
+    field:SetText(prefs); click('Apply import')
+    assert(not dialog:IsShown())
+    assert(H.ExportPreferences()==prefs and db.window.x==15.5)
+    assert(not pcall(H.ImportPreferences,prefs..':extra') and H.ExportPreferences()==prefs)
+    local a='1 / Example / Normal / Horde'; local b='1 / Example / PvP / Horde'
+    local stamp=time()-3600
+    db.markets={[a]={},[b]={}}
+    for i=1,10000 do H.Record(db.markets[a],i,stamp,i,2*i,'TSM') end
+    db.markets[b]['v:5:-2']={points={{t=stamp,low=33}}}
+    db.extraItems={[12345678]=true}
+    click('Export history')
+    local history=field:GetText()
+    local scroll=field:GetParent()
+    assert(field==scroll.EditBox and scroll.h>=120 and field.w==scroll.w-18 and scroll.layoutUpdated)
+    assert(history==H.ExportHistory() and #history>4096 and scroll.scrollOffset==0)
+    scroll:SetVerticalScroll(80); action.scripts.OnClick()
+    assert(scroll.scrollOffset==0 and field:GetText()==history)
+    click('Close')
+    assert(history:match('^GPGH1:') and history:find('.',1,true))
+    db.markets={[a]={}}; db.extraItems={}
+    local market=db.markets[a]
+    H.Record(market,5,stamp,99,nil,'Auctionator')
+    H.Record(market,5,stamp+1800,111,nil,'Auctionator')
+    H.Record(market,19000,stamp,100,nil,'TSM')
+    local function assertUntouched()
+        assert(not market[1] and not db.markets[b] and not next(db.extraItems) and market[19000])
+    end
+    assert(not pcall(H.ImportHistory,history:sub(1,-3))); assertUntouched()
+    local body=history:match('^GPGH1:%d+:(.+)$')..'.AA=='
+    assert(not pcall(H.ImportHistory,'GPGH1:'..#body..':'..body)); assertUntouched()
+    assert(not pcall(H.ImportHistory,prefs) and not pcall(H.ImportPreferences,history))
+    startImport()
+    field:SetText(history:sub(1,-3)); click('Apply import')
+    assert(dialog:IsShown()); assertUntouched()
+    field:SetText(history); assert(action.enabled and action.text=='Merge history')
+    click('Apply import')
+    assert(not dialog:IsShown())
+    assert(field:GetText()=='' and market==db.markets[a] and market[10000] and market[19000])
+    assert(db.extraItems[12345678] and H.ExportPreferences()==prefs)
+    local special=db.markets[b]['v:5:-2']
+    assert(special.source=='Observed' and H.Points(special)[1].low==33)
+    local result=market[5].data
+    assert(#H.Points(market[5])==2 and H.Points(market[5])[1].low==99)
+    H.ImportHistory(history)
+    assert(market[5].data==result and #H.Points(db.markets[b]['v:5:-2'])==1)
+    """)
+    print("PASS: two-PC transfer via panel, 10,000 items, both markets, variants, legacy data, duplicate and damaged imports")

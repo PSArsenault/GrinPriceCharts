@@ -2,9 +2,37 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
-## Unreleased
+## 0.7.10 beta
 
-Renamed to GrinPriceCharts. Updated project and support links; retained existing settings and command aliases. Added /gpc and /grinpricecharts.
+- Use `/gpc Large Brilliant Shard` to open a graph by English item name, even with a fresh item cache. Previous commands still work.
+- Export and import price history or settings between PCs from the Backup tab. Preview an import before applying it.
+- Choose the modifier keys for the item shortcut in the new tabbed settings. Existing price history carries over from GrinPriceGraph.
+- The English name index uses data from [BetterBags - Forever by M05final](https://www.curseforge.com/wow/addons/betterbags-forever) under the MIT license.
+
+## 0.7.10 — Find items with an empty cache
+
+- Open graphs for over 20,000 distinct English names, including `/gringraph Large Brilliant Shard`, even after a fresh login. The graph displays the typed name while WoW loads item details.
+
+## 0.7.9 — Open graphs by item name
+
+- Type `/gringraph Enchanted Leather` to open an item's graph by its full in-game name.
+
+## 0.7.8 — Settings tabs
+
+- Organize settings into Collection, Graph, Shortcuts and Backup tabs. The import dialog now shows the Ctrl+V paste shortcut.
+- Import and export dialogs wrap long settings and history strings in a scrollable text field while preserving the full string for copying.
+
+## 0.7.7 — Transfer dialogs
+
+- Open either export in a copy dialog. One import dialog recognizes history and settings strings and shows what will change before applying them.
+
+## 0.7.6 — PC transfers
+
+- Export and merge account-wide price history with a compressed string. A separate settings string restores preferences and detached graph placement.
+
+## 0.7.5 — Configurable item shortcut
+
+- Choose any combination of Ctrl, Shift and Alt for opening an item graph from chat or bags, or turn the shortcut off. Only the exact combination opens the graph. Existing settings keep their enabled or disabled state, with Ctrl+Shift as the default.
 
 ## 0.7.4 — First public beta
 
