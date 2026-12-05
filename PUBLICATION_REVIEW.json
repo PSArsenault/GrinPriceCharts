@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-04",
-  "version": "0.7.10-beta.3",
-  "archive": "GrinPriceCharts-0.7.10-beta.3.zip",
-  "package_sha256": "d1285fe2edd2350318f3473b9580d4328632467f9eb35bb23aea1ceb6aad75df",
+  "date": "2026-12-05",
+  "version": "0.7.11-beta.4",
+  "archive": "GrinPriceCharts-0.7.11-beta.4.zip",
+  "package_sha256": "588288347f690dcdf9e0df5e4f0af7422a250594256d1a86ceb951d4700196a2",
   "review_record": "RELEASING.md",
-  "tests": "Packaged Lua 5.4 and 5.1 passed: history, providers, UI, name lookup and transfers.",
+  "tests": "Packaged Lua 5.4 and 5.1 passed, including oversized-history guidance, manual file help, history merges, providers, name lookup and UI.",
   "unresolved_findings": []
 }
