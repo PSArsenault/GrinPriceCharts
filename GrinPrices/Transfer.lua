@@ -59,12 +59,12 @@ end
 -- Fixed-size compression blocks bound decoding work per call. The byte count detects
 -- incomplete copies before decoding. All records are data and never interpreted as Lua.
 local RAW_BLOCK, MAX_RAW, MAX_CODE = 32768, 16*1024*1024, 1024*1024
-local tooLarge = 'Large database: use the SavedVariables file transfer in the README.'
+local tooLarge = 'This history is too large to transfer as a text string.'
 local invalid = 'Invalid or incomplete price history string.'
 local function codec()
     local api = C_EncodingUtil
     check(api and api.CompressString and api.DecompressString and api.EncodeBase64 and api.DecodeBase64,
-        'This client requires the SavedVariables file transfer in the README.')
+        'This WoW client requires a file to transfer price history.')
     return api
 end
 

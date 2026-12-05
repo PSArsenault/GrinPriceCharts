@@ -2,7 +2,7 @@
 ## Title: GrinPriceCharts
 ## Notes: Local TSM price history beside the auction house.
 ## Author: Grinikth
-## Version: 0.7.10
+## Version: 0.7.11
 ## SavedVariables: GrinPricesDB
 ## OptionalDeps: TradeSkillMaster, TradeSkillMaster_AppHelper, Auctionator
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01

@@ -2,6 +2,11 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.7.11 beta
+
+- When your price history is too large to copy as a string, GrinPriceCharts shows the file path and steps for moving it to another PC. The guide explains how to back up any existing history and settings before replacing them.
+- You can also open the instructions directly from **Settings → Backup → File transfer guide**.
+
 ## 0.7.10 beta
 
 - Use `/gpc Large Brilliant Shard` to open a graph by English item name, even with a fresh item cache. Previous commands still work.

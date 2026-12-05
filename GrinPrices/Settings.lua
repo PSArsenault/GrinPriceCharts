@@ -30,6 +30,15 @@ local function createTransferDialog(refresh,feedback)
     dialog:EnableMouse(true)
     local title=label(dialog,'',22,-18,'GameFontNormalLarge')
     local instructions=label(dialog,'',22,-50)
+    instructions:SetWidth(456)
+    local guide=label(dialog,table.concat({
+        '1. Exit WoW normally on both PCs so your latest prices are saved.',
+        '2. In the old PC\'s World of Warcraft folder, open:\n|cffffd100_forever_/WTF/Account/<your account>/SavedVariables/|r\nCopy |cffffffffGrinPrices.lua|r to a USB drive or cloud folder.',
+        '3. On the new PC, open the same folder for your account. Back up any existing GrinPrices.lua, then paste the file from the old PC.',
+        '4. Start WoW with GrinPriceCharts enabled and open an item graph to check your history.',
+    },'\n\n'),22,-80)
+    guide:SetWidth(456)
+    guide:Hide()
     local scroll=CreateFrame('ScrollFrame',nil,dialog,'InputScrollFrameTemplate')
     scroll:SetPoint('TOPLEFT',26,-80)
     scroll:SetSize(448,154)
@@ -94,6 +103,19 @@ local function createTransferDialog(refresh,feedback)
     shield:Hide()
     table.insert(UISpecialFrames,'GrinPriceChartsTransferDialog')
     panel:SetScript('OnHide',close)
+    local function showFileGuide(reason)
+        importing,exported,reader=false,nil,nil
+        field:ClearFocus()
+        field:SetText('')
+        scroll:Hide()
+        action:Hide()
+        title:SetText('Transfer by file')
+        instructions:SetText(reason)
+        guide:Show()
+        status:SetText('Copying the file replaces both price history and settings on the new PC.')
+        dismiss:SetText('Close')
+        shield:Show()
+    end
     return function(heading,exporter)
         importing,exported,reader=not exporter,nil,nil
         title:SetText(heading)
@@ -102,6 +124,8 @@ local function createTransferDialog(refresh,feedback)
         dismiss:SetText(exporter and 'Close' or 'Cancel')
         status:SetText('')
         field:SetText('')
+        guide:Hide()
+        action:Show()
         scroll:Show()
         action:SetText(exporter and 'Select all' or 'Apply import')
         action:SetEnabled(false)
@@ -110,10 +134,14 @@ local function createTransferDialog(refresh,feedback)
             local ok,result=pcall(exporter)
             if ok then field:SetText(result) end
             if not ok or field:GetText()~=result then
+                if exporter==H.ExportHistory then
+                    showFileGuide(ok and 'This history is too long for the copy box.' or result)
+                    return
+                end
                 field:SetText('')
                 scroll:Hide()
                 instructions:SetText('Export unavailable')
-                status:SetText(ok and 'Use the file transfer described in the README.' or result)
+                status:SetText(ok and 'Open the file transfer guide on the Backup tab.' or result)
                 return
             end
             exported=result
@@ -125,7 +153,7 @@ local function createTransferDialog(refresh,feedback)
             scroll:SetVerticalScroll(0)
             field:SetFocus()
         end
-    end
+    end,showFileGuide
 end
 
 local function createSettingsTabs(parent)
@@ -259,11 +287,14 @@ function H.CreateSettings()
     local importCard=section(pages.Backup,'IMPORT',-96,132)
     local feedback=label(importCard,'Open a history or settings string from another installation.',14,-72)
     feedback:SetPoint('TOPRIGHT',importCard,'TOPRIGHT',-14,-72)
-    label(importCard,'For a full PC move, see the file transfer steps in the README.',14,-102)
-    local openTransfer=createTransferDialog(refresh,feedback)
+    label(importCard,'Use a file to move your full history and settings together.',14,-102)
+    local openTransfer,showFileGuide=createTransferDialog(refresh,feedback)
     button(exportCard,'Export history',14,-36,145,function() openTransfer('Export history',H.ExportHistory) end)
     button(exportCard,'Export settings',166,-36,145,function() openTransfer('Export settings',H.ExportPreferences) end)
     button(importCard,'Import from string',14,-36,190,function() openTransfer('Import from string') end)
+    button(importCard,'File transfer guide',212,-36,160,function()
+        showFileGuide('Move your history and settings together in one file.')
+    end)
     panel:SetScript('OnShow',refresh)
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')

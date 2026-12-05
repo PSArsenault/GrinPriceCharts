@@ -30,7 +30,12 @@ History merges across all saved markets, including random-stat variants. Each ma
 
 Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Applying a settings string replaces these preferences.
 
-For a complete migration, or if a database exceeds the in-game text limit, exit WoW normally on both PCs. Copy `World of Warcraft/_forever_/WTF/Account/<account>/SavedVariables/GrinPrices.lua` from the old PC to the corresponding account folder on the new PC. Back up any existing destination file first. This file replaces both history and settings. Use the in-game history import to merge with an existing database.
+**If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
+
+1. Exit WoW normally on both PCs so the latest data is saved.
+2. On the old PC, open the World of Warcraft installation folder. Go to `_forever_/WTF/Account/`, open your WoW account folder, then open `SavedVariables`. Copy `GrinPrices.lua` to a USB drive or cloud folder.
+3. On the new PC, find the same folder under the destination WoW account. Back up any existing `GrinPrices.lua` somewhere else, then paste the file from the old PC into `SavedVariables`.
+4. Start WoW with GrinPriceCharts enabled. Open a graph for an item you tracked on the old PC to check the history.
 
 ## Beta limitations
 

@@ -20,17 +20,32 @@ def verify_transfer(lua):
     local function click(label) controls[label].scripts.OnClick() end
     local dialog=GrinPriceChartsTransferDialog
     local action=controls['Apply import']
+    local guide
+    for _,f in ipairs(frames) do
+        local text=rawget(f,'text')
+        if type(text)=='string' and text:find('_forever_/WTF/Account/',1,true) then guide=f end
+    end
+    assert(guide and guide.text:find('GrinPrices.lua',1,true))
+    click('File transfer guide')
+    assert(dialog:IsShown() and guide:IsShown() and not action:IsShown() and not field:GetParent():IsShown())
+    click('Close')
     local function startImport()
         click('Import from string')
         assert(dialog:IsShown() and field:GetText()=='' and not action.enabled)
     end
     local db=GrinPricesDB
+    local previousMarkets=db.markets
+    db.markets={test={[42]={data=string.rep('a',32768)}}}
+    click('Export history')
+    assert(dialog:IsShown() and guide:IsShown() and not action:IsShown() and field:GetText()=='')
+    click('Close')
+    db.markets=previousMarkets
     db.window={point='TOPLEFT',relative='BOTTOMLEFT',x=15.5,y=-40,width=750,height=250}
     db.intervalMinutes=15; db.defaultDays=7; db.clickShortcut='Ctrl+Alt'
     db.priceProvider='Auctionator'; db.showItemIcon=true; db.priceFormat='icons'
     click('Export settings')
     local prefs=field:GetText()
-    assert(dialog:IsShown() and action.text=='Select all')
+    assert(dialog:IsShown() and action:IsShown() and field:GetParent():IsShown() and not guide:IsShown() and action.text=='Select all')
     field.text='accidental change'; field.scripts.OnTextChanged(field,true)
     assert(field:GetText()==prefs)
     click('Close'); assert(not dialog:IsShown() and field:GetText()=='')
