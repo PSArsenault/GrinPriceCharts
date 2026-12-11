@@ -270,3 +270,6 @@ l.execute("assert(SLASH_GRINPRICES1 == '/grinpricecharts' and SLASH_GRINPRICES5 
 
 from test_transfer import verify_transfer
 verify_transfer(l)
+
+from test_sharing import verify_sharing
+verify_sharing(LuaRuntime)

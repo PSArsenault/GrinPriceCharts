@@ -22,6 +22,16 @@ Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To open 
 
 The addon records observations while logged in; it does not download historical prices or automate AH scans, purchases or posting. One observation appears as a dot; two are needed for a line. Collection pauses in combat.
 
+## Share a starting history with another player
+
+1. Both players enable GrinPriceCharts 0.8.0 or later and join the same premade party outside combat. On the character with history, type `/gpc share` or choose **Settings → Backup → Offer to party**.
+2. The other player clicks **Preview history** in chat, or types `/gpc sync`. The preview lists the sender, market, dates, item count, download size and estimated time. **Import history** starts the transfer. Stay in the party until the merge finishes. Use `/gpc sync` for progress or `/gpc sync cancel` to stop.
+3. Open an item graph and hover over a point. **Imported** tells you how the price reached this installation. **TSM**, **Auctionator** or **Observed** tells you where it originally came from. Prices saved before origin tracking show **Origin unknown**.
+
+The default offer covers seven days. Use `/gpc share 1` for a smaller transfer or choose up to 90 days. Offers contain the last observed price per item and variant per UTC day for your current market. Region, realm when available, ruleset and faction must match. Existing prices win at matching timestamps, so receiving the same snapshot twice adds no duplicates.
+
+When WoW restricts party addon messages, or a large transfer would take too long in game, use `/gpc share code 7`. Copy the selected text with Ctrl+C and send it to the other player, for example in a text file. They choose **Settings → Backup → Import from string**, paste with Ctrl+V, review the preview and click **Merge history**. Both methods share price history only when requested.
+
 ## Moving to another PC
 
 Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export history** and press Ctrl+C. Save the entire string in a plain text file. On the new PC, choose **Import from string**, press Ctrl+V to paste and click **Merge history**. Transfer strings are compatible with 0.7.6. The Backup tab is available in 0.7.8.

@@ -50,6 +50,7 @@ local function scope()
     if not faction or not realm or not region then return end
     return table.concat({region, realm, rule, faction}, ' / ')
 end
+H.CurrentMarket=scope
 local function resolveMarket()
     marketKey = scope()
     if not marketKey then market = nil; return end
@@ -75,11 +76,11 @@ local function draw()
     itemIcon:SetTexture(icon); itemIcon:SetShown(icon~=nil)
     heading:ClearAllPoints(); heading:SetPoint('TOPLEFT',icon and 150 or 130,-8)
     heading:SetWidth(math.max(30,frame:GetWidth()-(icon and 310 or 290)))
-    marketLabel:SetText(variant and 'Variant · observed AH listings' or 'TSM · base-item prices')
+    marketLabel:SetText(variant and 'Variant · observed AH listings' or 'Base-item prices')
     for _, line in ipairs(strokes) do line:Hide() end
     for _, dot in ipairs(dots) do dot:Hide() end
     local lo, hi
-    points, lo, hi = H.Range(market and market[selected], now, days)
+    points, lo, hi = H.Range(market and market[selected], now, days, variant and 'Observed' or 'TSM')
     chartStart, chartEnd = now - days*H.DAY, now
     W=math.max(50,plot:GetWidth()); HEIGHT=math.max(20,plot:GetHeight())
     local floorValue,ceilValue=0,H.AxisMaximum(hi)
@@ -113,6 +114,7 @@ local function draw()
         return
     end
     local latest = points[#points]
+    marketLabel:SetText((latest.source or (variant and 'Observed' or 'TSM'))..' · '..H.OriginLabel(latest))
     status:SetText('|cff66ccff'..(variant and 'Observed buyout: ' or 'Min buyout: ')..'|r' .. money(latest.low) .. (variant and '' or '   |cffffcc55Market:|r ' .. money(latest.value)))
     local lineN, dotN = 0, 0
     for _, series in ipairs({{'low', .4,.8,1}, {'value',1,.8,.33}}) do
@@ -269,7 +271,8 @@ local function create()
         GameTooltip:SetOwner(self,'ANCHOR_TOPLEFT'); GameTooltip:AddLine(date('%b %d %H:%M',nearest.t))
         GameTooltip:AddLine('Min buyout: '..money(nearest.low),.4,.8,1)
         if type(selected)=='number' then GameTooltip:AddLine('Market value: '..money(nearest.value),1,.8,.33) end
-        GameTooltip:AddLine(type(selected)=='string' and 'Lowest observed variant listing; not a sale price.' or 'Cached source: '..(nearest.source or 'TSM')..'. Update time unknown.',.7,.7,.7); GameTooltip:Show()
+        GameTooltip:AddLine((nearest.source or (type(selected)=='string' and 'Observed' or 'TSM'))..' · '..H.OriginLabel(nearest),.8,.8,.8)
+        GameTooltip:Show()
     end)
     plot:SetScript('OnLeave',function() GameTooltip:Hide() end)
     frame:SetScript('OnHide',function() cancelNameLookup(); GameTooltip:Hide() end)
@@ -561,6 +564,11 @@ end
 SlashCmdList.GRINPRICES=function(text)
     cancelNameLookup()
     text=text:match('^%s*(.-)%s*$')
+    local command,args=text:match('^(%S+)%s*(.-)$')
+    if command=='share' or command=='sync' then
+        H.SharingCommand(command,args)
+        return
+    end
     if text:match('^%s*settings%s*$') or text:match('^%s*options%s*$') or text:match('^%s*$') then
         if H.OpenSettings then H.OpenSettings() end
         return

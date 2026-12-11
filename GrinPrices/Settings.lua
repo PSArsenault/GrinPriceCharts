@@ -45,7 +45,7 @@ local function createTransferDialog(refresh,feedback)
     scroll.CharCount:Hide()
     local field=scroll.EditBox
     field:SetWidth(scroll:GetWidth()-18)
-    field:SetMaxLetters(1048700)
+    field:SetMaxLetters(1049000)
     local status=label(dialog,'',22,-249)
     status:SetPoint('TOPRIGHT',dialog,'TOPRIGHT',-22,-249)
     local exported, importing, reader
@@ -80,7 +80,18 @@ local function createTransferDialog(refresh,feedback)
         if not importing then return end
         local text=self:GetText()
         local prefix=text:match('^%s*(GPG[HS]1:)')
-        if prefix=='GPGH1:' then
+        if text:match('^%s*GPCS1:') then
+            local header=text:match('^%s*(GPCS1:[^~]+)~')
+            local preview=H.ParseShareHeader(header)
+            reader=nil
+            action:SetText('Merge history')
+            if preview and preview.market==H.CurrentMarket() then
+                reader=H.ImportShareString
+                status:SetText(H.DescribeShare(preview))
+            else
+                status:SetText('Incomplete share code or different market.')
+            end
+        elseif prefix=='GPGH1:' then
             reader=H.ImportHistory
             action:SetText('Merge history')
             status:SetText('Price history will merge with your existing records.')
@@ -185,7 +196,7 @@ local function createSettingsTabs(parent)
         body:SetHeight(pages[name]:GetHeight())
         scroll:SetVerticalScroll(0)
     end
-    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Backup',336}}
+    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Backup',464}}
     for i,entry in ipairs(sections) do
         local name=entry[1]
         local page=CreateFrame('Frame',nil,body)
@@ -289,12 +300,19 @@ function H.CreateSettings()
     feedback:SetPoint('TOPRIGHT',importCard,'TOPRIGHT',-14,-72)
     label(importCard,'Use a file to move your full history and settings together.',14,-102)
     local openTransfer,showFileGuide=createTransferDialog(refresh,feedback)
+    H.OpenShareCode=function(code)
+        openTransfer('Copy market history',function() return code end)
+    end
     button(exportCard,'Export history',14,-36,145,function() openTransfer('Export history',H.ExportHistory) end)
     button(exportCard,'Export settings',166,-36,145,function() openTransfer('Export settings',H.ExportPreferences) end)
     button(importCard,'Import from string',14,-36,190,function() openTransfer('Import from string') end)
     button(importCard,'File transfer guide',212,-36,160,function()
         showFileGuide('Move your history and settings together in one file.')
     end)
+    local sharing=section(pages.Backup,'SHARE MARKET HISTORY',-334,118)
+    button(sharing,'Offer to party',14,-36,145,function() H.SharingCommand('share','') end)
+    button(sharing,'Copy share code',166,-36,145,function() H.SharingCommand('share','code') end)
+    label(sharing,'Share the last 7 days in this market, one closing price per item per UTC day.\nYour party can preview the offer in chat. Paste a share code under Import.',14,-73)
     panel:SetScript('OnShow',refresh)
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')

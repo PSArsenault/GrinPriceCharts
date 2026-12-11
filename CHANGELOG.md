@@ -2,6 +2,14 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.8.0 beta
+
+- Give a new player a starting price history. In a premade party, type `/gpc share`. The recipient clicks **Preview history**, checks the market, dates and size, then chooses **Import history**.
+- Choose 1–90 days, for example `/gpc share 3`. The default is seven days. Each item and random-stat variant contributes its last recorded price per UTC day. The recipient keeps their own price at any matching timestamp.
+- Use `/gpc share code` to copy a snapshot when party messaging is unavailable. The recipient pastes it under **Settings → Backup → Import from string**. Both sharing methods require the same market.
+- Hover over a graph point to see its price source and whether you collected or imported it. Older observations without that information show **Origin unknown**.
+- Fixed history imports for Forever markets where the client supplies an empty realm name.
+
 ## 0.7.11 beta
 
 - When your price history is too large to copy as a string, GrinPriceCharts shows the file path and steps for moving it to another PC. The guide explains how to back up any existing history and settings before replacing them.

@@ -98,9 +98,20 @@ def verify_transfer(lua):
     assert(db.extraItems[12345678] and H.ExportPreferences()==prefs)
     local special=db.markets[b]['v:5:-2']
     assert(special.source=='Observed' and H.Points(special)[1].low==33)
+    assert(H.Points(special)[1].origin=='I')
+    assert(H.Points(market[5])[1].origin=='L' and H.Points(market[10000])[1].origin=='I')
     local result=market[5].data
     assert(#H.Points(market[5])==2 and H.Points(market[5])[1].low==99)
     H.ImportHistory(history)
     assert(market[5].data==result and #H.Points(db.markets[b]['v:5:-2'])==1)
+    local currentMarket=H.CurrentMarket
+    H.CurrentMarket=function() return b end
+    local header,payload=H.MakeShare(1)
+    db.markets[b]={}
+    startImport(); field:SetText(header..'~'..payload)
+    assert(action.enabled and action.text=='Merge history' and not next(db.markets[b]))
+    click('Apply import')
+    assert(not dialog:IsShown() and H.Points(db.markets[b]['v:5:-2'])[1].origin=='I')
+    H.CurrentMarket=currentMarket
     """)
     print("PASS: two-PC transfer via panel, 10,000 items, both markets, variants, legacy data, duplicate and damaged imports")

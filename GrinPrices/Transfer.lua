@@ -68,11 +68,11 @@ local function codec()
     return api
 end
 
-local function encodePoint(p, fallback)
-    return string.format('%d:%s:%s:%s;',p.t,p.low or '',p.value or '',p.source or fallback)
-end
-function H.ExportHistory()
+-- Standard backup bodies stay readable by older releases. Acquisition belongs to
+-- the destination installation and is deliberately omitted from the wire format.
+local function exportHistory(share, yieldWork)
     local api = codec()
+    local blockLimit=share and 8192 or RAW_BLOCK
     local blocks, lines, bytes, total, encoded = {}, {}, 0, 0, 0
     local function flush()
         if bytes==0 then return end
@@ -84,30 +84,91 @@ function H.ExportHistory()
     end
     local function line(s)
         local n = #s+1
-        check(n<=RAW_BLOCK and total+n<=MAX_RAW, tooLarge)
-        if bytes+n>RAW_BLOCK then flush() end
+        check(n<=blockLimit and total+n<=MAX_RAW, tooLarge)
+        if bytes+n>blockLimit then flush() end
         bytes, total = bytes+n, total+n
         lines[#lines+1] = s..'\n'
     end
-    for key,market in pairs(GrinPricesDB.markets) do
+    local function writeMarket(key,market)
         line('M '..key)
-        for id,item in pairs(market) do
+        local function writeItem(id,item)
+            if not item then return end
             local data=item.data
-            if item.points then
+            if share or item.points then
                 local entries={}
-                for _,p in ipairs(item.points) do
-                    entries[#entries+1]=encodePoint(p,type(id)=='string' and 'Observed' or 'TSM')
+                local fallback=type(id)=='string' and 'Observed' or 'TSM'
+                local previousDay
+                for _,p in ipairs(H.Points(item,fallback)) do
+                    if not share or (p.t>=share.cutoff and p.t<=share.at) then
+                        local day=math.floor(p.t/H.DAY)
+                        local pos=#entries+1
+                        if share and previousDay==day then pos=pos-1 end
+                        entries[pos]=H.EncodePoint(p,fallback)
+                        previousDay=day
+                    end
                 end
                 data=table.concat(entries)
+                if share and #entries>0 then
+                    share.first=math.min(share.first,tonumber(entries[1]:match('^%d+')))
+                    share.last=math.max(share.last,tonumber(entries[#entries]:match('^%d+')))
+                    share.items=share.items+1
+                end
             end
             if data and data~='' then line('I '..id..' '..data) end
         end
+        if yieldWork then
+            -- Live scans may add or remove entries between frames.
+            local ids={}
+            for id in pairs(market) do ids[#ids+1]=id end
+            for _,id in ipairs(ids) do writeItem(id,market[id]); yieldWork() end
+        else
+            for id,item in pairs(market) do writeItem(id,item) end
+        end
     end
-    for id in pairs(GrinPricesDB.extraItems) do line('X '..id) end
+    if share then
+        writeMarket(share.market,GrinPricesDB.markets[share.market] or {})
+    else
+        for key,market in pairs(GrinPricesDB.markets) do writeMarket(key,market) end
+    end
+    if not share then
+        for id in pairs(GrinPricesDB.extraItems) do line('X '..id) end
+    end
     line('END')
     flush()
     local body=table.concat(blocks,'.')
     return 'GPGH1:'..#body..':'..body
+end
+function H.ExportHistory()
+    return exportHistory()
+end
+
+-- This small header can be previewed without inflating an unaccepted offer.
+local function validMarket(key)
+    -- Forever can expose an empty realm name on a ruleset-wide market.
+    return #key<=256 and not key:find('[%c|~]') and key:match('^%d+ / [^/]* / [^/]+ / [^/]+$')
+end
+local function parseHeader(header)
+    if type(header)~='string' or #header>180 then return end
+    local first,last,items,size,market=header:match('^GPCS1:(%d+):(%d+):(%d+):(%d+):(.+)$')
+    first,last,items,size=tonumber(first),tonumber(last),tonumber(items),tonumber(size)
+    if not first or first<1 or first>last or last>time()+300 or last<=time()-90*H.DAY or items<1 or items>100000
+        or size<1 or size>MAX_CODE+64 or not validMarket(market) then return end
+    return {first=first,last=last,items=items,size=size,market=market}
+end
+H.ParseShareHeader=parseHeader
+function H.MakeShare(days,yieldWork)
+    local now=time()
+    local s={market=H.CurrentMarket(),cutoff=now-days*H.DAY,at=now,first=now,last=0,items=0}
+    check(s.market,'Your current market is unavailable.')
+    local body=exportHistory(s,yieldWork)
+    check(s.items>0,'No price history in this market for that date range.')
+    local header=('GPCS1:%d:%d:%d:%d:%s'):format(s.first,s.last,s.items,#body,s.market)
+    check(parseHeader(header),'This market cannot be shared.')
+    return header,body
+end
+function H.DescribeShare(s)
+    return ('%s\n%s to %s · %d items · %.1f KiB'):format(s.market,date('%b %d %Y',s.first),
+        date('%b %d %Y',s.last),s.items,s.size/1024)
 end
 
 local function itemKey(s)
@@ -122,7 +183,7 @@ local function itemKey(s)
 end
 
 local sources={TSM=true,Auctionator=true,Observed=true}
-local function mergeItem(existing, data, now, variant)
+local function mergeItem(existing, data, now, variant, received)
     local points, seen = {}, {}
     local function keep(p)
         if p.t > now-90*H.DAY and not seen[p.t] then
@@ -130,7 +191,7 @@ local function mergeItem(existing, data, now, variant)
             seen[p.t]=true
         end
     end
-    for _,p in ipairs(H.Points(existing)) do keep(p) end
+    for _,p in ipairs(H.Points(existing,variant and 'Observed' or 'TSM')) do keep(p) end
     local pos,count=1,0
     while pos<=#data do
         local stop=data:find(';',pos,true)
@@ -141,31 +202,43 @@ local function mergeItem(existing, data, now, variant)
         count=count+1
         check(t and t>0 and t<=now+300 and (low or value) and (low or 0)<=2^53-1 and
             (value or 0)<=2^53-1 and sources[source] and count<=600, invalid)
-        keep({t=t,low=low,value=value,source=source})
+        if received then
+            received.first=math.min(received.first,t)
+            received.last=math.max(received.last,t)
+        end
+        keep({t=t,low=low,value=value,source=source,origin='I'})
         pos=stop+1
     end
     if #points==0 then return existing end
     table.sort(points,function(a,b) return a.t<b.t end)
     local encoded={}
-    for i=math.max(1,#points-599),#points do
-        encoded[#encoded+1]=encodePoint(points[i],variant and 'Observed' or 'TSM')
+    local start=math.max(1,#points-599)
+    for i=start,#points do
+        encoded[#encoded+1]=H.EncodePoint(points[i],variant and 'Observed' or 'TSM')
     end
     local last=points[#points]
-    return {data=table.concat(encoded),last=last.t,source=last.source or (variant and 'Observed' or 'TSM')}
+    return {data=table.concat(encoded),origins=H.EncodeOrigins(points,start),last=last.t,
+        source=last.source or (variant and 'Observed' or 'TSM')}
 end
 
-function H.ImportHistory(text)
+function H.ImportHistory(text,expected,yieldWork)
     local api=codec()
+    local received
+    if expected then
+        check(expected.market==H.CurrentMarket() and expected.size==#text,'This offer belongs to a different market or is incomplete.')
+        received={first=math.huge,last=0,items=0}
+    end
     check(#text<=MAX_CODE+64, tooLarge)
     local size,body=trim(text):match('^GPGH1:(%d+):(.+)$')
     check(body and #body==tonumber(size) and #body<=MAX_CODE, invalid)
     local now=time()
     local staged, extras = {}, {}
+    local baselines=yieldWork and {}
     local key, finished, total, itemCount = nil, false, 0, 0
     for block in (body..'.'):gmatch('(.-)%.') do
-        check(#block>0 and #block<=45000 and block:match('^[A-Za-z0-9+/=_%-]+$'), invalid)
+        check(#block>0 and #block<=(expected and 11000 or 45000) and block:match('^[A-Za-z0-9+/=_%-]+$'), invalid)
         local raw=api.DecompressString(api.DecodeBase64(block))
-        check(type(raw)=='string' and #raw>0 and #raw<=RAW_BLOCK and raw:sub(-1)=='\n', invalid)
+        check(type(raw)=='string' and #raw>0 and #raw<=(expected and 8192 or RAW_BLOCK) and raw:sub(-1)=='\n', invalid)
         total=total+#raw
         check(total<=MAX_RAW, tooLarge)
         for line in raw:gmatch('([^\n]*)\n') do
@@ -174,10 +247,12 @@ function H.ImportHistory(text)
             if line=='END' then
                 finished=true
             elseif kind=='M' then
-                check(#rest<=256 and not rest:find('[%c|]') and rest:match('^%d+ / .+ / .+ / .+$') and not staged[rest],invalid)
+                check(not expected or rest==expected.market,invalid)
+                check(validMarket(rest) and not staged[rest],invalid)
                 key=rest
                 staged[key]={}
             elseif kind=='X' then
+                check(not expected,invalid)
                 local id=itemKey(rest)
                 check(type(id)=='number', invalid)
                 extras[id]=true
@@ -186,15 +261,41 @@ function H.ImportHistory(text)
                 check(key and id, invalid)
                 id=itemKey(id)
                 check(staged[key][id]==nil, invalid)
-                local existing=GrinPricesDB.markets[key]
-                staged[key][id]=mergeItem(existing and existing[id],data,now,type(id)=='string') or false
+                local market=GrinPricesDB.markets[key]
+                local existing=market and market[id]
+                staged[key][id]=mergeItem(existing,data,now,type(id)=='string',received) or false
+                if baselines then
+                    baselines[id]={item=existing,data=existing and existing.data,wire=data}
+                end
+                if received then
+                    received.items=received.items+1
+                    check(received.items<=expected.items,invalid)
+                    local base=type(id)=='number' and id or tonumber(id:match('^v:(%d+)'))
+                    extras[base]=true
+                end
                 if staged[key][id] then itemCount=itemCount+1 end
             else
                 error(invalid,0)
             end
         end
+        if yieldWork then yieldWork() end
     end
     check(finished,invalid)
+    if received then
+        check(expected.market==H.CurrentMarket(),'Your current market changed during the transfer.')
+        check(received.first==expected.first and received.last==expected.last and received.items==expected.items,
+            'The received history does not match the preview.')
+    end
+    -- Reconcile any prices recorded while the network import yielded.
+    if baselines then
+        local market=GrinPricesDB.markets[expected.market] or {}
+        for id,old in pairs(baselines) do
+            local current=market[id]
+            if current~=old.item or (current and current.data~=old.data) then
+                staged[expected.market][id]=mergeItem(current,old.wire,now,type(id)=='string')
+            end
+        end
+    end
     -- Preserve table identity because an active collection can already reference a market.
     for market,items in pairs(staged) do
         local target=GrinPricesDB.markets[market] or {}
@@ -203,4 +304,10 @@ function H.ImportHistory(text)
     end
     H.FinishHistoryImport(extras)
     return ('History merged. %d item records processed.'):format(itemCount)
+end
+function H.ImportShareString(text)
+    local header,body=trim(text):match('^(GPCS1:[^~]+)~(.+)$')
+    local expected=parseHeader(header)
+    check(expected and body,'Invalid shared history string.')
+    return H.ImportHistory(body,expected)
 end

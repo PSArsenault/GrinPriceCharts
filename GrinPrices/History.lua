@@ -9,13 +9,44 @@ function H.Interval()
     if minutes~=5 and minutes~=15 and minutes~=30 and minutes~=60 then minutes=30 end
     return minutes*60
 end
-function H.Points(item)
+local origins={L='Collected locally',I='Imported'}
+function H.OriginLabel(point)
+    return origins[point.origin] or 'Origin unknown'
+end
+function H.EncodePoint(p, fallback)
+    return string.format('%d:%s:%s:%s;',p.t,p.low or '',p.value or '',p.source or fallback)
+end
+-- Keep the original price rows readable by older betas. Timestamp deltas tie
+-- each acquisition stamp to its observation even after compaction.
+function H.EncodeOrigins(points,start)
+    local entries,previous={},0
+    for i=start or 1,#points do
+        local p=points[i]
+        if origins[p.origin] then
+            entries[#entries+1]=(p.t-previous)..p.origin
+            previous=p.t
+        end
+    end
+    return #entries>0 and table.concat(entries) or nil
+end
+function H.Points(item, fallback)
     local out = {}
     if not item then return out end
     if item.points then return item.points end -- migrate first alpha on next write
+    local stamps=(item.origins or ''):gmatch('(%d+)([LI])')
+    local delta,origin=stamps()
+    local stamp=tonumber(delta)
     for entry in (item.data or ''):gmatch('([^;]+);') do
         local t,low,value,source=entry:match('^(%d+):(%d*):(%d*):?(%a*)$')
-        if t then out[#out+1] = {t=tonumber(t),low=tonumber(low),value=tonumber(value),source=source~='' and source or 'TSM'} end
+        t=tonumber(t)
+        if t then
+            while stamp and stamp<t do
+                delta,origin=stamps()
+                stamp=delta and stamp+tonumber(delta)
+            end
+            out[#out+1]={t=t,low=tonumber(low),value=tonumber(value),
+                source=source~='' and source or fallback or 'TSM',origin=stamp==t and origin or nil}
+        end
     end
     return out
 end
@@ -29,28 +60,32 @@ function H.Record(market, id, now, low, value, source)
     item.last = now
     source=source or (type(id)=='string' and 'Observed' or 'TSM')
     item.source=source
-    local data,keys = {},{}
+    local fallback=type(id)=='string' and 'Observed' or 'TSM'
+    local kept,keys = {},{}
     local function append(p)
         local age=now-p.t
         local interval=age<H.DAY and H.Interval() or (age<7*H.DAY and 3600 or H.DAY)
         local key=interval..':'..math.floor(p.t/interval)
-        local encoded=string.format('%d:%s:%s:%s;',p.t,p.low or '',p.value or '',p.source or 'TSM')
-        if keys[key] then data[keys[key]]=encoded
-        else data[#data+1]=encoded; keys[key]=#data end
+        local index=keys[key] or (#kept+1)
+        kept[index]=p
+        keys[key]=index
     end
-    for _, p in ipairs(H.Points(item)) do
+    for _, p in ipairs(H.Points(item,fallback)) do
         if p.t > cutoff and p.t<=now then
             append(p)
         end
     end
-    append({t=now,low=low,value=value,source=source})
-    while #data > 600 do table.remove(data,1) end
+    append({t=now,low=low,value=value,source=source,origin='L'})
+    local start=math.max(1,#kept-599)
+    local data={}
+    for i=start,#kept do data[#data+1]=H.EncodePoint(kept[i],fallback) end
+    item.origins=H.EncodeOrigins(kept,start)
     item.data, item.points = table.concat(data), nil
     return item
 end
-function H.Range(item, now, days)
+function H.Range(item, now, days, fallback)
     local result, lo, hi = {}, math.huge, 0
-    for _, p in ipairs(H.Points(item)) do
+    for _, p in ipairs(H.Points(item,fallback)) do
         if p.t >= now - days * H.DAY then
             result[#result+1] = p
             for _, key in ipairs({'low', 'value'}) do
