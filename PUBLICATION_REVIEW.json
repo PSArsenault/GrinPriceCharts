@@ -1,9 +1,9 @@
 {
   "date": "2026-12-16",
-  "version": "0.8.1-beta.6",
-  "archive": "GrinPriceCharts-0.8.1-beta.6.zip",
-  "package_sha256": "17517ae1156028f8d4b92226caf868f32bdc12644d52540c3b4cec422fddd28b",
+  "version": "0.9.0-beta.8",
+  "archive": "GrinPriceCharts-0.9.0-beta.8.zip",
+  "package_sha256": "bea4529be62671b0105c79ba5f2b7d658896def4f5aeb83c6a3fbb5dcf4b8d63",
   "review_record": "RELEASING.md",
-  "tests": "Unpacked ZIP passed Lua 5.1 and 5.4 tests for Auctionator Shopping and Selling, tab changes, scroll areas, variants, history, providers, settings and manual sharing. Live layout validation remains with players.",
+  "tests": "Unpacked ZIP passed offline Lua 5.1 and 5.4 tests for Price Sharing labels, consent, allowed groups, local provider eligibility, no forwarding, market isolation, throttling, interrupts, cache limits, manual transfers, UI, collection and Auctionator. Live cross-client delivery remains with players.",
   "unresolved_findings": []
 }

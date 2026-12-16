@@ -8,7 +8,7 @@ The early versions below were local development builds. Dates group the December
 
 **Try it with another tester**
 
-1. Both players install this beta, open `/gpc settings` → **Price Sharing** and check that **Share price data** starts off on a fresh install. The choice applies across your account. Guild and friends are preselected. For a two-player test, select only **Premade party members** and group up. Addon messages can reveal your character's presence even if you use Battle.net **Appear Offline**.
+1. Both players install this beta, open `/gpc settings` → **Price Sharing** and check that **Share price data** starts off on a fresh install. The choice applies across your account. Addon messages can reveal your character's presence even if you use Battle.net **Appear Offline**. For a two-player test, uncheck guild and friends, select **Premade party members**, group up and both turn on **Share price data**.
 2. Outside combat, open a seven-day chart for an item such as Linen Cloth. Pick one where the other player has local prices for an hour you missed. The request tells responding players which item you opened. Look for dimmed dots and dotted lines, then hover to check **Price Sharing** and the reported provider.
 3. Turn sharing off to hide peer prices, or use **Clear peer history** to remove them. Your own and imported observations should remain. Allow five minutes before requesting the same item again.
 
