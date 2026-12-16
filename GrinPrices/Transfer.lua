@@ -93,13 +93,14 @@ local function exportHistory(share, yieldWork)
         line('M '..key)
         local function writeItem(id,item)
             if not item then return end
+            if share and type(id)~='number' then return end
             local data=item.data
             if share or item.points then
                 local entries={}
                 local fallback=type(id)=='string' and 'Observed' or 'TSM'
                 local previousDay
-                for _,p in ipairs(H.Points(item,fallback)) do
-                    if not share or (p.t>=share.cutoff and p.t<=share.at) then
+                for _,p in ipairs(H.Points(item,share and 'Unknown' or fallback)) do
+                    if not share or (H.IsLocalProviderPoint(p) and p.t>=share.cutoff and p.t<=share.at) then
                         local day=math.floor(p.t/H.DAY)
                         local pos=#entries+1
                         if share and previousDay==day then pos=pos-1 end
@@ -161,7 +162,7 @@ function H.MakeShare(days,yieldWork)
     local s={market=H.CurrentMarket(),cutoff=now-days*H.DAY,at=now,first=now,last=0,items=0}
     check(s.market,'Your current market is unavailable.')
     local body=exportHistory(s,yieldWork)
-    check(s.items>0,'No price history in this market for that date range.')
+    check(s.items>0,'No locally collected TSM or Auctionator prices to share in this market for that date range.')
     local header=('GPCS1:%d:%d:%d:%d:%s'):format(s.first,s.last,s.items,#body,s.market)
     check(parseHeader(header),'This market cannot be shared.')
     return header,body

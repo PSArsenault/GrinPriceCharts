@@ -19,6 +19,7 @@ function methods:ClearAllPoints() self.points={} end
 function methods:SetSize(w,h) self.w,self.h=w,h end
 function methods:SetWidth(w) self.w=w end
 function methods:SetHeight(h) self.h=h end
+function methods:SetColorTexture(r,g,b,a) self.rgba={r,g,b,a} end
 function methods:GetWidth() return rawget(self,'w') or 600 end
 function methods:GetHeight() return rawget(self,'h') or 300 end
 function methods:GetChildren() return unpack(self.children) end
@@ -106,7 +107,7 @@ GameTooltip={Hide=function() end}
 C_AuctionHouse={}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
-for f in ['ItemNames.lua','History.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
+for f in ['ItemNames.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
     l.execute((root/'GrinPrices'/f).read_text(encoding='utf-8'),'GrinPrices',ns)
 l.globals().H=ns
 l.execute('''
@@ -274,6 +275,57 @@ l.execute("assert(SLASH_GRINPRICES1 == '/grinpricecharts' and SLASH_GRINPRICES5 
 
 from test_transfer import verify_transfer
 verify_transfer(l)
+
+from test_peersettings import verify_peer_settings
+verify_peer_settings(l)
+
+# Open a real graph in the mock UI. Do not let any provider fill the gap.
+l.execute("""
+local db=GrinPricesDB
+local prices=H.ReadPrices
+H.ReadPrices=function() end
+local calls={}
+H.RequestPeerSync=function(id) calls[#calls+1]=id end
+local id,key=19973,H.CurrentMarket()
+local chart=GrinPricesFrame
+SlashCmdList.GRINPRICES(tostring(id))
+assert(#calls==0 and H.PeerItemVisible(id))
+H.SetPeerOption('enabled',true)
+SlashCmdList.GRINPRICES(tostring(id))
+assert(#calls==1 and calls[1]==id)
+local backup=H.ExportHistory()
+assert(H.PeerStore(key,id,{
+    {t=time()-7200,low=299,source='Auctionator'},
+    {t=time()-3600,low=199,source='Auctionator'}
+},time())==2)
+H.PeerUpdated(id)
+local function display()
+    local label,n=nil,0
+    for _,child in ipairs(frames) do
+        if (child.kind=='Texture' or child.kind=='FontString') and
+            (child.parent==chart or child.parent.parent==chart) and child:IsVisible() then
+            if rawget(child,'text')=='Auctionator · Peer sync' then label=true end
+            if child.kind=='Texture' and rawget(child,'rgba') and child.rgba[4]==.55 then n=n+1 end
+        end
+    end
+    return label,n
+end
+local label,n=display()
+assert(label and n>0 and H.ExportHistory()==backup and not db.markets[key][id])
+assert(#H.PeerOffer(key,id,time())==0)
+H.SetPeerOption('enabled',false)
+local label,n=display()
+assert(not label and n==0)
+H.SetPeerOption('enabled',true)
+assert(display())
+SlashCmdList.GRINPRICES('|Hitem:19973::::::-32|h[Variant]|h')
+assert(not display() and #calls==1 and not H.PeerItemVisible(id))
+H.ClearPeerHistory()
+H.SetPeerOption('enabled',false)
+H.ReadPrices=prices
+H.RequestPeerSync=nil
+""")
+print("PASS: opt-in graph requests, labeled peer dots, variant isolation and peer-free private backup")
 
 from test_sharing import verify_sharing
 verify_sharing(LuaRuntime)

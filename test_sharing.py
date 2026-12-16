@@ -77,6 +77,10 @@ def verify_sharing(runtime):
             H.Record(m,i,clock-1200,12*i,14*i,'TSM')
         end
         H.Record(m,'v:5:-2',clock-400,77,nil,'Observed')
+        m[700]={data=(clock-500)..':51::TSM;'..(clock-300)..':92::Auctionator;',
+            origins=(clock-500)..'L200I'}
+        m[701]={data=(clock-100)..':93::TSM;',origins=(clock-100)..'I'}
+        m[702]={data=(clock-100)..':94::;',origins=(clock-100)..'L'}
         m[999]={data=(clock-100)..':7:8:TSM;'}
         assert(H.OriginLabel(H.Points(m[999])[1])=='Origin unknown')
         GrinPricesDB.markets['1 / Elsewhere / PvP / Alliance']={[888]=m[999]}
@@ -109,8 +113,13 @@ def verify_sharing(runtime):
         local p=H.Points(m[1])
         assert(#p==2 and p[1].source=='Auctionator' and p[2].source=='TSM' and p[2].origin=='I')
         assert(p[1].t==clock-86400 and p[2].t==clock-1200)
-        local variant=H.Points(m['v:5:-2'])[1]; assert(variant.origin=='I' and variant.source=='Observed')
+        assert(not m['v:5:-2'] and not m[999] and not m[701] and not m[702])
+        assert(#H.Points(m[700])==1 and H.Points(m[700])[1].low==51)
         local header,payload=H.MakeShare(7)
+        assert(H.ParseShareHeader(header).items==1) -- Only our own local item 5.
+        local localItem=m[5]; m[5]=nil
+        assert(not pcall(H.MakeShare,7))
+        m[5]=localItem
         local before=m[1].data
         H.ImportShareString(header..'~'..payload); assert(m[1].data==before)
         local info=H.ParseShareHeader(header)

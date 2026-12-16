@@ -64,6 +64,22 @@ local function label(parent, size, x, y, text)
     fs:SetPoint('TOPLEFT', x, y); fs:SetText(text or '')
     return fs
 end
+-- Peer rows exist only in the view. Always rebuild it from the two stores so
+-- a new local reading or a cleared cache immediately takes effect.
+local function graphPoints(now,variant)
+    local rows,_,high=H.Range(market and market[selected],now,days,variant and 'Observed' or 'TSM')
+    if not variant and market and H.PeerOption('enabled') then
+        local gaps=H.PeerGaps(marketKey,selected,now,days)
+        if #gaps>0 then
+            for _,p in ipairs(gaps) do
+                rows[#rows+1]=p
+                high=math.max(high,p.low or 0,p.value or 0)
+            end
+            table.sort(rows,function(a,b) return a.t<b.t end)
+        end
+    end
+    return rows,high
+end
 local function draw()
     if not frame or not selected then return end
     local now = time()
@@ -81,8 +97,8 @@ local function draw()
     marketLabel:SetText(variant and 'Variant · observed AH listings' or 'Base-item prices')
     for _, line in ipairs(strokes) do line:Hide() end
     for _, dot in ipairs(dots) do dot:Hide() end
-    local lo, hi
-    points, lo, hi = H.Range(market and market[selected], now, days, variant and 'Observed' or 'TSM')
+    local hi
+    points,hi=graphPoints(now,variant)
     chartStart, chartEnd = now - days*H.DAY, now
     W=math.max(50,plot:GetWidth()); HEIGHT=math.max(20,plot:GetHeight())
     local floorValue,ceilValue=0,H.AxisMaximum(hi)
@@ -119,29 +135,55 @@ local function draw()
     marketLabel:SetText((latest.source or (variant and 'Observed' or 'TSM'))..' · '..H.OriginLabel(latest))
     status:SetText('|cff66ccff'..(variant and 'Observed buyout: ' or 'Min buyout: ')..'|r' .. money(latest.low) .. (variant and '' or '   |cffffcc55Market:|r ' .. money(latest.value)))
     local lineN, dotN = 0, 0
+    local function marker(series,x,y,size,alpha)
+        dotN=dotN+1
+        local dot=dots[dotN] or plot:CreateTexture(nil,'OVERLAY')
+        dots[dotN]=dot
+        dot:SetColorTexture(series[2],series[3],series[4],alpha)
+        dot:SetSize(size,size)
+        dot:ClearAllPoints(); dot:SetPoint('CENTER',plot,'BOTTOMLEFT',x,y); dot:Show()
+    end
+    local visible=H.Thin(points,180)
     for _, series in ipairs({{'low', .4,.8,1}, {'value',1,.8,.33}}) do
         local previous
-        for _, p in ipairs(H.Thin(points, 180)) do
+        for _, p in ipairs(visible) do
             if p[series[1]] then
                 local x = (p.t-chartStart)/(chartEnd-chartStart)*W
                 local y = (p[series[1]]-floorValue)/(ceilValue-floorValue)*HEIGHT
-                dotN = dotN+1
-                local dot = dots[dotN] or plot:CreateTexture(nil,'OVERLAY'); dots[dotN] = dot
-                dot:SetColorTexture(series[2],series[3],series[4],1); dot:SetSize(3,3)
-                dot:ClearAllPoints(); dot:SetPoint('CENTER',plot,'BOTTOMLEFT',x,y); dot:Show()
+                local peer=p.origin=='P'
+                marker(series,x,y,peer and 4 or 3,peer and .6 or 1)
                 -- Do not draw a continuous line across more than 24 hours of missing observations.
                 if previous and previous.source==p.source and p.t-previous.t <= H.DAY then
-                    lineN = lineN+1
-                    local line = strokes[lineN] or plot:CreateLine(nil,'ARTWORK'); strokes[lineN] = line
-                    line:SetThickness(2); line:SetColorTexture(series[2],series[3],series[4],1)
-                    line:SetStartPoint('BOTTOMLEFT',plot,previous.x,previous.y)
-                    line:SetEndPoint('BOTTOMLEFT',plot,x,y); line:Show()
+                    if peer or previous.peer then
+                        -- One dot per six horizontal pixels bounds the texture pool.
+                        local steps=math.floor((x-previous.x)/6)
+                        for i=1,steps-1 do
+                            local f=i/steps
+                            marker(series,previous.x+(x-previous.x)*f,previous.y+(y-previous.y)*f,2,.55)
+                        end
+                    else
+                        lineN = lineN+1
+                        local line = strokes[lineN] or plot:CreateLine(nil,'ARTWORK'); strokes[lineN] = line
+                        line:SetThickness(2); line:SetColorTexture(series[2],series[3],series[4],1)
+                        line:SetStartPoint('BOTTOMLEFT',plot,previous.x,previous.y)
+                        line:SetEndPoint('BOTTOMLEFT',plot,x,y); line:Show()
+                    end
                 end
-                previous = {x=x,y=y,t=p.t,source=p.source}
+                previous = {x=x,y=y,t=p.t,source=p.source,peer=peer}
             else previous = nil end
         end
     end
     if #points == 1 then detail:SetText('1 point; waiting for next sample') end
+end
+function H.PeerItemVisible(id)
+    return selected==id and frame and frame:IsVisible() and not suppressed
+end
+function H.PeerUpdated(id)
+    if H.PeerItemVisible(id) and marketKey==scope() then draw() end
+end
+function H.PeerOptionsChanged()
+    if H.ResetPeerSync then H.ResetPeerSync() end
+    if frame and frame:IsVisible() then draw() end
 end
 local function sample()
     if not selected then return end
@@ -274,6 +316,7 @@ local function create()
         GameTooltip:AddLine('Min buyout: '..money(nearest.low),.4,.8,1)
         if type(selected)=='number' then GameTooltip:AddLine('Market value: '..money(nearest.value),1,.8,.33) end
         GameTooltip:AddLine((nearest.source or (type(selected)=='string' and 'Observed' or 'TSM'))..' · '..H.OriginLabel(nearest),.8,.8,.8)
+        if nearest.origin=='P' then GameTooltip:AddLine('Source reported by a peer.',.75,.75,.75) end
         GameTooltip:Show()
     end)
     plot:SetScript('OnLeave',function() GameTooltip:Hide() end)
@@ -312,6 +355,9 @@ local function selectItem(id,link,key,manual,displayName,viaAuctionator)
         frame:Show()
     end
     sample()
+    if type(selected)=='number' and H.PeerOption('enabled') and H.PeerItemVisible(selected) then
+        H.RequestPeerSync(selected)
+    end
 end
 local function selectKey(key)
     if not key then return end

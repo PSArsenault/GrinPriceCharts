@@ -1,5 +1,17 @@
 local _, H = ...
 H.DAY = 86400
+local peerDefaults={enabled=false,guild=true,friends=true,party=false}
+function H.PeerOption(key)
+    local options=GrinPricesDB and GrinPricesDB.peerOptions
+    if type(options)=='table' and type(options[key])=='boolean' then return options[key] end
+    return peerDefaults[key]==true
+end
+function H.SetPeerOption(key,value)
+    if peerDefaults[key]==nil or type(value)~='boolean' or H.PeerOption(key)==value then return end
+    if type(GrinPricesDB.peerOptions)~='table' then GrinPricesDB.peerOptions={} end
+    GrinPricesDB.peerOptions[key]=value
+    H.PeerOptionsChanged()
+end
 function H.AxisMaximum(high)
     return math.max(1,math.ceil((high or 0)*1.05))
 end
@@ -11,7 +23,13 @@ function H.Interval()
 end
 local origins={L='Collected locally',I='Imported'}
 function H.OriginLabel(point)
+    if point.origin=='P' then return 'Peer sync' end
     return origins[point.origin] or 'Origin unknown'
+end
+-- All outbound paths must check both tags before choosing a time bucket.
+-- Imported data can legitimately carry the same provider name as a local read.
+function H.IsLocalProviderPoint(p)
+    return p.origin=='L' and (p.source=='TSM' or p.source=='Auctionator')
 end
 function H.EncodePoint(p, fallback)
     return string.format('%d:%s:%s:%s;',p.t,p.low or '',p.value or '',p.source or fallback)
@@ -22,7 +40,7 @@ function H.EncodeOrigins(points,start)
     local entries,previous={},0
     for i=start or 1,#points do
         local p=points[i]
-        if origins[p.origin] then
+        if origins[p.origin] and (p.origin~='L' or p.source) then
             entries[#entries+1]=(p.t-previous)..p.origin
             previous=p.t
         end
@@ -45,7 +63,8 @@ function H.Points(item, fallback)
                 stamp=delta and stamp+tonumber(delta)
             end
             out[#out+1]={t=t,low=tonumber(low),value=tonumber(value),
-                source=source~='' and source or fallback or 'TSM',origin=stamp==t and origin or nil}
+                source=source~='' and source or fallback or 'TSM',
+                origin=stamp==t and (source~='' or origin=='I') and origin or nil}
         end
     end
     return out
@@ -58,6 +77,7 @@ function H.Record(market, id, now, low, value, source)
         item = {data = '', last = now}; market[id] = item
     end
     item.last = now
+    local origin=(source or type(id)=='string') and 'L' or nil
     source=source or (type(id)=='string' and 'Observed' or 'TSM')
     item.source=source
     local fallback=type(id)=='string' and 'Observed' or 'TSM'
@@ -75,7 +95,7 @@ function H.Record(market, id, now, low, value, source)
             append(p)
         end
     end
-    append({t=now,low=low,value=value,source=source,origin='L'})
+    append({t=now,low=low,value=value,source=source,origin=origin})
     local start=math.max(1,#kept-599)
     local data={}
     for i=start,#kept do data[#data+1]=H.EncodePoint(kept[i],fallback) end

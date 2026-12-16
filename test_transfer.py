@@ -106,12 +106,20 @@ def verify_transfer(lua):
     assert(market[5].data==result and #H.Points(db.markets[b]['v:5:-2'])==1)
     local currentMarket=H.CurrentMarket
     H.CurrentMarket=function() return b end
+    assert(not pcall(H.MakeShare,1)) -- Only an imported random-stat variant.
+    H.Record(db.markets[b],201,stamp,701,nil,'Auctionator')
+    H.Record(db.markets[b],'v:7:-3',stamp,123,nil,'Observed')
+    assert(H.PeerStore(b,202,{{t=stamp,low=998,source='TSM'}},time())==1)
     local header,payload=H.MakeShare(1)
+    assert(H.ParseShareHeader(header).items==1)
     db.markets[b]={}
     startImport(); field:SetText(header..'~'..payload)
     assert(action.enabled and action.text=='Merge history' and not next(db.markets[b]))
     click('Apply import')
-    assert(not dialog:IsShown() and H.Points(db.markets[b]['v:5:-2'])[1].origin=='I')
+    assert(not dialog:IsShown() and H.Points(db.markets[b][201])[1].origin=='I')
+    assert(not db.markets[b][202] and not db.markets[b]['v:5:-2'] and not db.markets[b]['v:7:-3'])
+    assert(not pcall(H.MakeShare,1) and #H.PeerOffer(b,201,time())==0)
+    H.ClearPeerHistory()
     H.CurrentMarket=currentMarket
     """)
     print("PASS: two-PC transfer via panel, 10,000 items, both markets, variants, legacy data, duplicate and damaged imports")

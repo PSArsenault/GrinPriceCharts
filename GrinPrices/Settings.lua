@@ -10,6 +10,14 @@ local function button(parent,title,x,y,width,action)
     b:SetPoint('TOPLEFT',x,y); b:SetSize(width,26); b:SetText(title)
     b:SetScript('OnClick',action); return b
 end
+local function checkbox(parent,title,y,action)
+    local box=CreateFrame('CheckButton',nil,parent,'UICheckButtonTemplate')
+    box:SetPoint('TOPLEFT',10,y); box:SetSize(28,28)
+    label(box,title,34,-8,'GameFontHighlight')
+    box:SetHitRectInsets(0,-260,0,0)
+    box:SetScript('OnClick',function(self) action(not not self:GetChecked()) end)
+    return box
+end
 -- The shield sits outside the scrolling canvas so the whole dialog stays visible.
 local function createTransferDialog(refresh,feedback)
     local shield=CreateFrame('Frame','GrinPriceChartsTransferDialog',UIParent)
@@ -98,7 +106,7 @@ local function createTransferDialog(refresh,feedback)
         elseif prefix=='GPGS1:' then
             reader=H.ImportPreferences
             action:SetText('Apply settings')
-            status:SetText('These settings will replace your current preferences.')
+            status:SetText('This replaces your preferences. Peer sync settings stay unchanged.')
         else
             reader=nil
             action:SetText('Apply import')
@@ -123,7 +131,7 @@ local function createTransferDialog(refresh,feedback)
         title:SetText('Transfer by file')
         instructions:SetText(reason)
         guide:Show()
-        status:SetText('Copying the file replaces both price history and settings on the new PC.')
+        status:SetText('The file replaces history and settings, including peer sync, on the new PC.')
         dismiss:SetText('Close')
         shield:Show()
     end
@@ -168,9 +176,10 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
+    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Sync',428},{'Backup',476}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
-    bar:SetSize(336,26)
+    bar:SetSize(#sections*84,26)
     local rule=bar:CreateTexture(nil,'BACKGROUND')
     rule:SetPoint('BOTTOMLEFT')
     rule:SetPoint('BOTTOMRIGHT')
@@ -196,7 +205,6 @@ local function createSettingsTabs(parent)
         body:SetHeight(pages[name]:GetHeight())
         scroll:SetVerticalScroll(0)
     end
-    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Backup',464}}
     for i,entry in ipairs(sections) do
         local name=entry[1]
         local page=CreateFrame('Frame',nil,body)
@@ -267,11 +275,9 @@ function H.CreateSettings()
     label(display,'Default time range. Change it temporarily with the buttons on the graph.\nAt least two saved observations are needed to draw a line.',14,-74)
     local appearance=section(pages.Graph,'APPEARANCE',-120,108)
     choices(appearance,{{'letters','g / s / c'},{'icons','Coin icons'}},function() return GrinPricesDB.priceFormat or 'letters' end,function(value) H.SetAppearance('priceFormat',value) end)
-    local iconCheck=CreateFrame('CheckButton',nil,appearance,'UICheckButtonTemplate')
-    iconCheck:SetPoint('TOPLEFT',10,-70); iconCheck:SetSize(28,28)
-    label(appearance,'Show item icon beside its name',44,-78,'GameFontHighlight')
-    iconCheck:SetHitRectInsets(0,-260,0,0)
-    iconCheck:SetScript('OnClick',function(self) H.SetAppearance('showItemIcon',self:GetChecked()) end)
+    local iconCheck=checkbox(appearance,'Show item icon beside its name',-70,function(value)
+        H.SetAppearance('showItemIcon',value)
+    end)
     local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
     local modifiers = {}
     for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do
@@ -279,6 +285,31 @@ function H.CreateSettings()
     end
     choices(access, modifiers, H.ClickShortcut, function(keys) GrinPricesDB.clickShortcut = keys end)
     label(access,'Hold the selected keys and click an item in chat or your bags.\nOr type /gringraph followed by an item name, link or ID.',14,-102)
+    local function peerChoice(card,key,title,y)
+        local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
+        refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
+    end
+    local sync=section(pages.Sync,'AUTOMATIC PEER SYNC',0,142)
+    peerChoice(sync,'enabled','Enable automatic peer sync',-30)
+    label(sync,'Opening a chart can request 7 days of hourly prices in your market.\n'..
+        'Peers can see which item you request.\n'..
+        'Sync sends only prices collected locally from TSM or Auctionator.\n'..
+        'It skips imports, peer prices and older records of unknown origin.',14,-68)
+    local peers=section(pages.Sync,'EXCHANGE PRICES WITH',-152,130)
+    peerChoice(peers,'guild','Guild members',-30)
+    peerChoice(peers,'friends','WoW and Battle.net friends',-60)
+    peerChoice(peers,'party','Premade party members',-90)
+    local cache=section(pages.Sync,'PEER HISTORY',-292,124)
+    label(cache,'Charts label peer prices and use them only to fill gaps.\n'..
+        'Peers supply prices and source labels. Neither can be verified.\n'..
+        'Clear the peer cache for all markets. Local and imported prices stay.',14,-34)
+    local cleared=label(cache,'',186,-90)
+    button(cache,'Clear peer history',14,-83,160,function()
+        H.ClearPeerHistory()
+        H.PeerOptionsChanged()
+        cleared:SetText('Peer history cleared.')
+    end)
+    pages.Sync:SetScript('OnHide',function() cleared:SetText('') end)
     local statusCard=section(pages.Collection,'COLLECTION STATUS',-258,103)
     local state=label(statusCard,'',14,-34)
     local function refresh()
@@ -289,11 +320,13 @@ function H.CreateSettings()
     button(statusCard,'Refresh status',14,-68,120,refresh)
     local defaults=section(pages.Backup,'DEFAULT SETTINGS',-238,86)
     button(defaults,'Restore defaults',14,-32,130,function()
+        GrinPricesDB.peerOptions=nil
+        H.PeerOptionsChanged()
         H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=nil
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
         refresh()
     end)
-    label(defaults,'Keeps your price history and window position.',14,-61)
+    label(defaults,'Turns off peer sync. Keeps your price history and window position.',14,-61)
     local exportCard=section(pages.Backup,'EXPORT',0,86)
     local importCard=section(pages.Backup,'IMPORT',-96,132)
     local feedback=label(importCard,'Open a history or settings string from another installation.',14,-72)
@@ -309,10 +342,12 @@ function H.CreateSettings()
     button(importCard,'File transfer guide',212,-36,160,function()
         showFileGuide('Move your history and settings together in one file.')
     end)
-    local sharing=section(pages.Backup,'SHARE MARKET HISTORY',-334,118)
+    local sharing=section(pages.Backup,'SHARE MARKET HISTORY',-334,130)
     button(sharing,'Offer to party',14,-36,145,function() H.SharingCommand('share','') end)
     button(sharing,'Copy share code',166,-36,145,function() H.SharingCommand('share','code') end)
-    label(sharing,'Share the last 7 days in this market, one closing price per item per UTC day.\nYour party can preview the offer in chat. Paste a share code under Import.',14,-73)
+    label(sharing,'Offers and codes share only local TSM and Auctionator prices.\n'..
+        'Each covers 7 days in this market, one closing price per item per UTC day.\n'..
+        'Preview party offers in chat. Paste share codes under Import.',14,-73)
     panel:SetScript('OnShow',refresh)
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')

@@ -2,6 +2,13 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.0 (unreleased)
+
+- Open **Settings → AddOns → GrinPriceCharts → Sync** to opt into automatic peer sync. Choose guildmates, online friends or premade party members. Opening a base-item chart can fill missing hours from the last seven days.
+- Dimmed dots and dotted lines mark peer prices. Hover for the reported provider. Clear the peer cache at any time without affecting your history.
+- Automatic replies, manual party offers and share codes now send only locally collected TSM and Auctionator prices. Imported, synced, unknown-origin and observed variant prices stay out of these transfers. Private backups still preserve all personal and imported observations.
+- Sync uses the same market, checks each batch for corruption and pauses for combat and messaging restrictions. A peer's claim about the source of a price cannot be authenticated.
+
 ## 0.8.1 beta
 
 - Open an Auctionator Shopping item or select an item to sell to see its chart. The chart follows all three Selling price tabs and leaves the purchase controls and scrollbars accessible.

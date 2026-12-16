@@ -23,13 +23,23 @@ Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To open 
 
 The addon records observations while logged in; it does not download historical prices or automate AH scans, purchases or posting. One observation appears as a dot; two are needed for a line. Collection pauses in combat.
 
+## Automatic peer sync
+
+Open `/gpc settings` and choose **Sync**. Both players need 0.9.0 or later with **Enable automatic peer sync** turned on. The switch starts off. Choose recipients before turning it on. Guild members and online WoW or Battle.net friends are preselected. Premade parties are optional. No public channels are used.
+
+Open a base-item chart to look for missing hours in the past seven days. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Sync respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
+
+Peer prices appear as dimmed dots with dotted connections. Hover to see **Peer sync** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and disabling sync hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
+
+Sync replies, party offers and share codes include only base-item prices that GrinPriceCharts read locally from TSM or Auctionator. Imported prices, data from peers, observations with unknown origin and random-stat variants are excluded. A local reading can reflect an older price in the provider's cache.
+
 ## Share a starting history with another player
 
 1. Both players enable GrinPriceCharts 0.8.0 or later and join the same premade party outside combat. On the character with history, type `/gpc share` or choose **Settings → Backup → Offer to party**.
 2. The other player clicks **Preview history** in chat, or types `/gpc sync`. The preview lists the sender, market, dates, item count, download size and estimated time. **Import history** starts the transfer. Stay in the party until the merge finishes. Use `/gpc sync` for progress or `/gpc sync cancel` to stop.
 3. Open an item graph and hover over a point. **Imported** tells you how the price reached this installation. **TSM**, **Auctionator** or **Observed** is the source recorded with the point. Imported source labels are supplied by the sender and cannot independently prove origin. Prices saved before origin tracking show **Origin unknown**.
 
-The default offer covers seven days. Use `/gpc share 1` for a smaller transfer or choose up to 90 days. Offers contain the last observed price per item and variant per UTC day for your current market. Region, realm when available, ruleset and faction must match. Existing prices win at matching timestamps, so receiving the same snapshot twice adds no duplicates.
+The default offer covers seven days. Use `/gpc share 1` for a smaller transfer or choose up to 90 days. In 0.9.0 the sender selects the last eligible local provider price per item per UTC day. Region, realm when available, ruleset and faction must match. Existing prices win at matching timestamps, so receiving the same snapshot twice adds no duplicates.
 
 When WoW restricts party addon messages, or a large transfer would take too long in game, use `/gpc share code 7`. Copy the selected text with Ctrl+C and send it to the other player, for example in a text file. They choose **Settings → Backup → Import from string**, paste with Ctrl+V, review the preview and click **Merge history**. Both methods share price history only when requested.
 
@@ -37,9 +47,9 @@ When WoW restricts party addon messages, or a large transfer would take too long
 
 Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export history** and press Ctrl+C. Save the entire string in a plain text file. On the new PC, choose **Import from string**, press Ctrl+V to paste and click **Merge history**. Transfer strings are compatible with 0.7.6. The Backup tab is available in 0.7.8.
 
-History merges across all saved markets, including random-stat variants. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
+Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
 
-Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Applying a settings string replaces these preferences.
+Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Sync consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
 
 **If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
 
