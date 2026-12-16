@@ -2,10 +2,21 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
-## 0.9.5
+## 0.9.5-beta.13
 
-- Smart search now handles missing, extra and misplaced spaces. Try `/gpc magestaff`, `/gpc mage staff` or `/gpc mages taff` to see all three staves. Matches with the spacing you typed come first.
-- Exact full names still open the correct item, including distinct items such as **Brute Hammer** and **Brutehammer**. The existing **Smart search** checkbox controls spacing corrections.
+**Changes since 0.9.0-beta.8**
+
+- Type `/gpc` or `/gringraph` anywhere to open the graph. Use `/gpc settings` for settings, or click **Settings** on the graph outside the auction house. Existing item links, IDs and modified clicks still work.
+- **Smart search** matches English words anywhere in the name and handles missing, extra or misplaced spaces. Try `/gpc mage staff` and `/gpc magestaff`. You should see the same three staves, with your spelling first. Exact names such as **Brute Hammer** and **Brutehammer** still open separate charts.
+- Try `/gpc hea tho`. If several items match, the graph opens with your text ready to edit. Scroll through the list or use the arrow keys and Enter. Add ` ore` to narrow the results to Heavy Thorium Ore.
+- Hover over a bag item with a graph open, then move away. The graph returns to your selection, including while buying or selling. Bag previews and Smart search have separate switches under **Graph**. Settings transfers include both choices.
+- **AH low** shows the lowest matching unit buyout in loaded listings. **Saved low** comes from the latest chart point and can reflect an older price. Check your market with `/gpc status`. History builds locally from TSM or Auctionator data. The addon does not fetch online history.
+
+**Price Sharing is off by default. Live two-player testing is still pending.** Typing and bag previews send no requests. When enabled, Price Sharing can reveal your character's presence and the selected item to eligible peers. Only locally collected TSM or Auctionator base-item prices can be shared. Imported or received prices are never forwarded.
+
+To test together, use this beta in the same market and premade party. Both players can open **Price Sharing**, select only **Premade party members** and enable **Share price data**. Outside combat, open a seven-day chart where the other player has local prices for hours you lack. Look for dim dots labeled **Price Sharing**. Turn sharing off to hide them.
+
+Report what you tried in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include the beta version, ruleset, provider, item and expected result. Leave out player names, logs and SavedVariables.
 
 ## 0.9.4
 
