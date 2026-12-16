@@ -118,7 +118,10 @@ function H.CreateItemSearch(parent,submit,pick,cancel)
     function bar:Refresh()
         smart:SetChecked(GrinPricesDB.smartSearch~=false)
         hint:SetText(GrinPricesDB.smartSearch==false and 'Full item name or ID' or 'Item name or ID')
-        if self:IsShown() then update() end
+        if self:IsVisible() and edit:HasFocus() then update() end
+    end
+    function bar:Blur()
+        edit:ClearFocus(); menu:Hide()
     end
     function bar:Reset()
         edit:SetText(''); edit:ClearFocus()

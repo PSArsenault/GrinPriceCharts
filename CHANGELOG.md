@@ -2,6 +2,12 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.3
+
+- Type `/gpc` or any of its aliases to open the graph with item search ready. The existing `/gpc graph` shortcut still works.
+- Click **Settings** below the time range buttons outside the auction house. Your selected item stays open behind the settings page. At the auction house, the graph keeps its existing controls.
+- Use `/gpc settings` or `/gpc options` anywhere to open the addon settings directly.
+
 ## 0.9.2
 
 - Open a floating chart anywhere with `/gpc graph`. Hover over bag items to preview their saved prices. Move away to restore your selection, even outside the auction house.

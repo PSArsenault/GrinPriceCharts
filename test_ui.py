@@ -36,7 +36,8 @@ end
 function methods:Show() self.hidden=false end
 function methods:SetShown(visible) if visible then self:Show() else self:Hide() end end
 function methods:SetVerticalScroll(offset) self.scrollOffset=offset end
-function methods:GetFrameStrata() return 'MEDIUM' end
+function methods:SetFrameStrata(value) self.strata=value end
+function methods:GetFrameStrata() return rawget(self,'strata') or 'MEDIUM' end
 function methods:GetFrameLevel() return 10 end
 function methods:SetScript(k,f) self.scripts[k]=f end
 function methods:HookScript(k,f)
@@ -184,7 +185,7 @@ SlashCmdList.GRINPRICES('|Hitem:123|h[Test Item]|h')
 assert(H.Detached and GrinPricesFrame:IsShown() and GrinPricesFrame:GetParent()==UIParent)
 local controls={}
 for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
-assert(not controls.Expand:IsShown() and not controls.Detach:IsShown())
+assert(controls.Settings:IsVisible() and not controls.Expand:IsShown() and not controls.Detach:IsShown())
 -- Compare the item actually sampled through each slash-command entry point.
 local originalInfo,originalPrices=C_Item.GetItemInfo,H.ReadPrices
 local sampled
@@ -231,16 +232,24 @@ hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPrice
 shift=true; hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
 GrinPricesFrame:Hide(); hooks.SetItemRef('item:123','|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
 event(nil,'AUCTION_HOUSE_SHOW'); assert(not H.Detached and controls.Expand:IsShown() and controls.Detach:IsShown())
+assert(not controls.Settings:IsShown())
 ''')
 from test_auctionator import verify_auctionator
 verify_auctionator(l)
 for name in ['Transfer.lua','Settings.lua']:
     l.execute((root/'GrinPrices'/name).read_text(encoding='utf-8'), 'GrinPrices', ns)
 l.execute('''
-Settings={RegisterCanvasLayoutCategory=function() return {GetID=function() return 91 end} end,
- RegisterAddOnCategory=function() end,OpenToCategory=function(id) assert(id==91) end}
-local panelIndex=#frames+1
-H.CreateSettings(); H.OpenSettings(); frames[panelIndex].scripts.OnShow()
+local settingsPanel
+EventRegistry={RegisterCallback=function(_,name,fn,panel)
+ assert(name=='SettingsPanel.OnHide' and not closeSettings)
+ closeSettings=function() fn(panel) end
+end}
+Settings={opens=0,RegisterCanvasLayoutCategory=function(panel)
+ settingsPanel=panel; return {GetID=function() return 91 end}
+end,RegisterAddOnCategory=function() end,OpenToCategory=function(id)
+ assert(id==91); Settings.opens=Settings.opens+1; settingsPanel.scripts.OnShow()
+end}
+H.CreateSettings(); H.OpenSettings(); closeSettings()
 local controls={}
 for _,f in ipairs(frames) do if rawget(f,'text') then controls[f.text]=f end end
 local pages={Collection=controls['5 min'].parent.parent, Graph=controls['Coin icons'].parent.parent,
@@ -288,6 +297,8 @@ assert(H.Interval()==1800 and GrinPricesDB.defaultDays==1 and GrinPricesDB.marke
 GrinPricesDB.clickShortcut=false; GrinPricesFrame:Hide()
 hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(not GrinPricesFrame:IsShown())
 SlashCmdList.GRINPRICES('settings')
+assert(Settings.opens==2 and not GrinPricesFrame:IsShown())
+closeSettings()
 ''')
 print('PASS: graph UI, docking, standalone links, click shortcut, settings controls and history-preserving defaults')
 

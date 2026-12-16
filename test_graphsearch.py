@@ -46,13 +46,16 @@ def verify_graph_search(lua):
     -- Opening a graph is not a price lookup. Previewing does not learn or share items.
     local market=db.markets[H.CurrentMarket()]
     local saved=market[air].data
-    command('graph')
+    local opens=Settings.opens
+    command('')
+    assert(Settings.opens==opens and visible('Settings'))
     assert(H.Detached and chart:IsVisible() and chart:GetParent()==UIParent)
     assert(chart:GetWidth()>=440 and chart:GetHeight()>=225 and not visible('Dock') and not visible('Expand'))
-    local input,plot,bar,smart,setting,menu
+    local input,plot,bar,smart,setting,menu,settingsButton
     for _,f in ipairs(frames) do
         if f.kind=='EditBox' and f.parent.parent==chart then input=f; bar=f.parent end
         if f.parent==chart and rawget(f,'yTicks') then plot=f end
+        if f.parent==chart and rawget(f,'text')=='Settings' then settingsButton=f end
         if rawget(f,'text')=='Smart search' and f.parent.parent.parent~=chart then setting=f.parent end
     end
     for _,f in ipairs(bar.children) do
@@ -73,6 +76,22 @@ def verify_graph_search(lua):
     enter()
     assert(reads[1]==ore and requests[1]==ore and visible('Heavy Thorium Ore'))
     assert(not input:HasFocus() and not menu:IsShown())
+    -- Both entry points leave the selection in place behind the settings page.
+    typeIn('heav tho')
+    assert(menu:IsVisible() and chart:GetFrameStrata()=='DIALOG')
+    settingsButton.scripts.OnClick(settingsButton)
+    assert(Settings.opens==opens+1 and not input:HasFocus() and not menu:IsShown())
+    assert(chart:GetFrameStrata()=='MEDIUM' and visible('Heavy Thorium Ore'))
+    closeSettings()
+    assert(chart:GetFrameStrata()=='DIALOG' and input:GetText()=='heav tho')
+    typeIn('missing item'); enter()
+    local pendingLookup=timers[#timers]
+    command('  settings  '); pendingLookup.run()
+    assert(pendingLookup.cancelled and not menu:IsShown() and not input:HasFocus())
+    assert(Settings.opens==opens+2 and chart:GetFrameStrata()=='MEDIUM')
+    closeSettings()
+    assert(chart:GetFrameStrata()=='DIALOG' and visible('Heavy Thorium Ore'))
+    assert(#requests==1 and #reads==1)
     tooltip(air); assert(visible('Elemental Air'))
     leave(); assert(visible('Heavy Thorium Ore') and #requests==1)
     -- The last tooltip may linger when an inventory addon changes slots.
@@ -129,9 +148,15 @@ def verify_graph_search(lua):
     typeIn('zzzz missing'); enter(); delayed=timers[#timers]
     event('AUCTION_HOUSE_SHOW'); delayed.run(); flush()
     assert(delayed.cancelled and not chart:IsShown() and not input:HasFocus())
+    assert(not settingsButton:IsShown())
+    command('   ')
+    assert(H.Detached and visible('Dock') and visible('Expand') and not settingsButton:IsShown())
     event('AUCTION_HOUSE_CLOSED')
+    command('options'); assert(not chart:IsShown() and Settings.opens==opens+3); closeSettings()
+    command(''); assert(visible('Settings') and not visible('Dock') and input:HasFocus())
+    chart:Hide()
     H.SetPeerOption('enabled',false); H.RequestPeerSync=nil
     db.window=previousWindow
     C_Item.GetItemInfo,H.ReadPrices,C_Timer.After,InCombatLockdown=info,prices,after,combat
     """)
-    print("PASS: standalone graph, bag preview restoration, smart and exact search, menu, shortcuts, privacy and transitions")
+    print("PASS: /gpc, standalone Settings, focus and layer restoration, bag previews, smart search and AH transitions")

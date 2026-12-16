@@ -299,7 +299,7 @@ function H.CreateSettings()
         modifiers[#modifiers+1] = {keys, keys}
     end
     choices(access, modifiers, H.ClickShortcut, function(keys) GrinPricesDB.clickShortcut = keys end)
-    label(access,'Type /gpc graph to open item search anywhere.\nOr hold the selected keys and click an item in chat or your bags.',14,-102)
+    label(access,'Type /gpc for the graph or /gpc settings for this page.\nOr hold the selected keys and click an item in chat or your bags.',14,-102)
     local function peerChoice(card,key,title,y)
         local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
         refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
@@ -367,7 +367,13 @@ function H.CreateSettings()
     label(sharing,'Offers and codes share only local TSM and Auctionator prices.\n'..
         'Each covers 7 days in this market, one closing price per item per UTC day.\n'..
         'Preview party offers in chat. Paste share codes under Import.',14,-73)
-    panel:SetScript('OnShow',refresh)
+    panel:SetScript('OnShow',function()
+        if EventRegistry then H.SetSettingsVisible(true) end
+        refresh()
+    end)
+    if EventRegistry then
+        EventRegistry:RegisterCallback('SettingsPanel.OnHide',function() H.SetSettingsVisible(false) end,panel)
+    end
     if Settings and Settings.RegisterCanvasLayoutCategory then
         category=Settings.RegisterCanvasLayoutCategory(panel,'GrinPriceCharts')
         Settings.RegisterAddOnCategory(category)

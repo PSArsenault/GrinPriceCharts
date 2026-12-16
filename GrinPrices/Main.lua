@@ -1,6 +1,7 @@
 local _, H = ...
 local frame, plot, heading, status, detail, marketLabel, itemIcon
-local expandButton, detachButton, resizeGrip
+local expandButton, detachButton, settingsButton, resizeGrip
+local settingsVisible=false
 local search, prompt, lookupItem, openManualItem
 local selected, market, marketKey, ticker, ahOpen, suppressed
 local selectedID, selectedLink, selectedKey, selectedName
@@ -270,6 +271,21 @@ local nameLookup
 local function cancelNameLookup()
     if nameLookup then nameLookup:Cancel(); nameLookup=nil end
 end
+local function openSettings()
+    cancelNameLookup()
+    if search then search:Blur() end
+    if H.OpenSettings then H.OpenSettings() end
+end
+-- A floating graph normally sits above WoW's HIGH settings panel. Keep the
+-- current chart open behind it, including while the player changes categories.
+local function floatLayer()
+    frame:SetFrameStrata(settingsVisible and 'MEDIUM' or 'DIALOG')
+end
+function H.SetSettingsVisible(visible)
+    if settingsVisible==visible then return end
+    settingsVisible=visible
+    if frame and H.Detached then floatLayer() end
+end
 local minFloatWidth,minFloatHeight=440,225
 local function searchLayout(show)
     if show and not search then
@@ -284,7 +300,7 @@ local function searchLayout(show)
 end
 local function floatWindow()
     H.RestoreDock()
-    frame:SetParent(UIParent); frame:ClearAllPoints(); frame:SetFrameStrata('DIALOG')
+    frame:SetParent(UIParent); frame:ClearAllPoints(); floatLayer()
     searchLayout(true)
     local w=GrinPricesDB.window
     frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
@@ -371,6 +387,8 @@ local function create()
     expandButton:ClearAllPoints(); expandButton:SetPoint('TOPRIGHT',-98,-25)
     detachButton=button(frame,'Detach',65,0,0,toggleDetach)
     detachButton:ClearAllPoints(); detachButton:SetPoint('TOPRIGHT',-28,-25)
+    settingsButton=button(frame,'Settings',78,0,0,openSettings)
+    settingsButton:ClearAllPoints(); settingsButton:SetPoint('TOPRIGHT',-28,-25); settingsButton:Hide()
     resizeGrip=CreateFrame('Button',nil,frame)
     resizeGrip:SetSize(18,18); resizeGrip:SetPoint('BOTTOMRIGHT',-2,2)
     resizeGrip:SetNormalTexture('Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up')
@@ -414,7 +432,7 @@ local function showStandalone()
         previousDetached=H.Detached; standalone=true; H.Detached=true
         floatWindow()
     end
-    expandButton:Hide(); detachButton:Hide(); resizeGrip:Show()
+    expandButton:Hide(); detachButton:Hide(); settingsButton:Show(); resizeGrip:Show()
 end
 local function openGraph()
     cancelNameLookup()
@@ -701,7 +719,7 @@ events:SetScript('OnEvent',function(_,event,name)
             frame:Hide()
             saveWindow(); standalone=false; H.Detached=previousDetached; previousDetached=nil
             searchLayout(not not H.Detached)
-            expandButton:Show(); detachButton:Show()
+            settingsButton:Hide(); expandButton:Show(); detachButton:Show()
             detachButton:SetText(H.Detached and 'Dock' or 'Detach'); resizeGrip:SetShown(H.Detached)
         end
         ahOpen=true; suppressed=false; hooks()
@@ -870,6 +888,9 @@ end
 SlashCmdList.GRINPRICES=function(text)
     cancelNameLookup()
     text=text:match('^%s*(.-)%s*$')
+    if text=='' then openGraph(); return end
+    local lower=text:lower()
+    if lower=='settings' or lower=='options' then openSettings(); return end
     local command,args=text:match('^(%S+)%s*(.-)$')
     if command and command:lower()=='graph' then
         openGraph()
@@ -881,10 +902,6 @@ SlashCmdList.GRINPRICES=function(text)
     end
     if command=='share' or command=='sync' then
         H.SharingCommand(command,args)
-        return
-    end
-    if text:match('^%s*settings%s*$') or text:match('^%s*options%s*$') or text:match('^%s*$') then
-        if H.OpenSettings then H.OpenSettings() end
         return
     end
     local interval=text:match('^%s*interval%s*(%d*)%s*$')

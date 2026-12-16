@@ -5,7 +5,7 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 ## Features
 
 - Graphs alongside Blizzard, TSM and Auctionator auction windows.
-- Type `/gpc graph` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
+- Type `/gpc` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
 - In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
 - A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
@@ -18,11 +18,13 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 Install the `GrinPrices` folder in your AddOns directory. The internal folder name is retained to preserve existing saved history. Enable TSM or Auctionator with cached prices available, then reload manually.
 
-Type `/gpc graph` and enter `Heav tho ore` to find **Heavy Thorium Ore**, or use `/gpc graph Heav tho ore` directly. Press Enter to open a unique match. When several items match, click a result or use the arrow keys and Enter. The list shows up to five results with item IDs. Type more letters to narrow it down.
+Type `/gpc` and enter `Heav tho ore` to find **Heavy Thorium Ore**, or use `/gpc Heav tho ore` directly. Press Enter to open a unique match. When several items match, click a result or use the arrow keys and Enter. The list shows up to five results with item IDs. Type more letters to narrow it down.
+
+Outside the auction house, click **Settings** below the time range buttons to adjust your preferences without losing your selected item. Type `/gpc settings` anywhere to open **Settings → AddOns → GrinPriceCharts** directly. The shortcuts `/gpc graph` and `/gpc options` still work.
 
 **Smart search** starts on and matches the beginnings of English item names and their words in order. Capitalization doesn't matter. Turn it off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
 
-The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. The aliases `/gringraph`, `/grinprice`, `/grinprices` and `/grinpricecharts` still work. Open **Settings → AddOns → GrinPriceCharts** or type `/gpc` for settings. `/gpc interval 15` changes the interval directly.
+The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. All command aliases open the graph when used alone. `/gpc interval 15` changes the interval directly.
 
 **GrinPriceCharts does not query online historical charts.** It builds its history from prices collected or cached by TSM/Auctionator. Online fetching would need an external data-delivery mechanism, such as a companion program; GrinPriceCharts requires no companion program of its own. TSM may use its existing desktop app to populate its cache.
 
