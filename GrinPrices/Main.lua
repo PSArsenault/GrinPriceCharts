@@ -434,7 +434,7 @@ local function showStandalone()
     end
     expandButton:Hide(); detachButton:Hide(); settingsButton:Show(); resizeGrip:Show()
 end
-local function openGraph()
+local function openGraph(query,matches)
     cancelNameLookup()
     suppressed=false; preview=nil
     create()
@@ -442,7 +442,7 @@ local function openGraph()
     elseif not H.Detached then toggleDetach() end
     resolveMarket()
     frame:Show(); draw()
-    search:Focus()
+    search:Focus(query,matches)
 end
 local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     id=plain(id)
@@ -817,20 +817,11 @@ lookupItem=function(text,bar)
     local query=text
     local lower=strlower or string.lower
     local wanted=lower(query)
-    local matches=H.SearchItemNames(query)
-    if #matches>1 then
-        if bar then
-            bar:Results(matches)
-        else
-            local examples={}
-            for i=1,math.min(3,#matches) do
-                local item=matches[i]
-                examples[i]=matches.exact and tostring(item.id) or item.name..' ('..item.id..')'
-            end
-            print('|cffffcc55GrinPriceCharts:|r Multiple items match "'..query..'". Use a full name or ID. '..table.concat(examples,', '))
-        end
-        return
+    local function showMatches(matches)
+        if bar then bar:Results(matches) else openGraph(query,matches) end
     end
+    local matches=H.SearchItemNames(query)
+    if #matches>1 then showMatches(matches); return end
     if #matches==1 then
         local item=matches[1]
         openManualItem(item.id,nil,item.name)
@@ -855,7 +846,7 @@ lookupItem=function(text,bar)
     if not C_Item.IsItemDataCachedByID then missing(); return end
     if bar then bar:Results({},'Checking cached item names…') end
     -- Search only names already in the client cache, in short batches on demand.
-    local index,match=1,nil
+    local index,cached=1,{}
     local pending
     pending=C_Timer.NewTicker(.02,function()
         if nameLookup~=pending then return end
@@ -864,20 +855,16 @@ lookupItem=function(text,bar)
             local candidate=H.Catalog[index]
             if not candidate then
                 cancelNameLookup()
-                if match then openManualItem(match) else missing() end
+                if #cached>1 then showMatches(cached)
+                elseif #cached==1 then openManualItem(cached[1].id)
+                else missing() end
                 return
             end
             index=index+1
             if C_Item.IsItemDataCachedByID(candidate) then
                 local candidateName=plain(C_Item.GetItemInfo(candidate))
                 if candidateName and lower(candidateName)==wanted then
-                    if match and match~=candidate then
-                        cancelNameLookup()
-                        if bar then bar:Results({},'Several items share this name. Enter an item ID.'); return end
-                        print('|cffffcc55GrinPriceCharts:|r Multiple items are named "'..query..'". Use an item link or ID.')
-                        return
-                    end
-                    match=candidate
+                    cached[#cached+1]={id=candidate,name=candidateName}
                 end
             end
             if debugprofilestop()-started>=1 then break end
@@ -893,11 +880,8 @@ SlashCmdList.GRINPRICES=function(text)
     if lower=='settings' or lower=='options' then openSettings(); return end
     local command,args=text:match('^(%S+)%s*(.-)$')
     if command and command:lower()=='graph' then
-        openGraph()
-        if args~='' then
-            search:Focus(args)
-            lookupItem(args,search)
-        end
+        openGraph(args)
+        if args~='' then lookupItem(args,search) end
         return
     end
     if command=='share' or command=='sync' then

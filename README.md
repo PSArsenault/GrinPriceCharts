@@ -18,11 +18,11 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 Install the `GrinPrices` folder in your AddOns directory. The internal folder name is retained to preserve existing saved history. Enable TSM or Auctionator with cached prices available, then reload manually.
 
-Type `/gpc` and enter `Heav tho ore` to find **Heavy Thorium Ore**, or use `/gpc Heav tho ore` directly. Press Enter to open a unique match. When several items match, click a result or use the arrow keys and Enter. The list shows up to five results with item IDs. Type more letters to narrow it down.
+Type `/gpc` to search or use `/gpc hea tho` to start with a query. If several items match, the graph opens with your text ready to edit. Add ` ore` and press Enter for **Heavy Thorium Ore**. A unique result such as `/gpc hea tho ore` opens directly. The list shows five results at a time. Scroll and click a result, or use the arrow keys and Enter. A **+** after the result count means you can narrow the list further by typing.
 
 Outside the auction house, click **Settings** below the time range buttons to adjust your preferences without losing your selected item. Type `/gpc settings` anywhere to open **Settings → AddOns → GrinPriceCharts** directly. The shortcuts `/gpc graph` and `/gpc options` still work.
 
-**Smart search** starts on and matches the beginnings of English item names and their words in order. Capitalization doesn't matter. Turn it off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
+**Smart search** starts on. Type the beginnings of English words in order, starting anywhere in the item name. For example, `mage staff` finds **Defias Mage Staff** and **Elemental Mage Staff**. Exact names take priority. Single terms of four or more letters also find text inside words, so `Mage` can find **Robe of the Archmage** farther down the list. Capitalization doesn't matter. Turn Smart search off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
 
 The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. All command aliases open the graph when used alone. `/gpc interval 15` changes the interval directly.
 

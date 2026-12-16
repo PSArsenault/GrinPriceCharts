@@ -292,7 +292,7 @@ function H.CreateSettings()
         H.SetAppearance('smartSearch',value)
     end)
     H.RefreshSearchOption=function() smartCheck:SetChecked(GrinPricesDB.smartSearch~=false) end
-    label(hover,'Type the start of each word, like “Heav tho ore” for Heavy Thorium Ore.\nTurn this off to use full names, item IDs or links.',14,-110)
+    label(hover,'Start with any word. Try “Mage” or “hea tho” and scroll through matches.\nTurn this off to use full names, item IDs or links.',14,-110)
     local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
     local modifiers = {}
     for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do

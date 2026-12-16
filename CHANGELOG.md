@@ -2,6 +2,11 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.4
+
+- Smart search can start at any word in an English item name. Try `Mage` for **Defias Mage Ring** or `mage boot` for **Black Mageweave Boots**. Scroll through matches with the mouse wheel or use the arrow keys and Enter.
+- When several items match a command like `/gpc hea tho`, the graph opens with your query and suggestions ready. Continue typing to narrow the list. A unique match still opens directly.
+
 ## 0.9.3
 
 - Type `/gpc` or any of its aliases to open the graph with item search ready. The existing `/gpc graph` shortcut still works.

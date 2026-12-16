@@ -51,6 +51,8 @@ function methods:SetText(t)
 end
 function methods:SetEnabled(value) self.enabled=value end
 function methods:GetText() return self.text end
+function methods:SetCursorPosition(pos) self.cursor=pos end
+function methods:HighlightText(start,stop) self.selection={start,stop} end
 function methods:GetFontString() return self end
 function methods:SetChecked(value) self.checked=value end
 function methods:GetChecked() return self.checked end
@@ -217,7 +219,13 @@ local originalPrint,message=print,nil
 print=function(s) message=s end
 SlashCmdList.GRINPRICES("Recruit's Shirt")
 print=originalPrint
-assert(message and message:find('38, 6120',1,true) and not sampled and not GrinPricesFrame:IsShown())
+assert(not message and not sampled and GrinPricesFrame:IsShown())
+local duplicateIDs={}
+for _,f in ipairs(frames) do
+    if f.kind=='Button' and f:IsVisible() and rawget(f,'id') then duplicateIDs[f.id.text]=true end
+end
+assert(duplicateIDs['#38'] and duplicateIDs['#6120'])
+GrinPricesFrame:Hide()
 C_Item.IsItemDataCachedByID=function(id) return id==123 end
 SlashCmdList.GRINPRICES('Nom local'); timers[#timers].run()
 assert(sampled==123 and GrinPricesFrame:IsShown())

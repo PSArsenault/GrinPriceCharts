@@ -38,9 +38,21 @@ def verify_graph_search(lua):
     local function check(box,value) box:SetChecked(value); box.scripts.OnClick(box) end
     local result=H.SearchItemNames('  [HEav   tho ORe]  ')
     assert(#result==1 and result[1].id==ore and result[1].name=='Heavy Thorium Ore')
-    assert(H.SearchItemNames('Thorium Ore')[1].id==10620)
-    assert(#H.SearchItemNames('heav tho')==3 and #H.SearchItemNames('recr shi')==2)
-    assert(#H.SearchItemNames('he')==5 and H.SearchItemNames('he').more)
+    local exact=H.SearchItemNames('Thorium Ore')
+    assert(#exact==1 and exact[1].id==10620)
+    local thorium=H.SearchItemNames('hea tho')
+    assert(#thorium==4 and thorium[3].id==ore and thorium[4].id==279313)
+    assert(#H.SearchItemNames('heav tho')==4 and #H.SearchItemNames('recr shi')==2)
+    local mage=H.SearchItemNames('MaGe')
+    local positions={}
+    for i,item in ipairs(mage) do
+        assert(not positions[item.id]); positions[item.id]=i
+    end
+    assert(positions[4989]<=5 and positions[1077]<=5 and positions[944]<=5)
+    assert(positions[10026] and positions[4338] and positions[14152]>positions[4338])
+    assert(H.SearchItemNames('mage boot')[1].id==10026 and #H.SearchItemNames('mage staff')==2)
+    assert(#H.SearchItemNames('brill sha')==2)
+    assert(#H.SearchItemNames('he')>5 and H.SearchItemNames('he').more)
     assert(#H.SearchItemNames('  ')==0 and #H.SearchItemNames('heav .*')==0)
     assert(#H.SearchItemNames('heav [')==0 and #H.SearchItemNames('ore heav')==0)
     -- Opening a graph is not a price lookup. Previewing does not learn or share items.
@@ -71,11 +83,37 @@ def verify_graph_search(lua):
         input:SetFocus(); input.text=value; input.scripts.OnTextChanged(input,true)
     end
     local function enter() input.scripts.OnEnterPressed(input) end
-    typeIn('Heav tho ore')
+    local rows={}
+    for _,f in ipairs(menu.children) do if f.kind=='Button' then rows[#rows+1]=f end end
+    local function quietSearch(query)
+        local oldPrint=print
+        print=function() error('Ambiguous query printed to chat') end
+        command(query)
+        print=oldPrint
+        assert(input:HasFocus() and input:GetText()==query and input.cursor==#query)
+        assert(input.selection[1]==0 and input.selection[2]==0 and menu:IsVisible())
+    end
+    chart:Hide()
+    quietSearch('Mage')
+    assert(#rows==5 and rows[positions[1077]].title:GetText()=='Defias Mage Ring')
+    menu.scripts.OnMouseWheel(menu,-1)
+    assert(rows[1].id.text=='#'..mage[2].id and rows[5].id.text=='#'..mage[6].id)
+    menu.scripts.OnMouseWheel(menu,1)
+    input.scripts.OnArrowPressed(input,'UP')
+    assert(rows[5].id.text=='#'..mage[#mage].id and rows[5].glow:IsShown())
+    input.scripts.OnArrowPressed(input,'DOWN')
+    assert(rows[1].id.text=='#'..mage[1].id and rows[1].glow:IsShown())
+    chart:Hide()
+    quietSearch('hea tho')
+    assert(rows[4].id.text=='#279313' and not rows[5]:IsShown() and not plot:IsShown())
+    typeIn(input:GetText()..' ore')
     assert(menu:IsVisible() and #reads==0 and #requests==0)
     enter()
     assert(reads[1]==ore and requests[1]==ore and visible('Heavy Thorium Ore'))
     assert(not input:HasFocus() and not menu:IsShown())
+    quietSearch('mage staff')
+    assert(visible('Heavy Thorium Ore') and #reads==1 and #requests==1)
+    input.scripts.OnEscapePressed(input)
     -- Both entry points leave the selection in place behind the settings page.
     typeIn('heav tho')
     assert(menu:IsVisible() and chart:GetFrameStrata()=='DIALOG')
@@ -122,6 +160,7 @@ def verify_graph_search(lua):
     tooltip(air); assert(visible('Heavy Thorium Ore')); leave(); InCombatLockdown=combat
     check(smart,false)
     assert(not setting:GetChecked() and #H.SearchItemNames('heav tho ore')==0)
+    assert(#H.SearchItemNames('mage')==0 and #H.SearchItemNames('mage boot')==0)
     typeIn('Heav tho ore'); assert(not menu:IsShown()); enter()
     local delayed=timers[#timers]
     typeIn('Heavy Thorium Ore'); assert(delayed.cancelled); enter(); delayed.run()
@@ -149,14 +188,34 @@ def verify_graph_search(lua):
     event('AUCTION_HOUSE_SHOW'); delayed.run(); flush()
     assert(delayed.cancelled and not chart:IsShown() and not input:HasFocus())
     assert(not settingsButton:IsShown())
+    quietSearch('hea tho')
+    assert(H.Detached and visible('Dock') and not settingsButton:IsShown())
     command('   ')
     assert(H.Detached and visible('Dock') and visible('Expand') and not settingsButton:IsShown())
     event('AUCTION_HOUSE_CLOSED')
     command('options'); assert(not chart:IsShown() and Settings.opens==opens+3); closeSettings()
     command(''); assert(visible('Settings') and not visible('Dock') and input:HasFocus())
+    quietSearch('Mage')
+    menu.scripts.OnMouseWheel(menu,-1)
+    rows[5].scripts.OnClick()
+    assert(reads[#reads]==mage[6].id and not menu:IsShown())
+    quietSearch('Mage')
+    for i=1,6 do input.scripts.OnArrowPressed(input,'DOWN') end
+    enter()
+    assert(reads[#reads]==mage[6].id and not menu:IsShown())
+    chart:Hide()
+    -- A localized duplicate found only in the client cache also gets a chooser.
+    local catalog,isCached=H.Catalog,C_Item.IsItemDataCachedByID
+    H.Catalog={901,902}
+    C_Item.IsItemDataCachedByID=function() return true end
+    C_Item.GetItemInfo=function(ref) if type(ref)=='number' then return 'Nom double' end end
+    command('Nom double'); timers[#timers].run()
+    assert(input:GetText()=='Nom double' and menu:IsVisible())
+    assert(rows[1].id.text=='#901' and rows[2].id.text=='#902')
+    H.Catalog,C_Item.IsItemDataCachedByID=catalog,isCached
     chart:Hide()
     H.SetPeerOption('enabled',false); H.RequestPeerSync=nil
     db.window=previousWindow
     C_Item.GetItemInfo,H.ReadPrices,C_Timer.After,InCombatLockdown=info,prices,after,combat
     """)
-    print("PASS: /gpc, standalone Settings, focus and layer restoration, bag previews, smart search and AH transitions")
+    print("PASS: /gpc, Settings, bag previews, later words, prefilled results, mouse and keyboard scrolling, AH transitions")
