@@ -25,6 +25,7 @@ function methods:GetChildren() return unpack(self.children) end
 function methods:GetParent() return self.parent end
 function methods:SetParent(p) self.parent=p end
 function methods:IsShown() return not rawget(self,'hidden') end
+function methods:IsVisible() return self:IsShown() and (not rawget(self,'parent') or self.parent:IsVisible()) end
 function methods:IsForbidden() return rawget(self,'forbidden') or false end
 function methods:Hide()
  local shown=self:IsShown()
@@ -105,11 +106,12 @@ GameTooltip={Hide=function() end}
 C_AuctionHouse={}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
-for f in ['ItemNames.lua','History.lua','Providers.lua','Variants.lua','Dock.lua','Main.lua']:
+for f in ['ItemNames.lua','History.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
     l.execute((root/'GrinPrices'/f).read_text(encoding='utf-8'),'GrinPrices',ns)
 l.globals().H=ns
 l.execute('''
 local event=frames[#frames].scripts.OnEvent
+auctionEvent=event
 event(nil,'ADDON_LOADED','GrinPrices'); event(nil,'PLAYER_LOGIN'); event(nil,'AUCTION_HOUSE_SHOW')
 hooks.SetItemIDAndPrice(AuctionHouseFrame.CommoditiesBuyFrame,123)
 assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesBuyFrame)
@@ -209,6 +211,8 @@ shift=true; hooks.HandleModifiedItemClick('|Hitem:123|h[Test Item]|h'); assert(G
 GrinPricesFrame:Hide(); hooks.SetItemRef('item:123','|Hitem:123|h[Test Item]|h'); assert(GrinPricesFrame:IsShown())
 event(nil,'AUCTION_HOUSE_SHOW'); assert(not H.Detached and controls.Expand:IsShown() and controls.Detach:IsShown())
 ''')
+from test_auctionator import verify_auctionator
+verify_auctionator(l)
 for name in ['Transfer.lua','Settings.lua']:
     l.execute((root/'GrinPrices'/name).read_text(), 'GrinPrices', ns)
 l.execute('''

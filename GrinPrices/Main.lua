@@ -3,6 +3,7 @@ local frame, plot, heading, status, detail, marketLabel, itemIcon
 local expandButton, detachButton, resizeGrip
 local selected, market, marketKey, ticker, ahOpen, suppressed
 local selectedLink, selectedKey, selectedName
+local selectedViaAuctionator
 local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
 local points, chartStart, chartEnd = {}, 0, 1
@@ -67,11 +68,12 @@ local function draw()
     if not frame or not selected then return end
     local now = time()
     local variant=type(selected)=='string'
-    local name = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(selectedLink or selected)
+    local itemRef=selectedLink or (selectedKey and selectedKey.itemID) or selected
+    local name = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(itemRef)
     heading:SetText(name or selectedName or tostring(selected))
     local icon
     if GrinPricesDB.showItemIcon and C_Item and C_Item.GetItemIconByID then
-        icon=C_Item.GetItemIconByID(selectedLink or selected)
+        icon=C_Item.GetItemIconByID(itemRef)
     end
     itemIcon:SetTexture(icon); itemIcon:SetShown(icon~=nil)
     heading:ClearAllPoints(); heading:SetPoint('TOPLEFT',icon and 150 or 130,-8)
@@ -278,14 +280,18 @@ local function create()
     frame:SetScript('OnHide',function() cancelNameLookup(); GameTooltip:Hide() end)
     table.insert(UISpecialFrames,'GrinPricesFrame')
 end
-local function selectItem(id,link,key,manual,displayName)
+local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     id=plain(id)
     if type(id)~='number' or id<=0 then return end
     cancelNameLookup()
     selected=math.floor(id)
     learn(selected)
     selectedLink,selectedKey,selectedName=link,key,displayName
+    selectedViaAuctionator=viaAuctionator
     if link then selected=H.Variant(link) or selected end
+    if viaAuctionator and type(selected)=='number' and key and key.itemSuffix and key.itemSuffix~=0 then
+        selected='v:'..selected..':'..key.itemSuffix
+    end
     create()
     if manual and not ahOpen then
         if not standalone then
@@ -300,6 +306,7 @@ local function selectItem(id,link,key,manual,displayName)
     end
     if not suppressed then
         if not H.Dock(frame) then
+            if viaAuctionator then frame:Hide(); return end
             frame:SetParent(UIParent); frame:ClearAllPoints(); frame:SetSize(680,130); frame:SetPoint('CENTER')
         end
         frame:Show()
@@ -396,6 +403,40 @@ local function hooks()
         end)
     end
 end
+-- Wait for Auctionator to finish switching panes and populating the new item.
+-- The existing AH ticker also discovers any panels loaded after the AH opens.
+local lastPane,lastID,lastLink,lastSuffix,queued
+local refreshAH
+local function queueRefresh()
+    if queued or not ahOpen or suppressed then return end
+    queued=true
+    C_Timer.After(0,function() queued=false; refreshAH() end)
+end
+refreshAH=function()
+    if not ahOpen or suppressed or InCombatLockdown() then return end
+    H.WatchAuctionator(queueRefresh)
+    local pane=H.AuctionatorPane()
+    local id,link,key=H.AuctionatorSelection(pane)
+    local suffix=key and key.itemSuffix
+    if pane~=lastPane or id~=lastID or link~=lastLink or suffix~=lastSuffix then
+        lastPane,lastID,lastLink,lastSuffix=pane,id,link,suffix
+        if id then
+            if not link and suffix and suffix~=0 and C_AuctionHouse and C_AuctionHouse.GetItemKeySampleLink then
+                link=plain(C_AuctionHouse.GetItemKeySampleLink(key))
+            end
+            selectItem(id,link,key,nil,nil,true)
+            return
+        elseif selectedViaAuctionator or (pane and not H.Detached) then
+            selected,selectedLink,selectedKey,selectedName,selectedViaAuctionator=nil,nil,nil,nil,nil
+            if frame then frame:Hide() end
+            H.RestoreDock()
+            return
+        end
+    end
+    if frame and selected then
+        if H.Dock(frame) then frame:Show(); draw() else frame:Hide() end
+    end
+end
 local events=CreateFrame('Frame')
 for _, event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','AUCTION_HOUSE_SHOW','AUCTION_HOUSE_CLOSED','AUCTION_HOUSE_BROWSE_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_UPDATED'}) do events:RegisterEvent(event) end
 events:SetScript('OnEvent',function(_,event,name)
@@ -435,17 +476,20 @@ events:SetScript('OnEvent',function(_,event,name)
             detachButton:SetText(H.Detached and 'Dock' or 'Detach'); resizeGrip:SetShown(H.Detached)
         end
         ahOpen=true; suppressed=false; hooks()
+        queueRefresh()
         if ticker then ticker:Cancel() end
         local ticks=0
         ticker=C_Timer.NewTicker(1,function()
-            if ahOpen and frame and not suppressed then
-                if H.Dock(frame) then frame:Show(); draw() else frame:Hide() end
+            refreshAH()
+            if ahOpen and frame and selected and not suppressed then
                 ticks=ticks+1; if ticks%300==0 then sample() end
             end
         end)
     elseif event=='AUCTION_HOUSE_CLOSED' then
         cancelNameLookup()
-        ahOpen=false; selected=nil
+        ahOpen=false; queued=false
+        selected,selectedLink,selectedKey,selectedName,selectedViaAuctionator=nil,nil,nil,nil,nil
+        lastPane,lastID,lastLink,lastSuffix=nil,nil,nil,nil
         if ticker then ticker:Cancel(); ticker=nil end
         if frame then frame:Hide() end
         H.RestoreDock()

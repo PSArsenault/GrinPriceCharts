@@ -2,6 +2,12 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.8.1 beta
+
+- Open an Auctionator Shopping item or select an item to sell to see its chart. The chart follows all three Selling price tabs and leaves the purchase controls and scrollbars accessible.
+- Expand or detach the chart to restore the full list. Split views and compact layouts with insufficient space use a chart below the auction house.
+- This beta targets Auctionator's ModernAH panels on WoW Forever. The layout has passed offline tests and still needs in-game testing at different UI scales.
+
 ## 0.8.0 beta
 
 - Give a new player a starting price history. In a premade party, type `/gpc share`. The recipient clicks **Preview history**, checks the market, dates and size, then chooses **Import history**.

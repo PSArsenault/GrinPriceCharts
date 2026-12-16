@@ -4,7 +4,8 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 ## Features
 
-- Graphs alongside Blizzard and TSM auction windows, including selling listings.
+- Graphs alongside Blizzard, TSM and Auctionator auction windows.
+- In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
 - A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
 - Configurable 5, 15, 30 or 60-minute snapshots. Older observations become hourly, then daily, with bounded storage.
@@ -26,7 +27,7 @@ The addon records observations while logged in; it does not download historical 
 
 1. Both players enable GrinPriceCharts 0.8.0 or later and join the same premade party outside combat. On the character with history, type `/gpc share` or choose **Settings → Backup → Offer to party**.
 2. The other player clicks **Preview history** in chat, or types `/gpc sync`. The preview lists the sender, market, dates, item count, download size and estimated time. **Import history** starts the transfer. Stay in the party until the merge finishes. Use `/gpc sync` for progress or `/gpc sync cancel` to stop.
-3. Open an item graph and hover over a point. **Imported** tells you how the price reached this installation. **TSM**, **Auctionator** or **Observed** tells you where it originally came from. Prices saved before origin tracking show **Origin unknown**.
+3. Open an item graph and hover over a point. **Imported** tells you how the price reached this installation. **TSM**, **Auctionator** or **Observed** is the source recorded with the point. Imported source labels are supplied by the sender and cannot independently prove origin. Prices saved before origin tracking show **Origin unknown**.
 
 The default offer covers seven days. Use `/gpc share 1` for a smaller transfer or choose up to 90 days. Offers contain the last observed price per item and variant per UTC day for your current market. Region, realm when available, ruleset and faction must match. Existing prices win at matching timestamps, so receiving the same snapshot twice adds no duplicates.
 
