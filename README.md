@@ -22,7 +22,11 @@ Type `/gpc` to search or use `/gpc hea tho` to start with a query. If several it
 
 Outside the auction house, click **Settings** below the time range buttons to adjust your preferences without losing your selected item. Type `/gpc settings` anywhere to open **Settings → AddOns → GrinPriceCharts** directly. The shortcuts `/gpc graph` and `/gpc options` still work.
 
-**Smart search** starts on. Type the beginnings of English words in order, starting anywhere in the item name. For example, `mage staff` finds **Defias Mage Staff** and **Elemental Mage Staff**. Exact names take priority. Single terms of four or more letters also find text inside words, so `Mage` can find **Robe of the Archmage** farther down the list. Capitalization doesn't matter. Turn Smart search off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
+**Smart search** starts on. Type the beginnings of English words in order, starting anywhere in the item name. Capitalization doesn't matter. Single terms of four or more letters also find text inside words, so `Mage` can find **Robe of the Archmage** farther down the list.
+
+Missing, extra or misplaced spaces are fine. Try `mage staff`, `magestaff` or `mages taff` to find **Defias Mage Staff**, **Elemental Mage Staff** and **Dwarven Magestaff**. Matches with your spacing come first. Exact full names still open their own charts, so `Brute Hammer` and `Brutehammer` stay distinct.
+
+Turn Smart search off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
 
 The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. All command aliases open the graph when used alone. `/gpc interval 15` changes the interval directly.
 

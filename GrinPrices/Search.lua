@@ -34,9 +34,24 @@ function H.SearchItemNames(text)
     for i=2,#words do words[i]=' '..words[i] end
     -- Bound each group independently so common leading prefixes can't hide
     -- later words. Check only the name portion of each newline-delimited row.
-    local leading,later,inside,seen={},{},{},{}
-    local function rank(tail,group)
+    local leading,later,spacedLeading,spacing,inside,seen={},{},{},{},{},{}
+    local compact=wanted:gsub(' ','')
+    -- The first two letters can be adjacent or separated by a space. Only
+    -- check those candidates, starting at a word boundary, in the same row.
+    local function matchesSpacing(hit,stop)
+        local previous=index:byte(hit-1)
+        if previous~=10 and previous~=32 then return false end
+        for i=3,#compact do
+            stop=stop+1
+            if index:byte(stop)==32 then stop=stop+1 end
+            if index:byte(stop)~=compact:byte(i) then return false end
+        end
+        -- A solid prefix without any spaces was already handled above.
+        return #words>1 or stop-hit+1>#compact
+    end
+    local function rank(tail,group,hit)
         if group==inside then return group end
+        if group==spacing then return index:byte(hit-1)==10 and spacedLeading or spacing end
         local cursor=1
         for i=2,#words do
             local _,last=tail:find(words[i],cursor,true)
@@ -51,26 +66,34 @@ function H.SearchItemNames(text)
         while true do
             local hit,stop=index:find(needle,pos,true)
             if not hit then break end
-            pos=index:find('\n',stop+1,true)
-            local tab=index:find('\t',stop+1,true)
-            if tab and tab<pos and not seen[tab] then
-                local bucket=rank(index:sub(stop+1,tab-1),group)
-                if bucket then
-                    seen[tab]=true
-                    local start=hit
-                    while start>1 and index:byte(start)~=10 do start=start-1 end
-                    addMatches(bucket,index:sub(start+1,tab-1),index:sub(tab+1,pos-1))
-                    if bucket.more then out.more=true; break end
+            if group==spacing and not matchesSpacing(hit,stop) then
+                pos=hit+1 -- A later word on the same line can still match.
+            else
+                pos=index:find('\n',stop+1,true)
+                local tab=index:find('\t',stop+1,true)
+                if tab and tab<pos and not seen[tab] then
+                    local bucket=rank(index:sub(stop+1,tab-1),group,hit)
+                    if bucket then
+                        seen[tab]=true
+                        local start=hit
+                        while start>1 and index:byte(start)~=10 do start=start-1 end
+                        addMatches(bucket,index:sub(start+1,tab-1),index:sub(tab+1,pos-1))
+                        if bucket.more then out.more=true; break end
+                    end
                 end
             end
         end
     end
     scan('\n'..first,leading)
     scan(' '..first,later)
+    -- Keep normal word matches first, even when one spelling already
+    -- matches an item. For example, Mage Staff and Magestaff both exist.
+    if #compact>2 or #words>1 then scan(compact:sub(1,2),spacing) end
+    scan(compact:sub(1,1)..' '..compact:sub(2,2),spacing)
     -- Longer single terms also find compounds such as Archmage. Keep
     -- these below full words and word prefixes, and avoid duplicates.
     if #words==1 and #first>=4 then scan(first,inside) end
-    for _,group in ipairs({leading,later,inside}) do
+    for _,group in ipairs({leading,later,spacedLeading,spacing,inside}) do
         for _,item in ipairs(group) do out[#out+1]=item end
     end
     return out

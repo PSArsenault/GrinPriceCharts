@@ -2,6 +2,11 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.5
+
+- Smart search now handles missing, extra and misplaced spaces. Try `/gpc magestaff`, `/gpc mage staff` or `/gpc mages taff` to see all three staves. Matches with the spacing you typed come first.
+- Exact full names still open the correct item, including distinct items such as **Brute Hammer** and **Brutehammer**. The existing **Smart search** checkbox controls spacing corrections.
+
 ## 0.9.4
 
 - Smart search can start at any word in an English item name. Try `Mage` for **Defias Mage Ring** or `mage boot` for **Black Mageweave Boots**. Scroll through matches with the mouse wheel or use the arrow keys and Enter.

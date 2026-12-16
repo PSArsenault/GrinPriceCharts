@@ -50,7 +50,31 @@ def verify_graph_search(lua):
     end
     assert(positions[4989]<=5 and positions[1077]<=5 and positions[944]<=5)
     assert(positions[10026] and positions[4338] and positions[14152]>positions[4338])
-    assert(H.SearchItemNames('mage boot')[1].id==10026 and #H.SearchItemNames('mage staff')==2)
+    assert(H.SearchItemNames('mage boot')[1].id==10026)
+    local function expectIDs(query,...)
+        local matches,ids=H.SearchItemNames(query),{...}
+        assert(#matches==#ids and not matches.more,query..' result count')
+        for i,id in ipairs(ids) do assert(matches[i].id==id,query..' result '..i) end
+    end
+    -- Spacing variants supplement literal hits. Only match at word starts,
+    -- so Ogremage Staff is excluded even when the space is missing.
+    expectIDs('magestaff',2072,1928,944)
+    expectIDs('mage staff',1928,944,2072)
+    expectIDs(' [MaGe    STAFF] ',1928,944,2072)
+    expectIDs('mages taff',1928,2072,944)
+    expectIDs('m age st aff',1928,2072,944)
+    expectIDs('mage st',1928,944,2072)
+    expectIDs('magest',2072,1928,944)
+    expectIDs('Brute Hammer',15464)
+    expectIDs('Brutehammer',15267)
+    expectIDs('bruteh ammer',15464,15267)
+    expectIDs('Ghoul Fang',1129)
+    expectIDs('Ghoulfang',1387)
+    expectIDs('heavythoriumore',ore)
+    expectIDs('thoriumore',10620,ore)
+    expectIDs('abiggershield',260210)
+    expectIDs("recruit'sshirt",38,6120)
+    expectIDs('mage-staff')
     assert(#H.SearchItemNames('brill sha')==2)
     assert(#H.SearchItemNames('he')>5 and H.SearchItemNames('he').more)
     assert(#H.SearchItemNames('  ')==0 and #H.SearchItemNames('heav .*')==0)
@@ -104,6 +128,13 @@ def verify_graph_search(lua):
     input.scripts.OnArrowPressed(input,'DOWN')
     assert(rows[1].id.text=='#'..mage[1].id and rows[1].glow:IsShown())
     chart:Hide()
+    quietSearch('magestaff')
+    assert(rows[1].id.text=='#2072' and rows[2].id.text=='#1928' and rows[3].id.text=='#944')
+    enter()
+    assert(menu:IsVisible() and not plot:IsShown() and #requests==0 and #reads==0)
+    typeIn('mages taff')
+    assert(rows[1].id.text=='#1928' and rows[2].id.text=='#2072' and not rows[4]:IsShown())
+    chart:Hide()
     quietSearch('hea tho')
     assert(rows[4].id.text=='#279313' and not rows[5]:IsShown() and not plot:IsShown())
     typeIn(input:GetText()..' ore')
@@ -112,6 +143,7 @@ def verify_graph_search(lua):
     assert(reads[1]==ore and requests[1]==ore and visible('Heavy Thorium Ore'))
     assert(not input:HasFocus() and not menu:IsShown())
     quietSearch('mage staff')
+    assert(rows[1].id.text=='#1928' and rows[2].id.text=='#944' and rows[3].id.text=='#2072')
     assert(visible('Heavy Thorium Ore') and #reads==1 and #requests==1)
     input.scripts.OnEscapePressed(input)
     -- Both entry points leave the selection in place behind the settings page.
@@ -160,6 +192,12 @@ def verify_graph_search(lua):
     tooltip(air); assert(visible('Heavy Thorium Ore')); leave(); InCombatLockdown=combat
     check(smart,false)
     assert(not setting:GetChecked() and #H.SearchItemNames('heav tho ore')==0)
+    expectIDs('magestaff')
+    expectIDs('mages taff')
+    expectIDs('mage staff')
+    expectIDs('heavythoriumore')
+    expectIDs('Defias Mage Staff',1928)
+    expectIDs('Dwarven Magestaff',2072)
     assert(#H.SearchItemNames('mage')==0 and #H.SearchItemNames('mage boot')==0)
     typeIn('Heav tho ore'); assert(not menu:IsShown()); enter()
     local delayed=timers[#timers]
@@ -218,4 +256,4 @@ def verify_graph_search(lua):
     db.window=previousWindow
     C_Item.GetItemInfo,H.ReadPrices,C_Timer.After,InCombatLockdown=info,prices,after,combat
     """)
-    print("PASS: /gpc, Settings, bag previews, later words, prefilled results, mouse and keyboard scrolling, AH transitions")
+    print("PASS: /gpc, Settings, bag previews, word and spacing matches, exact names, scrollable results, AH transitions")
