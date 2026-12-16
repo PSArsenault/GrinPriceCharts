@@ -2,6 +2,12 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.1
+
+- Bag tooltips temporarily preview saved history on an open auction chart. Moving away restores the current buy or sell item. Previews start enabled and can be turned off under **Graph → Preview bag items on hover**. They never send Price Sharing requests.
+- **AH low** shows the lowest unit buyout in matching loaded auction results. **Saved low** identifies the chart value, which can come from an older provider update. Check the active market with `/gpc status` or hover over a chart point.
+- Try moving across several bag slots while browsing or selling, including with a detached graph. Report unexpected behavior in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or file a [GitHub issue](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose).
+
 ## 0.9.0 beta
 
 **Price Sharing** can fill missing hours in a chart using prices from other players in your market. It starts **off**. Only prices collected locally from TSM or Auctionator are eligible for automatic replies, party offers and share codes. Imports, peer prices, records of unknown origin and random-stat variants are excluded. Checksums catch damaged transfers. Peers report the source of each price themselves.

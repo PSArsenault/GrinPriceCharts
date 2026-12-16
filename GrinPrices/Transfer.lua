@@ -26,12 +26,16 @@ function H.ExportPreferences()
     if w then
         fields[8] = table.concat({w.point,w.relative,w.x,w.y,w.width,w.height}, ',')
     end
+    -- Keep default exports compatible with older GPGS1 readers.
+    if db.previewBags==false then fields[#fields+1]='bags=0' end
     return table.concat(fields, ':')
 end
 function H.ImportPreferences(text)
     check(#text <= 512, 'Expected a short GrinPriceCharts settings string.')
     local fields = {}
     for value in (trim(text)..':'):gmatch('(.-):') do fields[#fields+1] = value end
+    local previewBags=fields[#fields]~='bags=0'
+    if not previewBags then table.remove(fields) end
     check(fields[1]=='GPGS1' and (#fields==7 or #fields==8), 'Invalid or unsupported settings string.')
     local prefs = {}
     for i,key in ipairs({'priceProvider','intervalMinutes','defaultDays','priceFormat','showItemIcon','clickShortcut'}) do
@@ -52,6 +56,7 @@ function H.ImportPreferences(text)
     db.priceProvider, db.intervalMinutes = prefs.priceProvider, tonumber(prefs.intervalMinutes)
     db.defaultDays, db.priceFormat = tonumber(prefs.defaultDays), prefs.priceFormat
     db.showItemIcon, db.clickShortcut, db.window = prefs.showItemIcon=='1', prefs.clickShortcut, window
+    db.previewBags=previewBags
     H.ApplyImportedSettings()
     return 'Settings imported.'
 end

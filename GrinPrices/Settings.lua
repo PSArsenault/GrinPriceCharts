@@ -176,7 +176,7 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
-    local sections={{'Collection',375,84},{'Graph',244,65},{'Shortcuts',166,86},
+    local sections={{'Collection',375,84},{'Graph',350,65},{'Shortcuts',166,86},
         {'Sync',428,112,'Price Sharing'},{'Backup',476,73}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
@@ -283,6 +283,11 @@ function H.CreateSettings()
     local iconCheck=checkbox(appearance,'Show item icon beside its name',-70,function(value)
         H.SetAppearance('showItemIcon',value)
     end)
+    local hover=section(pages.Graph,'AUCTION HOUSE',-238,100)
+    local previewCheck=checkbox(hover,'Preview bag items on hover',-30,function(value)
+        H.SetAppearance('previewBags',value)
+    end)
+    label(hover,'Move off the item to return to the auction chart.\nPreviews use saved prices and never request data from other players.',14,-64)
     local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
     local modifiers = {}
     for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do
@@ -320,6 +325,7 @@ function H.CreateSettings()
     local function refresh()
         for _,fn in ipairs(refreshers) do fn() end
         iconCheck:SetChecked(GrinPricesDB.showItemIcon or false)
+        previewCheck:SetChecked(GrinPricesDB.previewBags~=false)
         state:SetText(H.SettingsStatus())
     end
     button(statusCard,'Refresh status',14,-68,120,refresh)
@@ -329,6 +335,7 @@ function H.CreateSettings()
         H.PeerOptionsChanged()
         H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=nil
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
+        H.SetAppearance('previewBags',true)
         refresh()
     end)
     label(defaults,'Turns off Price Sharing. Keeps your price history and window position.',14,-61)

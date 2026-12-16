@@ -5,6 +5,7 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 ## Features
 
 - Graphs alongside Blizzard, TSM and Auctionator auction windows.
+- Hover over an item in your bags to preview its saved history while an auction chart is open. Move off it to return to the current buy or sell item. Turn previews off under **Graph → Preview bag items on hover**. A modified click still opens an item directly.
 - In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
 - A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
@@ -21,13 +22,15 @@ Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To open 
 
 **GrinPriceCharts does not query online historical charts.** It builds its history from prices collected or cached by TSM/Auctionator. Online fetching would need an external data-delivery mechanism, such as a companion program; GrinPriceCharts requires no companion program of its own. TSM may use its existing desktop app to populate its cache.
 
+**AH low** is the cheapest unit buyout seen in the matching results loaded at the auction house. It appears after results arrive, can change as more listings load, and clears when you change items or refresh the search. It does not trigger a scan or replace the provider's history. **Saved low** is the latest minimum on the chart. A point's time tells you when the price was recorded. The provider may have downloaded that price earlier. Check the region, ruleset and faction by hovering over a point or typing `/gpc status`.
+
 The addon records observations while logged in; it does not download historical prices or automate AH scans, purchases or posting. One observation appears as a dot; two are needed for a line. Collection pauses in combat.
 
 ## Price Sharing
 
 Open `/gpc settings` and choose **Price Sharing**. Both players need the 0.9.0 beta or later and must enable **Share price data**. It starts off and applies across your account. Choose your groups before enabling it. Guild members and online WoW or Battle.net friends are preselected. Premade parties are optional. No public channels are used.
 
-When a base-item chart opens or switches items, Price Sharing can look for missing hours in the past seven days. This includes charts opened through Auctionator or by hovering over an item in TSM. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Price Sharing respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
+When a base-item chart opens or switches items, Price Sharing can look for missing hours in the past seven days. This includes charts opened through Auctionator or by hovering over a TSM auction row. Bag previews use saved data without requesting prices from other players. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Price Sharing respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
 
 Other players can see which character sent an addon message. If you use Battle.net **Appear Offline** and want to keep your presence private, leave **Share price data** off.
 
@@ -51,7 +54,7 @@ Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export
 
 Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
 
-Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
+Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, bag preview setting, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
 
 **If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
 

@@ -83,9 +83,16 @@ ah.CommoditiesSellFrame=CreateFrame('Frame',nil,ah); ah.CommoditiesSellFrame:Hid
 ah.ItemSellFrame=CreateFrame('Frame',nil,ah); ah.ItemSellFrame:Hide()
 ah.CommoditiesSellFrame.SetItem=function() end; ah.ItemSellFrame.SetItem=function() end
 ah.CommoditiesSellList=CreateFrame('Frame',nil,ah)
+ah.ItemSellList=CreateFrame('Frame',nil,ah)
 ah.CommoditiesSellList:SetPoint('TOPLEFT',ah,'TOPLEFT',0,0)
 ah.CommoditiesSellList:SetPoint('BOTTOMRIGHT',ah,'BOTTOMRIGHT',0,0)
-function hooksecurefunc(obj,name,fn) if type(obj)=='string' then hooks[obj]=name else hooks[name]=fn end end
+function hooksecurefunc(obj,name,fn)
+ if type(obj)=='string' then hooks[obj]=name else
+  hooks[name]=fn
+  hooks[obj]=hooks[obj] or {}
+  hooks[obj][name]=fn
+ end
+end
 function HandleModifiedItemClick() end
 function SetItemRef() end
 function IsControlKeyDown() return ctrl or false end
@@ -98,13 +105,15 @@ function InCombatLockdown() return false end
 function UnitFactionGroup() return 'Horde' end
 function GetRealmName() return 'Normal' end
 function GetCurrentRegion() return 1 end
-Enum={GameRule={HardcoreRuleset=1,PvPRuleset=2,RPRuleset=3}}
+Enum={GameRule={HardcoreRuleset=1,PvPRuleset=2,RPRuleset=3},TooltipDataType={Item=0}}
 C_GameRules={IsGameRuleActive=function() return false end}
 TSM_API={GetCustomPriceValue=function() return 100 end,IsUIVisible=function() return false end}
 C_Timer={After=function() end,NewTicker=function(_,f) local t={run=f,Cancel=function(self) self.cancelled=true end}; timers[#timers+1]=t; return t end}
 C_Item={GetItemInfo=function() return 'Test Item' end}
-GameTooltip={Hide=function() end}
-C_AuctionHouse={}
+BACKPACK_CONTAINER=0; NUM_TOTAL_EQUIPPED_BAG_SLOTS=5
+GameTooltip=CreateFrame('GameTooltip',nil,UIParent)
+TooltipDataProcessor={AddTooltipPostCall=function(kind,f) assert(kind==0); itemPostCall=f end}
+C_AuctionHouse={SendSearchQuery=function() end,SendSellSearchQuery=function() end}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
 for f in ['ItemNames.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
@@ -278,6 +287,9 @@ verify_transfer(l)
 
 from test_peersettings import verify_peer_settings
 verify_peer_settings(l)
+
+from test_auctionpreview import verify_auction_preview
+verify_auction_preview(l)
 
 # Open a real graph in the mock UI. Do not let any provider fill the gap.
 l.execute("""

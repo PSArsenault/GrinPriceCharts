@@ -15,6 +15,18 @@ C_Item.GetItemInfo=function(item) displayed=item; return 'Test' end
 ah:Show(); ah.CommoditiesSellFrame:Hide()
 H.Expanded=false
 local function frame(parent) return CreateFrame('Frame',nil,parent) end
+local function previewBagItem(expected)
+    local tip=GameTooltip
+    local owner=frame(UIParent)
+    owner.IsMouseOver=function() return true end
+    tip.GetOwner=function() return owner end
+    tip.GetProcessingTooltipInfo=function() return {getterName='GetBagItem',getterArgs={1,7}} end
+    tip.GetItem=function() return 'Ore','item:248815' end
+    tip:Show(); itemPostCall(tip)
+    assert(displayed=='item:248815')
+    tip:Hide(); flush()
+    assert(displayed==expected and chart:IsVisible())
+end
 local function listing(parent)
     local list=frame(parent)
     list.ScrollArea=frame(list)
@@ -48,6 +60,7 @@ buy.DetailsContainer.BuyButton.GetBottom=function() return 195 end
 buy.ResultsListing=listing(buy)
 tick()
 assert(sampled==10620 and chart:IsVisible() and chart:GetParent()==buy and chart:GetHeight()==130)
+previewBagItem(10620)
 assert(select(2,chart:GetPoint(1))==buy and offset(buy.ResultsListing)==142)
 TSM_API.IsUIVisible=function() return true end
 assert(not H.AuctionatorPane())
@@ -77,6 +90,7 @@ history:Hide(); posting:Hide()
 sell.SaleItemFrame.itemInfo={itemID=13444,itemLink='|Hitem:13444|h[Potion]|h'}
 flush()
 assert(sampled==13444 and chart:GetParent()==sell and select(2,chart:GetPoint(1))==prices)
+previewBagItem(sell.SaleItemFrame.itemInfo.itemLink)
 assert(offset(prices)==142 and offset(history)==4 and offset(posting)==4)
 prices:Hide(); history:Show(); hooks.SetView(); flush()
 assert(offset(prices)==4 and offset(history)==142 and select(2,chart:GetPoint(1))==history)
@@ -89,6 +103,7 @@ sampled=nil
 sell.SaleItemFrame.itemInfo={itemID=345,itemLink='|Hitem:345::::::-35|h[Armor]|h'}
 hooks.Update(); flush()
 assert(not sampled and displayed==sell.SaleItemFrame.itemInfo.itemLink and chart:GetParent()==UIParent)
+previewBagItem(sell.SaleItemFrame.itemInfo.itemLink)
 button('Dock')(); assert(offset(posting)==142)
 prices:Show(); tick(); assert(offset(posting)==4 and offset(prices)==4 and select(2,chart:GetPoint(1))==ah)
 posting:Hide(); tick(); assert(offset(prices)==142)
