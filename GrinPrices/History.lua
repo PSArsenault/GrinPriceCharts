@@ -23,7 +23,7 @@ function H.Interval()
 end
 local origins={L='Collected locally',I='Imported'}
 function H.OriginLabel(point)
-    if point.origin=='P' then return 'Peer sync' end
+    if point.origin=='P' then return 'Price Sharing' end
     return origins[point.origin] or 'Origin unknown'
 end
 -- All outbound paths must check both tags before choosing a time bucket.

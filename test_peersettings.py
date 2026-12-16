@@ -1,4 +1,4 @@
-"""Exercise the Sync tab in the offline UI harness from test_ui.py."""
+"""Exercise the Price Sharing tab in the offline UI harness from test_ui.py."""
 
 
 def verify_peer_settings(lua):
@@ -13,7 +13,16 @@ def verify_peer_settings(lua):
         assert(check.kind=='CheckButton')
         return check
     end
-    local enabled=box('Enable automatic peer sync')
+    local enabled=box('Share price data')
+    assert(controls['PRICE SHARING'] and not controls.Sync and not controls['Enable automatic peer sync'])
+    local edge=0
+    for _,name in ipairs({'Collection','Graph','Shortcuts','Price Sharing','Backup'}) do
+        local tab=controls[name]
+        local _,_,_,left=tab:GetPoint(1)
+        assert(left==edge and (name~='Price Sharing' or tab:GetWidth()>=105))
+        edge=edge+tab:GetWidth()+1
+    end
+    assert(edge==420 and controls['Price Sharing']:GetParent():GetWidth()==edge)
     local guild=box('Guild members')
     local friends=box('WoW and Battle.net friends')
     local party=box('Premade party members')
@@ -34,8 +43,8 @@ def verify_peer_settings(lua):
         assert(not enabled:GetChecked() and not H.PeerOption('enabled'))
         assert(guild:GetChecked() and friends:GetChecked() and not party:GetChecked())
     end
-    click('Sync')
-    assert(page:IsShown() and not controls.Sync.enabled and controls.Backup.enabled)
+    click('Price Sharing')
+    assert(page:IsShown() and not controls['Price Sharing'].enabled and controls.Backup.enabled)
     assert(page.parent.h==page.h and page.parent.parent.scrollOffset==0)
     checkDefaults()
     local prefs=H.ExportPreferences()
@@ -64,7 +73,7 @@ def verify_peer_settings(lua):
     local count=changes
     click('Restore defaults')
     assert(changes>count and db.peerHistory==cache and #cache==2)
-    click('Sync')
+    click('Price Sharing')
     checkDefaults()
     local saved=H.ExportHistory()
     count=changes
@@ -75,4 +84,4 @@ def verify_peer_settings(lua):
     db.peerHistory=previousHistory
     H.PeerOptionsChanged=changed
     """)
-    print("PASS: peer sync consent, groups, settings transfers, defaults and separate cache removal")
+    print("PASS: Price Sharing labels, tab widths, consent, groups, transfers, defaults and cache removal")

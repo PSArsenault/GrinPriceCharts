@@ -106,7 +106,7 @@ local function createTransferDialog(refresh,feedback)
         elseif prefix=='GPGS1:' then
             reader=H.ImportPreferences
             action:SetText('Apply settings')
-            status:SetText('This replaces your preferences. Peer sync settings stay unchanged.')
+            status:SetText('This replaces your preferences. Price Sharing settings stay unchanged.')
         else
             reader=nil
             action:SetText('Apply import')
@@ -131,7 +131,7 @@ local function createTransferDialog(refresh,feedback)
         title:SetText('Transfer by file')
         instructions:SetText(reason)
         guide:Show()
-        status:SetText('The file replaces history and settings, including peer sync, on the new PC.')
+        status:SetText('The file replaces history and settings, including Price Sharing, on the new PC.')
         dismiss:SetText('Close')
         shield:Show()
     end
@@ -176,10 +176,13 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
-    local sections={{'Collection',375},{'Graph',244},{'Shortcuts',166},{'Sync',428},{'Backup',476}}
+    local sections={{'Collection',375,84},{'Graph',244,65},{'Shortcuts',166,86},
+        {'Sync',428,112,'Price Sharing'},{'Backup',476,73}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
-    bar:SetSize(#sections*84,26)
+    local width=0
+    for _,entry in ipairs(sections) do width=width+entry[3] end
+    bar:SetSize(width,26)
     local rule=bar:CreateTexture(nil,'BACKGROUND')
     rule:SetPoint('BOTTOMLEFT')
     rule:SetPoint('BOTTOMRIGHT')
@@ -205,7 +208,8 @@ local function createSettingsTabs(parent)
         body:SetHeight(pages[name]:GetHeight())
         scroll:SetVerticalScroll(0)
     end
-    for i,entry in ipairs(sections) do
+    local left=0
+    for _,entry in ipairs(sections) do
         local name=entry[1]
         local page=CreateFrame('Frame',nil,body)
         page:SetPoint('TOPLEFT')
@@ -213,12 +217,13 @@ local function createSettingsTabs(parent)
         page:SetHeight(entry[2])
         pages[name]=page
         local tab=CreateFrame('Button',nil,bar)
-        tab:SetPoint('TOPLEFT',(i-1)*84,0)
-        tab:SetSize(83,26)
+        tab:SetPoint('TOPLEFT',left,0)
+        tab:SetSize(entry[3]-1,26)
+        left=left+entry[3]
         tab:SetNormalFontObject('GameFontHighlightSmall')
         tab:SetHighlightFontObject('GameFontNormalSmall')
         tab:SetDisabledFontObject('GameFontNormalSmall')
-        tab:SetText(name)
+        tab:SetText(entry[4] or name)
         tab.indicator=tab:CreateTexture(nil,'ARTWORK')
         tab.indicator:SetPoint('BOTTOMLEFT',3,0)
         tab.indicator:SetPoint('BOTTOMRIGHT',-3,0)
@@ -289,12 +294,12 @@ function H.CreateSettings()
         local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
         refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
     end
-    local sync=section(pages.Sync,'AUTOMATIC PEER SYNC',0,142)
-    peerChoice(sync,'enabled','Enable automatic peer sync',-30)
-    label(sync,'Opening a chart can request 7 days of hourly prices in your market.\n'..
-        'Peers can see which item you request.\n'..
-        'Sync sends only prices collected locally from TSM or Auctionator.\n'..
-        'It skips imports, peer prices and older records of unknown origin.',14,-68)
+    local sync=section(pages.Sync,'PRICE SHARING',0,142)
+    peerChoice(sync,'enabled','Share price data',-30)
+    label(sync,'Charts can automatically request up to 7 days of hourly prices.\n'..
+        'Other players can see your character and the item you request.\n'..
+        'You share only prices collected locally from TSM or Auctionator.\n'..
+        'Imports, peer prices and records of unknown origin stay private.',14,-68)
     local peers=section(pages.Sync,'EXCHANGE PRICES WITH',-152,130)
     peerChoice(peers,'guild','Guild members',-30)
     peerChoice(peers,'friends','WoW and Battle.net friends',-60)
@@ -326,7 +331,7 @@ function H.CreateSettings()
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
         refresh()
     end)
-    label(defaults,'Turns off peer sync. Keeps your price history and window position.',14,-61)
+    label(defaults,'Turns off Price Sharing. Keeps your price history and window position.',14,-61)
     local exportCard=section(pages.Backup,'EXPORT',0,86)
     local importCard=section(pages.Backup,'IMPORT',-96,132)
     local feedback=label(importCard,'Open a history or settings string from another installation.',14,-72)

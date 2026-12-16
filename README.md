@@ -23,15 +23,17 @@ Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To open 
 
 The addon records observations while logged in; it does not download historical prices or automate AH scans, purchases or posting. One observation appears as a dot; two are needed for a line. Collection pauses in combat.
 
-## Automatic peer sync
+## Price Sharing
 
-Open `/gpc settings` and choose **Sync**. Both players need 0.9.0 or later with **Enable automatic peer sync** turned on. The switch starts off. Choose recipients before turning it on. Guild members and online WoW or Battle.net friends are preselected. Premade parties are optional. No public channels are used.
+Open `/gpc settings` and choose **Price Sharing**. Both players need the 0.9.0 beta or later and must enable **Share price data**. It starts off and applies across your account. Choose your groups before enabling it. Guild members and online WoW or Battle.net friends are preselected. Premade parties are optional. No public channels are used.
 
-Open a base-item chart to look for missing hours in the past seven days. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Sync respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
+When a base-item chart opens or switches items, Price Sharing can look for missing hours in the past seven days. This includes charts opened through Auctionator or by hovering over an item in TSM. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Price Sharing respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
 
-Peer prices appear as dimmed dots with dotted connections. Hover to see **Peer sync** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and disabling sync hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
+Other players can see which character sent an addon message. If you use Battle.net **Appear Offline** and want to keep your presence private, leave **Share price data** off.
 
-Sync replies, party offers and share codes include only base-item prices that GrinPriceCharts read locally from TSM or Auctionator. Imported prices, data from peers, observations with unknown origin and random-stat variants are excluded. A local reading can reflect an older price in the provider's cache.
+Peer prices appear as dimmed dots with dotted connections. Hover to see **Price Sharing** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and turning off **Share price data** hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
+
+Automatic replies, party offers and share codes include only base-item prices that GrinPriceCharts read locally from TSM or Auctionator. Imported prices, data from peers, observations with unknown origin and random-stat variants are excluded. A local reading can reflect an older price in the provider's cache.
 
 ## Share a starting history with another player
 
@@ -49,7 +51,7 @@ Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export
 
 Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
 
-Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Sync consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
+Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
 
 **If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
 

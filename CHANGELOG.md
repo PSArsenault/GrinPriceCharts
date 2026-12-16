@@ -2,12 +2,17 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
-## 0.9.0 (unreleased)
+## 0.9.0 beta
 
-- Open **Settings → AddOns → GrinPriceCharts → Sync** to opt into automatic peer sync. Choose guildmates, online friends or premade party members. Opening a base-item chart can fill missing hours from the last seven days.
-- Dimmed dots and dotted lines mark peer prices. Hover for the reported provider. Clear the peer cache at any time without affecting your history.
-- Automatic replies, manual party offers and share codes now send only locally collected TSM and Auctionator prices. Imported, synced, unknown-origin and observed variant prices stay out of these transfers. Private backups still preserve all personal and imported observations.
-- Sync uses the same market, checks each batch for corruption and pauses for combat and messaging restrictions. A peer's claim about the source of a price cannot be authenticated.
+**Price Sharing** can fill missing hours in a chart using prices from other players in your market. It starts **off**. Only prices collected locally from TSM or Auctionator are eligible for automatic replies, party offers and share codes. Imports, peer prices, records of unknown origin and random-stat variants are excluded. Checksums catch damaged transfers. Peers report the source of each price themselves.
+
+**Try it with another tester**
+
+1. Both players install this beta, open `/gpc settings` → **Price Sharing** and check that **Share price data** starts off on a fresh install. The choice applies across your account. Guild and friends are preselected. For a two-player test, select only **Premade party members** and group up. Addon messages can reveal your character's presence even if you use Battle.net **Appear Offline**.
+2. Outside combat, open a seven-day chart for an item such as Linen Cloth. Pick one where the other player has local prices for an hour you missed. The request tells responding players which item you opened. Look for dimmed dots and dotted lines, then hover to check **Price Sharing** and the reported provider.
+3. Turn sharing off to hide peer prices, or use **Clear peer history** to remove them. Your own and imported observations should remain. Allow five minutes before requesting the same item again.
+
+**Feedback** is welcome in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments). For reproducible problems, use [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include the beta version, ruleset, provider, group type and what you expected and saw. Omit character names, BattleTags, private logs and SavedVariables.
 
 ## 0.8.1 beta
 

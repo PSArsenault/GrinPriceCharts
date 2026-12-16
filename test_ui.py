@@ -304,7 +304,7 @@ local function display()
     for _,child in ipairs(frames) do
         if (child.kind=='Texture' or child.kind=='FontString') and
             (child.parent==chart or child.parent.parent==chart) and child:IsVisible() then
-            if rawget(child,'text')=='Auctionator · Peer sync' then label=true end
+            if rawget(child,'text')=='Auctionator · Price Sharing' then label=true end
             if child.kind=='Texture' and rawget(child,'rgba') and child.rgba[4]==.55 then n=n+1 end
         end
     end
