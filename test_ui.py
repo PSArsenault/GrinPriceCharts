@@ -53,6 +53,17 @@ function methods:GetText() return self.text end
 function methods:GetFontString() return self end
 function methods:SetChecked(value) self.checked=value end
 function methods:GetChecked() return self.checked end
+function methods:HasFocus() return rawget(self,'focused') or false end
+function methods:SetFocus()
+ if self:HasFocus() then return end
+ self.focused=true
+ if self.scripts.OnEditFocusGained then self.scripts.OnEditFocusGained(self) end
+end
+function methods:ClearFocus()
+ if not self:HasFocus() then return end
+ self.focused=false
+ if self.scripts.OnEditFocusLost then self.scripts.OnEditFocusLost(self) end
+end
 function methods:CreateFontString() return CreateFrame('FontString',nil,self) end
 function methods:CreateTexture() return CreateFrame('Texture',nil,self) end
 function methods:CreateLine() return CreateFrame('Line',nil,self) end
@@ -116,7 +127,7 @@ TooltipDataProcessor={AddTooltipPostCall=function(kind,f) assert(kind==0); itemP
 C_AuctionHouse={SendSearchQuery=function() end,SendSellSearchQuery=function() end}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
-for f in ['ItemNames.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
+for f in ['ItemNames.lua','Search.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
     l.execute((root/'GrinPrices'/f).read_text(encoding='utf-8'),'GrinPrices',ns)
 l.globals().H=ns
 l.execute('''
@@ -224,7 +235,7 @@ event(nil,'AUCTION_HOUSE_SHOW'); assert(not H.Detached and controls.Expand:IsSho
 from test_auctionator import verify_auctionator
 verify_auctionator(l)
 for name in ['Transfer.lua','Settings.lua']:
-    l.execute((root/'GrinPrices'/name).read_text(), 'GrinPrices', ns)
+    l.execute((root/'GrinPrices'/name).read_text(encoding='utf-8'), 'GrinPrices', ns)
 l.execute('''
 Settings={RegisterCanvasLayoutCategory=function() return {GetID=function() return 91 end} end,
  RegisterAddOnCategory=function() end,OpenToCategory=function(id) assert(id==91) end}
@@ -290,6 +301,9 @@ verify_peer_settings(l)
 
 from test_auctionpreview import verify_auction_preview
 verify_auction_preview(l)
+
+from test_graphsearch import verify_graph_search
+verify_graph_search(l)
 
 # Open a real graph in the mock UI. Do not let any provider fill the gap.
 l.execute("""

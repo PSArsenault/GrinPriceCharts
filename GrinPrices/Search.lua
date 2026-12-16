@@ -1,0 +1,157 @@
+local _,H=...
+local limit=5
+
+function H.ItemQuery(text)
+    text=text:match('^%s*(.-)%s*$')
+    text=text:match('^%[(.+)%]$') or text
+    return (text:match('^%s*(.-)%s*$'):gsub('%s+',' '))
+end
+
+-- The index is a single sorted string. Match literal prefixes directly in it
+-- so opening a graph never creates a second 20,000-entry name table.
+local function addMatches(out,name,ids)
+    local title=name:gsub('(%S+)',function(word)
+        if word=='of' or word=='the' or word=='and' then return word end
+        return word:sub(1,1):upper()..word:sub(2)
+    end)
+    for id in ids:gmatch('%d+') do
+        if #out==limit then out.more=true; return end
+        out[#out+1]={id=tonumber(id),name=title}
+    end
+end
+function H.SearchItemNames(text)
+    local wanted=(strlower or string.lower)(H.ItemQuery(text))
+    local out={}
+    if wanted=='' or #wanted>150 or wanted:find('|',1,true) then return out end
+    local ids=H.EnglishItemIDs(wanted)
+    if ids then
+        addMatches(out,wanted,ids)
+        out.exact=true
+        return out
+    end
+    if GrinPricesDB.smartSearch==false or #wanted<2 or wanted:match('^%d+$') then return out end
+    local words={}
+    for word in wanted:gmatch('%S+') do words[#words+1]=word end
+    local index,first,pos=H.EnglishItemIndex,'\n'..words[1],1
+    while not out.more do
+        local start,stop=index:find(first,pos,true)
+        if not start then break end
+        local tab=index:find('\t',stop+1,true)
+        pos=index:find('\n',tab+1,true)
+        local name=index:sub(start+1,tab-1)
+        local cursor=#words[1]+1
+        for i=2,#words do
+            local _,last=name:find(' '..words[i],cursor,true)
+            if not last then cursor=nil; break end
+            cursor=last+1
+        end
+        if cursor then addMatches(out,name,index:sub(tab+1,pos-1)) end
+    end
+    return out
+end
+
+function H.CreateItemSearch(parent,submit,pick,cancel)
+    local bar=CreateFrame('Frame',nil,parent)
+    bar:SetPoint('TOPLEFT',17,-46); bar:SetPoint('TOPRIGHT',-12,-46); bar:SetHeight(24)
+    local smart=CreateFrame('CheckButton',nil,bar,'UICheckButtonTemplate')
+    smart:SetSize(26,26); smart:SetPoint('RIGHT',-94,0); smart:SetHitRectInsets(0,-92,0,0)
+    local caption=smart:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall')
+    caption:SetPoint('LEFT',smart,'RIGHT',2,0); caption:SetText('Smart search')
+    local go=CreateFrame('Button',nil,bar,'UIPanelButtonTemplate')
+    go:SetSize(72,23); go:SetPoint('RIGHT',smart,'LEFT',-6,0); go:SetText('Search')
+    local edit=CreateFrame('EditBox',nil,bar,'InputBoxTemplate')
+    edit:SetPoint('LEFT'); edit:SetPoint('RIGHT',go,'LEFT',-10,0); edit:SetHeight(24)
+    edit:SetAutoFocus(false); edit:SetMaxLetters(256); edit:SetAltArrowKeyMode(false)
+    local hint=edit:CreateFontString(nil,'OVERLAY','GameFontDisableSmall')
+    hint:SetPoint('LEFT',4,0); hint:SetPoint('RIGHT',-3,0); hint:SetJustifyH('LEFT'); hint:SetWordWrap(false)
+    local menu=CreateFrame('Frame',nil,bar,'BackdropTemplate')
+    menu:SetPoint('TOPLEFT',edit,'BOTTOMLEFT',-5,-2); menu:SetPoint('TOPRIGHT',go,'BOTTOMRIGHT',0,-2)
+    menu:SetFrameLevel(bar:GetFrameLevel()+8); menu:EnableMouse(true); menu:Hide()
+    menu:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=12})
+    menu:SetBackdropColor(.04,.035,.025,.99); menu:SetBackdropBorderColor(.65,.50,.20,1)
+    local note=menu:CreateFontString(nil,'OVERLAY','GameFontDisableSmall')
+    note:SetPoint('BOTTOMLEFT',10,8); note:SetPoint('BOTTOMRIGHT',-8,8); note:SetJustifyH('LEFT'); note:SetWordWrap(false)
+    local rows,matches,current={},{},nil
+    local function highlight(index)
+        current=index
+        for i,row in ipairs(rows) do row.glow:SetShown(i==index) end
+    end
+    local function choose(index)
+        local item=matches[index]
+        if item then pick(item.id,nil,item.name) end
+    end
+    for i=1,limit do
+        local row=CreateFrame('Button',nil,menu)
+        row:SetPoint('TOPLEFT',5,-5-(i-1)*23); row:SetPoint('TOPRIGHT',-5,-5-(i-1)*23); row:SetHeight(23)
+        row.glow=row:CreateTexture(nil,'BACKGROUND')
+        row.glow:SetAllPoints(); row.glow:SetColorTexture(1,.72,.18,.21)
+        row.id=row:CreateFontString(nil,'OVERLAY','GameFontDisableSmall')
+        row.id:SetPoint('RIGHT',-6,0)
+        row.title=row:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall')
+        row.title:SetPoint('LEFT',6,0); row.title:SetPoint('RIGHT',row.id,'LEFT',-10,0)
+        row.title:SetWordWrap(false); row.title:SetJustifyH('LEFT')
+        -- A row appearing under the cursor must not count as a keyboard selection.
+        local hover=row:CreateTexture(nil,'HIGHLIGHT')
+        hover:SetAllPoints(); hover:SetColorTexture(1,.85,.5,.12)
+        row:SetScript('OnClick',function() choose(i) end)
+        rows[i]=row
+    end
+    function bar:Results(list,message)
+        matches=list
+        highlight(nil)
+        for i,row in ipairs(rows) do
+            local item=list[i]
+            row:SetShown(item~=nil)
+            if item then row.title:SetText(item.name); row.id:SetText('#'..item.id) end
+        end
+        note:SetText(message or (list.more and 'Keep typing to narrow the list.' or 'Click a match or use arrows and Enter.'))
+        menu:SetHeight(32+23*#list)
+        menu:SetShown(#list>0 or message~=nil)
+    end
+    local function update()
+        cancel()
+        local text=edit:GetText()
+        hint:SetShown(text=='')
+        go:SetEnabled(text:find('%S')~=nil)
+        bar:Results(H.SearchItemNames(text))
+    end
+    function bar:Refresh()
+        smart:SetChecked(GrinPricesDB.smartSearch~=false)
+        hint:SetText(GrinPricesDB.smartSearch==false and 'Full item name or ID' or 'Item name or ID')
+        if self:IsShown() then update() end
+    end
+    function bar:Reset()
+        edit:SetText(''); edit:ClearFocus()
+        hint:Show(); go:SetEnabled(false); self:Results({})
+    end
+    function bar:Focus(text)
+        edit:SetText(text or ''); edit:SetFocus(); edit:HighlightText()
+        update()
+    end
+    function bar:Preview(active)
+        if active then menu:Hide()
+        elseif edit:HasFocus() and #matches>0 then menu:Show() end
+    end
+    local function accept()
+        if current and menu:IsShown() then choose(current)
+        elseif edit:GetText():find('%S') then submit(edit:GetText(),bar) end
+    end
+    local function step(delta)
+        if #matches==0 then return end
+        menu:Show()
+        highlight(((current or (delta>0 and 0 or 1))-1+delta)%#matches+1)
+    end
+    go:SetScript('OnClick',accept)
+    smart:SetScript('OnClick',function(self) H.SetAppearance('smartSearch',self:GetChecked()) end)
+    edit:SetScript('OnEnterPressed',accept)
+    edit:SetScript('OnEscapePressed',function() cancel(); bar:Reset() end)
+    edit:SetScript('OnTextChanged',function(_,user) if user then update() end end)
+    edit:SetScript('OnArrowPressed',function(_,key)
+        if key=='UP' or key=='DOWN' then step(key=='UP' and -1 or 1) end
+    end)
+    edit:SetScript('OnTabPressed',function() step(IsShiftKeyDown() and -1 or 1) end)
+    edit:SetScript('OnEditFocusGained',update)
+    edit:SetScript('OnEditFocusLost',function() if not menu:IsMouseOver() then menu:Hide() end end)
+    bar:Reset(); bar:Refresh()
+    return bar
+end

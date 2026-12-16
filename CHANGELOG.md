@@ -2,6 +2,13 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.2
+
+- Open a floating chart anywhere with `/gpc graph`. Hover over bag items to preview their saved prices. Move away to restore your selection, even outside the auction house.
+- Type `Heav tho ore` to find **Heavy Thorium Ore**. Press Enter for a unique match or pick from up to five suggestions by mouse or keyboard. You can also type `/gpc graph Heav tho ore`.
+- **Smart search** starts on for English item names. Turn it off on the floating chart or under **Graph** to use exact names, IDs or links. Bag previews remain separately configurable. Settings transfers include both preferences.
+- If a search or preview behaves unexpectedly, include the item and what you typed in a [GitHub issue](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose).
+
 ## 0.9.1
 
 - Bag tooltips temporarily preview saved history on an open auction chart. Moving away restores the current buy or sell item. Previews start enabled and can be turned off under **Graph → Preview bag items on hover**. They never send Price Sharing requests.

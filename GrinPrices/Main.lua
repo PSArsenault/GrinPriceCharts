@@ -1,11 +1,12 @@
 local _, H = ...
 local frame, plot, heading, status, detail, marketLabel, itemIcon
 local expandButton, detachButton, resizeGrip
+local search, prompt, lookupItem, openManualItem
 local selected, market, marketKey, ticker, ahOpen, suppressed
 local selectedID, selectedLink, selectedKey, selectedName
 local selectedViaAuctionator
 -- A bag preview changes only the view. Sampling, sharing and auction results
--- always use the actual AH selection, even during a tooltip refresh.
+-- always use the chosen item, even during a tooltip refresh.
 local preview, listedLow
 local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
@@ -101,9 +102,19 @@ local function graphPoints(now,variant,item)
     return rows,high
 end
 local function draw()
-    if not frame or not selected then return end
-    local now = time()
+    if not frame then return end
     local item=preview and preview.key or selected
+    if not item then
+        points={}
+        plot:Hide(); itemIcon:Hide(); heading:SetText(''); detail:SetText('')
+        marketLabel:SetText(marketName(marketKey))
+        prompt:SetText(GrinPricesDB.previewBags==false and 'Search for an item' or 'Search for an item or hover over your bags')
+        prompt:Show()
+        status:SetText(GrinPricesDB.smartSearch==false and 'Enter a full name, link or item ID.' or 'Try “Heav tho ore” for Heavy Thorium Ore.')
+        return
+    end
+    prompt:Hide(); plot:Show()
+    local now = time()
     local variant=type(item)=='string'
     local itemRef=preview and preview.link or selectedLink or (selectedKey and selectedKey.itemID) or selected
     local name = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(itemRef)
@@ -255,23 +266,55 @@ local function saveWindow()
     local p,_,rp,x,y=frame:GetPoint(1)
     GrinPricesDB.window={point=p,relative=rp,x=x,y=y,width=frame:GetWidth(),height=frame:GetHeight()}
 end
+local nameLookup
+local function cancelNameLookup()
+    if nameLookup then nameLookup:Cancel(); nameLookup=nil end
+end
+local minFloatWidth,minFloatHeight=440,225
+local function searchLayout(show)
+    if show and not search then
+        search=H.CreateItemSearch(frame,lookupItem,openManualItem,cancelNameLookup)
+    end
+    if search then
+        if not show then cancelNameLookup(); search:Reset() end
+        search:SetShown(show)
+    end
+    frame:SetResizeBounds(show and minFloatWidth or 320,show and minFloatHeight or 130,1600,850)
+    plot:SetPoint('TOPLEFT',70,show and -84 or -48)
+end
+local function floatWindow()
+    H.RestoreDock()
+    frame:SetParent(UIParent); frame:ClearAllPoints(); frame:SetFrameStrata('DIALOG')
+    searchLayout(true)
+    local w=GrinPricesDB.window
+    frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
+    frame:SetSize(math.max(minFloatWidth,w and w.width or 760),math.max(minFloatHeight,w and w.height or 300))
+end
 local function toggleDetach()
     H.Detached=not H.Detached
     if H.Detached then
-        H.RestoreDock()
-        frame:SetParent(UIParent); frame:ClearAllPoints(); frame:SetFrameStrata('DIALOG')
-        local w=GrinPricesDB.window
-        frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
-        frame:SetSize(w and w.width or 760,w and w.height or 300)
+        floatWindow()
     else
-        saveWindow(); H.Dock(frame)
+        saveWindow(); searchLayout(false)
+        if not selected or not H.Dock(frame) then frame:Hide() end
     end
     detachButton:SetText(H.Detached and 'Dock' or 'Detach')
     resizeGrip:SetShown(H.Detached); draw()
 end
-local nameLookup
-local function cancelNameLookup()
-    if nameLookup then nameLookup:Cancel(); nameLookup=nil end
+local function resetSelection()
+    selected,selectedLink,selectedKey,selectedName,selectedViaAuctionator=nil,nil,nil,nil,nil
+    preview,listedLow,selectedID=nil,nil,nil
+end
+local function clearPreview()
+    if not preview then return end
+    preview=nil
+    if search then search:Preview(false) end
+    if frame and frame:IsVisible() and not suppressed then draw() end
+end
+local function checkPreview()
+    if preview and (plain(GameTooltip:IsForbidden())~=false or not plain(GameTooltip:IsVisible())
+        or plain(GameTooltip:GetOwner())~=preview.owner or plain(preview.owner:IsForbidden())~=false
+        or not plain(preview.owner:IsMouseOver())) then clearPreview() end
 end
 local function create()
     if frame then return end
@@ -312,6 +355,8 @@ local function create()
     end
     status=label(frame,nil,10,0); status:ClearAllPoints(); status:SetPoint('BOTTOMLEFT',10,8); status:SetJustifyH('LEFT')
     status:SetWordWrap(false)
+    prompt=frame:CreateFontString(nil,'OVERLAY','GameFontNormal')
+    prompt:SetPoint('CENTER',0,-20); prompt:Hide()
     detail=label(frame,nil,260,-27); detail:SetWidth(130)
     expandButton=button(frame,'Expand',65,0,0,function()
         H.Expanded=not H.Expanded
@@ -319,7 +364,7 @@ local function create()
         if H.Detached then
             local left,top=frame:GetLeft(),frame:GetTop()
             frame:ClearAllPoints(); frame:SetPoint('TOPLEFT',UIParent,'BOTTOMLEFT',left,top)
-            frame:SetHeight(H.Expanded and 360 or 130); saveWindow()
+            frame:SetHeight(H.Expanded and 360 or minFloatHeight); saveWindow()
         else H.Dock(frame) end
         draw()
     end)
@@ -333,7 +378,14 @@ local function create()
     resizeGrip:SetScript('OnMouseDown',function() if H.Detached then frame:StartSizing('BOTTOMRIGHT') end end)
     resizeGrip:SetScript('OnMouseUp',function() frame:StopMovingOrSizing(); saveWindow(); draw() end)
     resizeGrip:Hide()
-    plot:SetScript('OnUpdate',function(self)
+    local elapsedPreview=0
+    plot:SetScript('OnUpdate',function(self,elapsed)
+        -- A bag addon can leave its tooltip visible after the cursor moves.
+        -- Standalone graphs have no auction refresh timer to catch that.
+        if standalone and preview then
+            elapsedPreview=elapsedPreview+elapsed
+            if elapsedPreview>=.12 then elapsedPreview=0; checkPreview() end
+        end
         if not self:IsMouseOver() or #points==0 then return end
         local x=GetCursorPosition(); local position=(x/self:GetEffectiveScale()-self:GetLeft())/W
         local stamp=chartStart+position*(chartEnd-chartStart)
@@ -351,9 +403,28 @@ local function create()
     frame:SetScript('OnHide',function()
         preview=nil
         cancelNameLookup()
+        if search then search:Reset() end
+        if standalone then resetSelection() end
         if plain(GameTooltip:IsForbidden())==false and GameTooltip:IsOwned(plot) then GameTooltip:Hide() end
     end)
     table.insert(UISpecialFrames,'GrinPricesFrame')
+end
+local function showStandalone()
+    if not standalone then
+        previousDetached=H.Detached; standalone=true; H.Detached=true
+        floatWindow()
+    end
+    expandButton:Hide(); detachButton:Hide(); resizeGrip:Show()
+end
+local function openGraph()
+    cancelNameLookup()
+    suppressed=false; preview=nil
+    create()
+    if not ahOpen then showStandalone()
+    elseif not H.Detached then toggleDetach() end
+    resolveMarket()
+    frame:Show(); draw()
+    search:Focus()
 end
 local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     id=plain(id)
@@ -373,17 +444,8 @@ local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     if selected~=previous or (key and key.itemLevel or 0)~=(previousKey and previousKey.itemLevel or 0) then listedLow=nil end
     if manual then preview=nil end
     create()
-    if manual and not ahOpen then
-        if not standalone then
-            previousDetached=H.Detached; standalone=true; H.Detached=true
-            H.RestoreDock()
-            frame:SetParent(UIParent); frame:ClearAllPoints(); frame:SetFrameStrata('DIALOG')
-            local w=GrinPricesDB.window
-            frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
-            frame:SetSize(w and w.width or 760,w and w.height or 300)
-        end
-        expandButton:Hide(); detachButton:Hide(); resizeGrip:Show()
-    end
+    if manual and not ahOpen then showStandalone() end
+    if manual and search then search:Reset() end
     if not suppressed then
         if not H.Dock(frame) then
             if viaAuctionator then frame:Hide(); return end
@@ -402,11 +464,6 @@ local function selectKey(key)
     if key.itemSuffix and key.itemSuffix~=0 and C_AuctionHouse.GetItemKeySampleLink then link=plain(C_AuctionHouse.GetItemKeySampleLink(key)) end
     selectItem(key.itemID,link,key)
 end
-local function clearPreview()
-    if not preview then return end
-    preview=nil
-    if ahOpen and frame and frame:IsVisible() and not suppressed then draw() end
-end
 local function tooltipEnded()
     -- ClearLines also fires before the same tooltip is rebuilt. Give the
     -- replacement item one frame to take over, without restoring a stale chart.
@@ -416,7 +473,7 @@ local function tooltipEnded()
     C_Timer.After(0,function() if preview==old then clearPreview() end end)
 end
 local function itemTooltip(tip)
-    if not ahOpen or suppressed or tip~=GameTooltip or InCombatLockdown()
+    if not (ahOpen or standalone) or suppressed or tip~=GameTooltip or InCombatLockdown()
         or plain(tip:IsForbidden())~=false then return end
     local info=tip.GetProcessingTooltipInfo and tip:GetProcessingTooltipInfo()
     if not readable(info) or plain(info.append) then return end
@@ -424,7 +481,7 @@ local function itemTooltip(tip)
     if not owner or plain(owner:IsForbidden())~=false then return end
     local getter=plain(info.getterName)
     if getter=='GetBagItem' or getter=='GetContainerItem' then
-        if GrinPricesDB.previewBags==false or not selected or not frame or not frame:IsVisible() then return end
+        if GrinPricesDB.previewBags==false or not frame or not frame:IsVisible() then return end
         local args=info.getterArgs
         if not readable(args) then return end
         local bag,slot=plain(args[1]),plain(args[2])
@@ -435,8 +492,11 @@ local function itemTooltip(tip)
         if not key or key==selected then clearPreview(); return end
         local changed=not preview or preview.key~=key
         preview={key=key,link=link,owner=owner}
-        if changed then draw() end
-    elseif getter=='GetHyperlink' and owner.TSMSetScript and tsmVisible() then
+        if changed then
+            if search then search:Preview(true) end
+            draw()
+        end
+    elseif ahOpen and getter=='GetHyperlink' and owner.TSMSetScript and tsmVisible() then
         -- TSM rows use their own widget as the hyperlink owner. Comparison,
         -- chat and inventory tooltips must never become an auction selection.
         local _,link=tip:GetItem()
@@ -572,9 +632,7 @@ local function queueRefresh()
 end
 refreshAH=function()
     if not ahOpen or suppressed or InCombatLockdown() then return end
-    if preview and (plain(GameTooltip:IsForbidden())~=false or not plain(GameTooltip:IsVisible())
-        or plain(GameTooltip:GetOwner())~=preview.owner or plain(preview.owner:IsForbidden())~=false
-        or not plain(preview.owner:IsMouseOver())) then preview=nil end
+    checkPreview()
     H.WatchAuctionator(queueRefresh)
     local pane=H.AuctionatorPane()
     local id,link,key=H.AuctionatorSelection(pane)
@@ -588,8 +646,7 @@ refreshAH=function()
             selectItem(id,link,key,nil,nil,true)
             return
         elseif selectedViaAuctionator or (pane and not H.Detached) then
-            selected,selectedLink,selectedKey,selectedName,selectedViaAuctionator=nil,nil,nil,nil,nil
-            preview,listedLow,selectedID=nil,nil,nil
+            resetSelection()
             if frame then frame:Hide() end
             H.RestoreDock()
             return
@@ -600,7 +657,7 @@ refreshAH=function()
     end
 end
 local events=CreateFrame('Frame')
-for _, event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','AUCTION_HOUSE_SHOW','AUCTION_HOUSE_CLOSED',
+for _, event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','PLAYER_REGEN_DISABLED','AUCTION_HOUSE_SHOW','AUCTION_HOUSE_CLOSED',
     'AUCTION_HOUSE_BROWSE_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_ADDED',
     'COMMODITY_SEARCH_RESULTS_UPDATED','COMMODITY_SEARCH_RESULTS_ADDED'}) do events:RegisterEvent(event) end
 events:SetScript('OnEvent',function(_,event,name)
@@ -636,10 +693,14 @@ events:SetScript('OnEvent',function(_,event,name)
                 if readable(key) and plain(key.itemID)~=selectedID then selectKey(key) end
             end
         end
+    elseif event=='PLAYER_REGEN_DISABLED' then clearPreview()
     elseif event=='ADDON_LOADED' then hooks()
     elseif event=='AUCTION_HOUSE_SHOW' then
+        cancelNameLookup()
         if standalone then
+            frame:Hide()
             saveWindow(); standalone=false; H.Detached=previousDetached; previousDetached=nil
+            searchLayout(not not H.Detached)
             expandButton:Show(); detachButton:Show()
             detachButton:SetText(H.Detached and 'Dock' or 'Detach'); resizeGrip:SetShown(H.Detached)
         end
@@ -656,8 +717,7 @@ events:SetScript('OnEvent',function(_,event,name)
     elseif event=='AUCTION_HOUSE_CLOSED' then
         cancelNameLookup()
         ahOpen=false; queued=false
-        preview,listedLow,selectedID=nil,nil,nil
-        selected,selectedLink,selectedKey,selectedName,selectedViaAuctionator=nil,nil,nil,nil,nil
+        resetSelection()
         lastPane,lastID,lastLink,lastSuffix=nil,nil,nil,nil
         if ticker then ticker:Cancel(); ticker=nil end
         if frame then frame:Hide() end
@@ -689,7 +749,11 @@ function H.SetAppearance(key,value)
     elseif key=='showItemIcon' then GrinPricesDB.showItemIcon=value and true or false
     elseif key=='previewBags' then
         GrinPricesDB.previewBags=not not value
-        if not value then preview=nil end
+        if not value then clearPreview() end
+    elseif key=='smartSearch' then
+        GrinPricesDB.smartSearch=not not value
+        if search then search:Refresh() end
+        if H.RefreshSearchOption then H.RefreshSearchOption() end
     else return end
     if frame and frame:IsShown() then draw() end
 end
@@ -699,16 +763,13 @@ function H.FinishHistoryImport(extras)
     if frame and frame:IsShown() then draw() end
 end
 function H.ApplyImportedSettings()
-    if GrinPricesDB.previewBags==false then preview=nil end
+    if GrinPricesDB.previewBags==false then clearPreview() end
+    if search then search:Refresh() end
+    if H.RefreshSearchOption then H.RefreshSearchOption() end
     days=GrinPricesDB.defaultDays
     nextScan=0
     if frame and frame:IsShown() then
-        if H.Detached then
-            local w=GrinPricesDB.window
-            frame:ClearAllPoints()
-            frame:SetPoint(w and w.point or 'CENTER',UIParent,w and w.relative or 'CENTER',w and w.x or 0,w and w.y or 0)
-            frame:SetSize(w and w.width or 760,w and w.height or 300)
-        end
+        if H.Detached then floatWindow() end
         draw()
     end
 end
@@ -718,14 +779,45 @@ function H.SettingsStatus()
     if scan then return ('Last collection: %s\n%d items with prices out of %d.'):format(date('%b %d %H:%M',scan.at),scan.priced,scan.total) end
     return 'Waiting for the first collection of cached TSM prices.'
 end
-local function openManualItem(id,link,displayName)
+openManualItem=function(id,link,displayName)
     suppressed=false
     selectItem(id,link,nil,true,displayName)
 end
 
-local function openByName(query)
+lookupItem=function(text,bar)
+    cancelNameLookup()
+    text=H.ItemQuery(text)
+    if text=='' then return end
+    local direct=text:match('^(%d+)$') or text:match('item:(%d+)')
+    if direct then
+        local id=tonumber(direct)
+        if id and id>0 and id<=2147483647 then
+            openManualItem(id,text:find('item:',1,true) and text or nil)
+        elseif bar then bar:Results({},'Enter a valid item ID.') end
+        return
+    end
+    local query=text
     local lower=strlower or string.lower
     local wanted=lower(query)
+    local matches=H.SearchItemNames(query)
+    if #matches>1 then
+        if bar then
+            bar:Results(matches)
+        else
+            local examples={}
+            for i=1,math.min(3,#matches) do
+                local item=matches[i]
+                examples[i]=matches.exact and tostring(item.id) or item.name..' ('..item.id..')'
+            end
+            print('|cffffcc55GrinPriceCharts:|r Multiple items match "'..query..'". Use a full name or ID. '..table.concat(examples,', '))
+        end
+        return
+    end
+    if #matches==1 then
+        local item=matches[1]
+        openManualItem(item.id,nil,item.name)
+        return
+    end
     local name,link=C_Item.GetItemInfo(query)
     name,link=plain(name),plain(link)
     if name and lower(name)==wanted and type(link)=='string' then
@@ -735,25 +827,20 @@ local function openByName(query)
     local id=C_Item.GetItemInfoInstant and plain(C_Item.GetItemInfoInstant(query))
     if type(id)=='number' and id>0 then openManualItem(id); return end
 
-    local ids=H.EnglishItemIDs(wanted)
-    if ids then
-        local uniqueID=tonumber(ids)
-        if uniqueID then
-            openManualItem(uniqueID,nil,query)
-        else
-            local examples=ids:match('^(%d+, %d+, %d+),') or ids
-            print('|cffffcc55GrinPriceCharts:|r Multiple items are named "'..query..'". Use a link or item ID ('..examples..(examples~=ids and ', ...' or '')..').')
-        end
-        return
-    end
-
     local function missing()
+        if bar then
+            bar:Results({},GrinPricesDB.smartSearch==false and 'Try the full item name or ID.' or 'No match. Try another name or item ID.')
+            return
+        end
         print('|cffffcc55GrinPriceCharts:|r Could not find "'..query..'". Try its full name, Shift-click its link, or enter its item ID.')
     end
     if not C_Item.IsItemDataCachedByID then missing(); return end
+    if bar then bar:Results({},'Checking cached item names…') end
     -- Search only names already in the client cache, in short batches on demand.
     local index,match=1,nil
-    nameLookup=C_Timer.NewTicker(.02,function()
+    local pending
+    pending=C_Timer.NewTicker(.02,function()
+        if nameLookup~=pending then return end
         local started=debugprofilestop()
         for _=1,150 do
             local candidate=H.Catalog[index]
@@ -768,6 +855,7 @@ local function openByName(query)
                 if candidateName and lower(candidateName)==wanted then
                     if match and match~=candidate then
                         cancelNameLookup()
+                        if bar then bar:Results({},'Several items share this name. Enter an item ID.'); return end
                         print('|cffffcc55GrinPriceCharts:|r Multiple items are named "'..query..'". Use an item link or ID.')
                         return
                     end
@@ -777,11 +865,20 @@ local function openByName(query)
             if debugprofilestop()-started>=1 then break end
         end
     end)
+    nameLookup=pending
 end
 SlashCmdList.GRINPRICES=function(text)
     cancelNameLookup()
     text=text:match('^%s*(.-)%s*$')
     local command,args=text:match('^(%S+)%s*(.-)$')
+    if command and command:lower()=='graph' then
+        openGraph()
+        if args~='' then
+            search:Focus(args)
+            lookupItem(args,search)
+        end
+        return
+    end
     if command=='share' or command=='sync' then
         H.SharingCommand(command,args)
         return
@@ -806,8 +903,5 @@ SlashCmdList.GRINPRICES=function(text)
         if scan then print('Last sweep: '..scan.priced..' items with prices / '..scan.total..' at '..date('%b %d %H:%M',scan.at)..' — '..marketName(scan.market)) end
         return
     end
-    local id=tonumber(text:match('^%s*(%d+)%s*$') or text:match('item:(%d+)'))
-    if id then openManualItem(id,text:find('item:',1,true) and text or nil); return end
-    local query=(text:match('^%[(.+)%]$') or text):gsub('%s+',' ')
-    openByName(query)
+    lookupItem(text)
 end

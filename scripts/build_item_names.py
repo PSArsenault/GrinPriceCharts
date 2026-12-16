@@ -31,6 +31,7 @@ def build(addon):
     # Keep an explicit first newline (Lua discards the one after the opening bracket).
     lua = header + "\nlocal _, H = ...\nlocal index = [==[\n\n" + "\n".join(rows) + "\n]==]\n"
     lua += '''
+H.EnglishItemIndex = index
 function H.EnglishItemIDs(name)
     local _, stop = index:find('\\n' .. name .. '\\t', 1, true)
     if stop then return index:sub(stop + 1, index:find('\\n', stop + 1, true) - 1) end

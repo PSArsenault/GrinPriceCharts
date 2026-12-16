@@ -176,7 +176,7 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
-    local sections={{'Collection',375,84},{'Graph',350,65},{'Shortcuts',166,86},
+    local sections={{'Collection',375,84},{'Graph',398,65},{'Shortcuts',166,86},
         {'Sync',428,112,'Price Sharing'},{'Backup',476,73}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
@@ -283,18 +283,23 @@ function H.CreateSettings()
     local iconCheck=checkbox(appearance,'Show item icon beside its name',-70,function(value)
         H.SetAppearance('showItemIcon',value)
     end)
-    local hover=section(pages.Graph,'AUCTION HOUSE',-238,100)
+    local hover=section(pages.Graph,'ITEM SEARCH AND PREVIEWS',-238,148)
     local previewCheck=checkbox(hover,'Preview bag items on hover',-30,function(value)
         H.SetAppearance('previewBags',value)
     end)
-    label(hover,'Move off the item to return to the auction chart.\nPreviews use saved prices and never request data from other players.',14,-64)
+    label(hover,'Hover in your bags with a chart open. Move away to restore the chart.',14,-61)
+    local smartCheck=checkbox(hover,'Smart search',-78,function(value)
+        H.SetAppearance('smartSearch',value)
+    end)
+    H.RefreshSearchOption=function() smartCheck:SetChecked(GrinPricesDB.smartSearch~=false) end
+    label(hover,'Type the start of each word, like “Heav tho ore” for Heavy Thorium Ore.\nTurn this off to use full names, item IDs or links.',14,-110)
     local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
     local modifiers = {}
     for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do
         modifiers[#modifiers+1] = {keys, keys}
     end
     choices(access, modifiers, H.ClickShortcut, function(keys) GrinPricesDB.clickShortcut = keys end)
-    label(access,'Hold the selected keys and click an item in chat or your bags.\nOr type /gringraph followed by an item name, link or ID.',14,-102)
+    label(access,'Type /gpc graph to open item search anywhere.\nOr hold the selected keys and click an item in chat or your bags.',14,-102)
     local function peerChoice(card,key,title,y)
         local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
         refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
@@ -326,6 +331,7 @@ function H.CreateSettings()
         for _,fn in ipairs(refreshers) do fn() end
         iconCheck:SetChecked(GrinPricesDB.showItemIcon or false)
         previewCheck:SetChecked(GrinPricesDB.previewBags~=false)
+        H.RefreshSearchOption()
         state:SetText(H.SettingsStatus())
     end
     button(statusCard,'Refresh status',14,-68,120,refresh)
@@ -336,6 +342,7 @@ function H.CreateSettings()
         H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=nil
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
         H.SetAppearance('previewBags',true)
+        H.SetAppearance('smartSearch',true)
         refresh()
     end)
     label(defaults,'Turns off Price Sharing. Keeps your price history and window position.',14,-61)

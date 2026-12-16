@@ -5,7 +5,7 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 ## Features
 
 - Graphs alongside Blizzard, TSM and Auctionator auction windows.
-- Hover over an item in your bags to preview its saved history while an auction chart is open. Move off it to return to the current buy or sell item. Turn previews off under **Graph → Preview bag items on hover**. A modified click still opens an item directly.
+- Type `/gpc graph` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
 - In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
 - A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
@@ -18,7 +18,11 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 Install the `GrinPrices` folder in your AddOns directory. The internal folder name is retained to preserve existing saved history. Enable TSM or Auctionator with cached prices available, then reload manually.
 
-Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To open a graph, enter a full item name, for example `/gringraph Large Brilliant Shard`. The bundled English index works with an empty item cache. Names in your game language also work when WoW knows them. You can always use an item ID or type `/gringraph ` and Shift-click an item link. `/grinprice`, `/grinprices` and `/grinpricecharts` are aliases. `/gringraph interval 15` changes the interval without opening settings.
+Type `/gpc graph` and enter `Heav tho ore` to find **Heavy Thorium Ore**, or use `/gpc graph Heav tho ore` directly. Press Enter to open a unique match. When several items match, click a result or use the arrow keys and Enter. The list shows up to five results with item IDs. Type more letters to narrow it down.
+
+**Smart search** starts on and matches the beginnings of English item names and their words in order. Capitalization doesn't matter. Turn it off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
+
+The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. The aliases `/gringraph`, `/grinprice`, `/grinprices` and `/grinpricecharts` still work. Open **Settings → AddOns → GrinPriceCharts** or type `/gpc` for settings. `/gpc interval 15` changes the interval directly.
 
 **GrinPriceCharts does not query online historical charts.** It builds its history from prices collected or cached by TSM/Auctionator. Online fetching would need an external data-delivery mechanism, such as a companion program; GrinPriceCharts requires no companion program of its own. TSM may use its existing desktop app to populate its cache.
 
@@ -54,7 +58,7 @@ Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export
 
 Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
 
-Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, bag preview setting, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
+Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, bag preview and smart search settings, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
 
 **If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
 

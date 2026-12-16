@@ -20560,6 +20560,7 @@ zum'rah's vexing cane	18082
 zweihander	2529
 ]==]
 
+H.EnglishItemIndex = index
 function H.EnglishItemIDs(name)
     local _, stop = index:find('\n' .. name .. '\t', 1, true)
     if stop then return index:sub(stop + 1, index:find('\n', stop + 1, true) - 1) end

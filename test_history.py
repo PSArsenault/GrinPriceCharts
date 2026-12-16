@@ -85,7 +85,7 @@ TSM_API={GetCustomPriceValue=function(_,id) calls=calls+1
  if id=='i:3' then return nil end; return 100 end}
 H.Catalog={1,2,3}
 ''')
-lua.execute((root/'GrinPrices/Main.lua').read_text(), 'GrinPrices', ns)
+lua.execute((root/'GrinPrices/Main.lua').read_text(encoding='utf-8'), 'GrinPrices', ns)
 lua.execute('''
 frames[1].callback(nil,'ADDON_LOADED','GrinPrices')
 frames[1].callback(nil,'PLAYER_LOGIN')
