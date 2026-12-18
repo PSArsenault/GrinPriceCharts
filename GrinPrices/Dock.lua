@@ -44,6 +44,29 @@ local function tsmHost()
     local parent=best and best:GetParent()
     if usable(parent) then return parent,best end
 end
+local function dockAuctionator(panel,pane,ah)
+    local area,base
+    if not H.Expanded then area,base=H.AuctionatorLayout(pane) end
+    if host~=pane or wasExpanded~=H.Expanded or (altered and altered.frame or nil)~=area then
+        restore()
+        host,wasExpanded=pane,H.Expanded
+        if area then reserve(area,138) end
+    end
+    panel:SetParent(pane)
+    panel:SetFrameStrata(pane:GetFrameStrata())
+    panel:SetFrameLevel(pane:GetFrameLevel()+10)
+    panel:ClearAllPoints()
+    if area then
+        panel:SetPoint('BOTTOMLEFT',base,'BOTTOMLEFT',0,3)
+        panel:SetPoint('BOTTOMRIGHT',base,'BOTTOMRIGHT',16,3)
+        panel:SetHeight(130)
+    else
+        panel:SetPoint('TOPLEFT',ah,'BOTTOMLEFT',4,-34)
+        panel:SetPoint('TOPRIGHT',ah,'BOTTOMRIGHT',-18,-34)
+        panel:SetHeight(H.Expanded and 280 or 130)
+    end
+    return true
+end
 function H.Dock(panel)
     if H.Detached then return true end
     if InCombatLockdown() then return false end
@@ -51,6 +74,8 @@ function H.Dock(panel)
     local ah=AuctionHouseFrame
     local commodity, sellList
     if not target and shown(ah) then
+        local pane=H.AuctionatorPane()
+        if pane then return dockAuctionator(panel,pane,ah) end
         if shown(ah.CommoditiesBuyFrame) then
             target=ah.CommoditiesBuyFrame; commodity=true
         elseif shown(ah.ItemBuyFrame) then target=ah.ItemBuyFrame

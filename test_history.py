@@ -61,7 +61,7 @@ GrinPricesDB=nil
 ''')
 # Compile every shipped Lua file without interacting with a game.
 compile_lua=lua.eval('function(s) return assert((loadstring or load)(s)) end')
-for path in (root/'GrinPrices').glob('*.lua'): compile_lua(path.read_text())
+for path in (root/'GrinPrices').glob('*.lua'): compile_lua(path.read_text(encoding='utf-8'))
 lua.execute('''
 frames={}; timers={}; afters={}; clock=1000000; combat=false; calls=0
 function time() return clock end
@@ -85,7 +85,8 @@ TSM_API={GetCustomPriceValue=function(_,id) calls=calls+1
  if id=='i:3' then return nil end; return 100 end}
 H.Catalog={1,2,3}
 ''')
-lua.execute((root/'GrinPrices/Main.lua').read_text(), 'GrinPrices', ns)
+for script in ('ItemNames.lua','Search.lua','Discovery.lua','Main.lua'):
+    lua.execute((root/'GrinPrices'/script).read_text(encoding='utf-8'), 'GrinPrices', ns)
 lua.execute('''
 frames[1].callback(nil,'ADDON_LOADED','GrinPrices')
 frames[1].callback(nil,'PLAYER_LOGIN')
@@ -101,8 +102,25 @@ assert(m[1] and m[2] and not m[3])
 C_AuctionHouse={GetBrowseResults=function() return {{itemKey={itemID=4}}} end}
 frames[1].callback(nil,'AUCTION_HOUSE_BROWSE_RESULTS_UPDATED')
 assert(GrinPricesDB.extraItems[4])
+local discovery=timers[#timers]
 clock=clock+1801; timers[1].run(); timers[#timers].run()
 assert(m[4] and GrinPricesDB.lastScan.total==4)
+local ready=false
+C_Item={IsItemDataCachedByID=function() return ready end,
+        GetItemNameByID=function(id) assert(id==4); return 'Starlight Wand' end}
+local watched=false
+frames[1].RegisterEvent=function(_,event) assert(event=='ITEM_DATA_LOAD_RESULT'); watched=true end
+frames[1].UnregisterEvent=function(_,event) assert(event=='ITEM_DATA_LOAD_RESULT'); watched=false end
+discovery.run()
+assert(discovery.cancelled and not watched and #afters==2)
+afters[2](); timers[#timers].run()
+assert(watched)
+ready=true
+local pricesBefore=calls
+frames[1].callback(nil,'ITEM_DATA_LOAD_RESULT',4,true)
+timers[#timers].run()
+assert(not watched and timers[#timers].cancelled and pricesBefore==calls)
+assert(H.SearchItemNames('star wan')[1].id==4)
 ''')
 print('PASS: background collection without AH, combat pause, missing-price exclusion, new item discovery, repeat sweeps')
 print('PASS: daily deduplication, missing prices, market isolation, 10,000 items, 90-day retention, compact storage, migration, graph cap, Lua syntax')

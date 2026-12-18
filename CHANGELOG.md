@@ -2,9 +2,127 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
-## Unreleased
+## 0.9.7
 
-Renamed to GrinPriceCharts. Updated project and support links; retained existing settings and command aliases. Added /gpc and /grinpricecharts.
+**Changes since 0.9.5-beta.13**
+
+- The English index now covers all 7,930 items in the bundled catalog. Try `/gpc bludg grin` or `/gpc grin dog` to find **Bludgeon of the Grinning Dog**. This fixes 443 missing names.
+- Smart search learns missing item names from saved history, new auction results and items you select. Learned names stay searchable across characters using the same game language, even after the prices expire.
+- Open `/gpc settings` → **Collection** to see how many tracked items you can find by name. The **Searchable items** counter counts each base item once.
+- Discovery reuses existing auction results, pauses in combat and stops when idle. Typing a partial name searches the local index without contacting price providers or peers.
+
+**Price Sharing (Experimental)** is off by default. This update keeps your existing choice. Live testing between two players is still pending. If you opt in, eligible players can see your character’s presence and the item you request. Only locally collected TSM or Auctionator prices are shared. Imported and received prices are never forwarded.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+For feedback, use [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include your version, ruleset and steps to reproduce. Leave out player names, logs and SavedVariables.
+
+## 0.9.6
+
+- Added English search names for 443 previously missing catalog items. With Smart search enabled, both `/gpc bludg grin` and `/gpc grin dog` now find **Bludgeon of the Grinning Dog**.
+
+## 0.9.5-beta.13
+
+**Changes since 0.9.0-beta.8**
+
+- Type `/gpc` or `/gringraph` anywhere to open the graph. Use `/gpc settings` for settings, or click **Settings** on the graph outside the auction house. Existing item links, IDs and modified clicks still work.
+- **Smart search** matches English words anywhere in the name and handles missing, extra or misplaced spaces. Try `/gpc mage staff` and `/gpc magestaff`. You should see the same three staves, with your spelling first. Exact names such as **Brute Hammer** and **Brutehammer** still open separate charts.
+- Try `/gpc hea tho`. If several items match, the graph opens with your text ready to edit. Scroll through the list or use the arrow keys and Enter. Add ` ore` to narrow the results to Heavy Thorium Ore.
+- Hover over a bag item with a graph open, then move away. The graph returns to your selection, including while buying or selling. Bag previews and Smart search have separate switches under **Graph**. Settings transfers include both choices.
+- **AH low** shows the lowest matching unit buyout in loaded listings. **Saved low** comes from the latest chart point and can reflect an older price. Check your market with `/gpc status`. History builds locally from TSM or Auctionator data. The addon does not fetch online history.
+
+**Price Sharing is off by default. Live two-player testing is still pending.** Typing and bag previews send no requests. When enabled, Price Sharing can reveal your character's presence and the selected item to eligible peers. Only locally collected TSM or Auctionator base-item prices can be shared. Imported or received prices are never forwarded.
+
+To test together, use this beta in the same market and premade party. Both players can open **Price Sharing**, select only **Premade party members** and enable **Share price data**. Outside combat, open a seven-day chart where the other player has local prices for hours you lack. Look for dim dots labeled **Price Sharing**. Turn sharing off to hide them.
+
+Report what you tried in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include the beta version, ruleset, provider, item and expected result. Leave out player names, logs and SavedVariables.
+
+## 0.9.4
+
+- Smart search can start at any word in an English item name. Try `Mage` for **Defias Mage Ring** or `mage boot` for **Black Mageweave Boots**. Scroll through matches with the mouse wheel or use the arrow keys and Enter.
+- When several items match a command like `/gpc hea tho`, the graph opens with your query and suggestions ready. Continue typing to narrow the list. A unique match still opens directly.
+
+## 0.9.3
+
+- Type `/gpc` or any of its aliases to open the graph with item search ready. The existing `/gpc graph` shortcut still works.
+- Click **Settings** below the time range buttons outside the auction house. Your selected item stays open behind the settings page. At the auction house, the graph keeps its existing controls.
+- Use `/gpc settings` or `/gpc options` anywhere to open the addon settings directly.
+
+## 0.9.2
+
+- Open a floating chart anywhere with `/gpc graph`. Hover over bag items to preview their saved prices. Move away to restore your selection, even outside the auction house.
+- Type `Heav tho ore` to find **Heavy Thorium Ore**. Press Enter for a unique match or pick from up to five suggestions by mouse or keyboard. You can also type `/gpc graph Heav tho ore`.
+- **Smart search** starts on for English item names. Turn it off on the floating chart or under **Graph** to use exact names, IDs or links. Bag previews remain separately configurable. Settings transfers include both preferences.
+- If a search or preview behaves unexpectedly, include the item and what you typed in a [GitHub issue](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose).
+
+## 0.9.1
+
+- Bag tooltips temporarily preview saved history on an open auction chart. Moving away restores the current buy or sell item. Previews start enabled and can be turned off under **Graph → Preview bag items on hover**. They never send Price Sharing requests.
+- **AH low** shows the lowest unit buyout in matching loaded auction results. **Saved low** identifies the chart value, which can come from an older provider update. Check the active market with `/gpc status` or hover over a chart point.
+- Try moving across several bag slots while browsing or selling, including with a detached graph. Report unexpected behavior in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or file a [GitHub issue](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose).
+
+## 0.9.0 beta
+
+**Price Sharing** can fill missing hours in a chart using prices from other players in your market. It starts **off**. Only prices collected locally from TSM or Auctionator are eligible for automatic replies, party offers and share codes. Imports, peer prices, records of unknown origin and random-stat variants are excluded. Checksums catch damaged transfers. Peers report the source of each price themselves.
+
+**Try it with another tester**
+
+1. Both players install this beta, open `/gpc settings` → **Price Sharing** and check that **Share price data** starts off on a fresh install. The choice applies across your account. Addon messages can reveal your character's presence even if you use Battle.net **Appear Offline**. For a two-player test, uncheck guild and friends, select **Premade party members**, group up and both turn on **Share price data**.
+2. Outside combat, open a seven-day chart for an item such as Linen Cloth. Pick one where the other player has local prices for an hour you missed. The request tells responding players which item you opened. Look for dimmed dots and dotted lines, then hover to check **Price Sharing** and the reported provider.
+3. Turn sharing off to hide peer prices, or use **Clear peer history** to remove them. Your own and imported observations should remain. Allow five minutes before requesting the same item again.
+
+**Feedback** is welcome in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments). For reproducible problems, use [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include the beta version, ruleset, provider, group type and what you expected and saw. Omit character names, BattleTags, private logs and SavedVariables.
+
+## 0.8.1 beta
+
+- Open an Auctionator Shopping item or select an item to sell to see its chart. The chart follows all three Selling price tabs and leaves the purchase controls and scrollbars accessible.
+- Expand or detach the chart to restore the full list. Split views and compact layouts with insufficient space use a chart below the auction house.
+- This beta targets Auctionator's ModernAH panels on WoW Forever. The layout has passed offline tests and still needs in-game testing at different UI scales.
+
+## 0.8.0 beta
+
+- Give a new player a starting price history. In a premade party, type `/gpc share`. The recipient clicks **Preview history**, checks the market, dates and size, then chooses **Import history**.
+- Choose 1–90 days, for example `/gpc share 3`. The default is seven days. Each item and random-stat variant contributes its last recorded price per UTC day. The recipient keeps their own price at any matching timestamp.
+- Use `/gpc share code` to copy a snapshot when party messaging is unavailable. The recipient pastes it under **Settings → Backup → Import from string**. Both sharing methods require the same market.
+- Hover over a graph point to see its price source and whether you collected or imported it. Older observations without that information show **Origin unknown**.
+- Fixed history imports for Forever markets where the client supplies an empty realm name.
+
+## 0.7.11 beta
+
+- When your price history is too large to copy as a string, GrinPriceCharts shows the file path and steps for moving it to another PC. The guide explains how to back up any existing history and settings before replacing them.
+- You can also open the instructions directly from **Settings → Backup → File transfer guide**.
+
+## 0.7.10 beta
+
+- Use `/gpc Large Brilliant Shard` to open a graph by English item name, even with a fresh item cache. Previous commands still work.
+- Export and import price history or settings between PCs from the Backup tab. Preview an import before applying it.
+- Choose the modifier keys for the item shortcut in the new tabbed settings. Existing price history carries over from GrinPriceGraph.
+- The English name index uses data from [BetterBags - Forever by M05final](https://www.curseforge.com/wow/addons/betterbags-forever) under the MIT license.
+
+## 0.7.10 — Find items with an empty cache
+
+- Open graphs for over 20,000 distinct English names, including `/gringraph Large Brilliant Shard`, even after a fresh login. The graph displays the typed name while WoW loads item details.
+
+## 0.7.9 — Open graphs by item name
+
+- Type `/gringraph Enchanted Leather` to open an item's graph by its full in-game name.
+
+## 0.7.8 — Settings tabs
+
+- Organize settings into Collection, Graph, Shortcuts and Backup tabs. The import dialog now shows the Ctrl+V paste shortcut.
+- Import and export dialogs wrap long settings and history strings in a scrollable text field while preserving the full string for copying.
+
+## 0.7.7 — Transfer dialogs
+
+- Open either export in a copy dialog. One import dialog recognizes history and settings strings and shows what will change before applying them.
+
+## 0.7.6 — PC transfers
+
+- Export and merge account-wide price history with a compressed string. A separate settings string restores preferences and detached graph placement.
+
+## 0.7.5 — Configurable item shortcut
+
+- Choose any combination of Ctrl, Shift and Alt for opening an item graph from chat or bags, or turn the shortcut off. Only the exact combination opens the graph. Existing settings keep their enabled or disabled state, with Ctrl+Shift as the default.
 
 ## 0.7.4 — First public beta
 

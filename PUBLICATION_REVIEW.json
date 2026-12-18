@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-04",
-  "version": "0.7.4-beta.1",
-  "archive": "GrinPriceGraph-0.7.4-beta.1.zip",
-  "package_sha256": "6002628d2c780c472bf448bdbd75c03477ae9850f492510a04caec1f08f02d46",
+  "date": "2026-12-17",
+  "version": "0.9.7",
+  "archive": "GrinPriceCharts-0.9.7.zip",
+  "package_sha256": "539e6f8295ca271e0483053afac39be39d2769b183f01ce21848c8639416d6fc",
   "review_record": "RELEASING.md",
-  "tests": "Packaged Lua 5.4 and 5.1: history, providers, UI passed",
+  "tests": "All 17 test groups passed on the extracted stable ZIP under Lua 5.1 and 5.4. Covered name discovery, search, coverage, late replies, passive scan budgets, charts, providers, transfers, the Experimental heading and opt-in Price Sharing boundaries. Live two-player testing is pending.",
   "unresolved_findings": []
 }

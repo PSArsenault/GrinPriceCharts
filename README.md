@@ -4,8 +4,10 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 ## Features
 
-- Graphs alongside Blizzard and TSM auction windows, including selling listings.
-- A movable, resizable standalone graph from `/gringraph [item link]` or Ctrl+Shift-clicking an item in chat or bags.
+- Graphs alongside Blizzard, TSM and Auctionator auction windows.
+- Type `/gpc` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
+- In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
+- A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
 - Configurable 5, 15, 30 or 60-minute snapshots. Older observations become hourly, then daily, with bounded storage.
 - Automatic source selection or explicit TSM/Auctionator selection; each point retains its source and lines stop at source changes.
@@ -16,13 +18,70 @@ Local auction price history graphs for WoW Forever, using cached prices from Tra
 
 Install the `GrinPrices` folder in your AddOns directory. The internal folder name is retained to preserve existing saved history. Enable TSM or Auctionator with cached prices available, then reload manually.
 
-Open **Settings → AddOns → GrinPriceCharts**, or type `/gringraph`. To view an item, type `/gringraph ` and Shift-click its link. `/grinprice`, `/grinprices` and `/grinpricecharts` are aliases. `/gringraph interval 15` changes the interval without opening settings.
+Type `/gpc` to search or use `/gpc hea tho` to start with a query. If several items match, the graph opens with your text ready to edit. Add ` ore` and press Enter for **Heavy Thorium Ore**. A unique result such as `/gpc hea tho ore` opens directly. The list shows five results at a time. Scroll and click a result, or use the arrow keys and Enter. A **+** after the result count means you can narrow the list further by typing.
+
+Outside the auction house, click **Settings** below the time range buttons to adjust your preferences without losing your selected item. Type `/gpc settings` anywhere to open **Settings → AddOns → GrinPriceCharts** directly. The shortcuts `/gpc graph` and `/gpc options` still work.
+
+**Smart search** starts on. Type the beginnings of English words in order, starting anywhere in the item name. Capitalization doesn't matter. Single terms of four or more letters also find text inside words, so `Mage` can find **Robe of the Archmage** farther down the list.
+
+Missing, extra or misplaced spaces are fine. Try `mage staff`, `magestaff` or `mages taff` to find **Defias Mage Staff**, **Elemental Mage Staff** and **Dwarven Magestaff**. Matches with your spacing come first. Exact full names still open their own charts, so `Brute Hammer` and `Brutehammer` stay distinct.
+
+Turn Smart search off on the floating chart or under **/gpc settings → Graph** to require full names, links or item IDs. Bag previews have a separate switch. Neither typing nor hovering requests prices from other players.
+
+The bundled English index works with an empty item cache. Full names in your game language also work when WoW knows them. You can type `/gpc Large Brilliant Shard`, use an item ID or type `/gpc ` and Shift-click an item link. All command aliases open the graph when used alone. `/gpc interval 15` changes the interval directly.
+
+**Smart search learns missing names automatically.** When you log in, GrinPriceCharts checks the item IDs in your saved history and previously discovered items. It also picks up IDs from auction results and charts you open. If another addon runs a full scan, GrinPriceCharts can read those results while the auction house stays open. It never starts a scan.
+
+Under **/gpc settings → Collection**, **Searchable items** shows how many tracked base items have a name available for search. Multiple markets and random-stat variants count once per base item. A name can be searchable even if its price has expired. The counter may rise as WoW or TSM supplies missing names. If a name is unavailable, you can still use an item link or ID.
+
+Learned names stay on this account across characters using the same game language. They are separate from price records and never sent through Price Sharing. Name lookups run in small batches outside combat and stop when the queue is empty. Neither price provider offers a complete list of every item it has ever seen.
 
 **GrinPriceCharts does not query online historical charts.** It builds its history from prices collected or cached by TSM/Auctionator. Online fetching would need an external data-delivery mechanism, such as a companion program; GrinPriceCharts requires no companion program of its own. TSM may use its existing desktop app to populate its cache.
 
+**AH low** is the cheapest unit buyout seen in the matching results loaded at the auction house. It appears after results arrive, can change as more listings load, and clears when you change items or refresh the search. It does not trigger a scan or replace the provider's history. **Saved low** is the latest minimum on the chart. A point's time tells you when the price was recorded. The provider may have downloaded that price earlier. Check the region, ruleset and faction by hovering over a point or typing `/gpc status`.
+
 The addon records observations while logged in; it does not download historical prices or automate AH scans, purchases or posting. One observation appears as a dot; two are needed for a line. Collection pauses in combat.
 
-## Beta limitations
+## Price Sharing (Experimental)
+
+Price Sharing is optional. Live testing between two players is still pending.
+
+Open `/gpc settings` and choose **Price Sharing**. Both players need the 0.9.0 beta or later and must enable **Share price data**. It starts off and applies across your account. Choose your groups before enabling it. Guild members and online WoW or Battle.net friends are preselected. Premade parties are optional. No public channels are used.
+
+When a base-item chart opens or switches items, Price Sharing can look for missing hours in the past seven days. This includes charts opened through Auctionator or by hovering over a TSM auction row. Bag previews use saved data without requesting prices from other players. Discovery uses a market identifier and request number. Up to two matching players can receive the requested item ID through private addon messages. Replies carry timestamps, prices and provider labels. Price Sharing respects combat and messaging restrictions. It spaces out requests and limits repeat requests for the same item to once every five minutes.
+
+Other players can see which character sent an addon message. If you use Battle.net **Appear Offline** and want to keep your presence private, leave **Share price data** off.
+
+Peer prices appear as dimmed dots with dotted connections. Hover to see **Price Sharing** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and turning off **Share price data** hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
+
+Automatic replies, party offers and share codes include only base-item prices that GrinPriceCharts read locally from TSM or Auctionator. Imported prices, data from peers, observations with unknown origin and random-stat variants are excluded. A local reading can reflect an older price in the provider's cache.
+
+## Share a starting history with another player
+
+1. Both players enable GrinPriceCharts 0.8.0 or later and join the same premade party outside combat. On the character with history, type `/gpc share` or choose **Settings → Backup → Offer to party**.
+2. The other player clicks **Preview history** in chat, or types `/gpc sync`. The preview lists the sender, market, dates, item count, download size and estimated time. **Import history** starts the transfer. Stay in the party until the merge finishes. Use `/gpc sync` for progress or `/gpc sync cancel` to stop.
+3. Open an item graph and hover over a point. **Imported** tells you how the price reached this installation. **TSM**, **Auctionator** or **Observed** is the source recorded with the point. Imported source labels are supplied by the sender and cannot independently prove origin. Prices saved before origin tracking show **Origin unknown**.
+
+The default offer covers seven days. Use `/gpc share 1` for a smaller transfer or choose up to 90 days. In 0.9.0 the sender selects the last eligible local provider price per item per UTC day. Region, realm when available, ruleset and faction must match. Existing prices win at matching timestamps, so receiving the same snapshot twice adds no duplicates.
+
+When WoW restricts party addon messages, or a large transfer would take too long in game, use `/gpc share code 7`. Copy the selected text with Ctrl+C and send it to the other player, for example in a text file. They choose **Settings → Backup → Import from string**, paste with Ctrl+V, review the preview and click **Merge history**. Both methods share price history only when requested.
+
+## Moving to another PC
+
+Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export history** and press Ctrl+C. Save the entire string in a plain text file. On the new PC, choose **Import from string**, press Ctrl+V to paste and click **Merge history**. Transfer strings are compatible with 0.7.6. The Backup tab is available in 0.7.8.
+
+Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
+
+Use **Export settings**, then **Import from string** and **Apply settings** to transfer the price provider, collection interval, default range, price format, item icon, bag preview and smart search settings, click shortcut and detached window size and position. Price Sharing consent and group choices stay on the destination installation. A complete SavedVariables file copy preserves all settings, cached prices and origin labels, so use that method only for your own files.
+
+**If your history is too large to export as text**, use **Backup → File transfer guide**. The account-wide file contains every saved market and your settings. Restoring it replaces both on the new PC.
+
+1. Exit WoW normally on both PCs so the latest data is saved.
+2. On the old PC, open the World of Warcraft installation folder. Go to `_forever_/WTF/Account/`, open your WoW account folder, then open `SavedVariables`. Copy `GrinPrices.lua` to a USB drive or cloud folder.
+3. On the new PC, find the same folder under the destination WoW account. Back up any existing `GrinPrices.lua` somewhere else, then paste the file from the old PC into `SavedVariables`.
+4. Start WoW with GrinPriceCharts enabled. Open a graph for an item you tracked on the old PC to check the history.
+
+## Limitations
 
 TSM and Auctionator prices may be stale. The verified price APIs do not expose comparable exact update timestamps, so Auto cannot guarantee the newest cache. Auto keeps the previous provider when it has a price; new items prefer TSM buyout data, with Auctionator fallback. TSM market value is not an Auctionator market value. Source changes are labeled rather than joined into misleading continuous lines.
 
@@ -43,3 +102,7 @@ Use the [issue forms](https://github.com/PSArsenault/GrinPriceCharts/issues/new/
 ## Name and command compatibility
 
 Formerly GrinPriceGraph. Use `/gpc` or `/grinpricecharts` for graphs, item IDs/links and subcommands. `/grinpricegraph`, `/gringraph`, `/grinprice` and `/grinprices` remain aliases. The internal `GrinPrices` folder and saved settings identifiers are retained for upgrades.
+
+The English search index uses [BetterBags - Forever v0.4.2 by M05final](https://www.curseforge.com/wow/addons/betterbags-forever). [WoWSims Forever](https://github.com/wowsims/forever/tree/1b9f1090800a0ebe87ded927db68c4e310b0d959) supplies names for catalog IDs missing from that index. Both MIT notices are in `GrinPrices/ItemNames.lua`. These names ship with the addon and require no extra downloads in game.
+
+To rebuild the index, run `python scripts/build_item_names.py <BetterBags_Forever folder> <WoWSims Forever checkout>` with the versions linked above.

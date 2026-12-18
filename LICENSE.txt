@@ -4,5 +4,10 @@ You may download, install and use GrinPriceCharts for personal gameplay.
 Redistribution, publication of modified versions, and reuse of its code or
 original artwork require prior permission from Grinikth.
 
+The English item-name index in GrinPrices/ItemNames.lua is distributed
+under the MIT notices reproduced in that file. Credit to M05final for
+the BetterBags_Forever item data and to the WoWSims team for supplemental
+catalog names (https://github.com/wowsims/forever).
+
 World of Warcraft and referenced Blizzard interface assets belong to their
 respective owners. No ownership of those assets is claimed.

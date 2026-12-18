@@ -58,9 +58,10 @@ def upload(path, version, channel):
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     notes = changelog.split("\n## ", 2)[1].split("\n", 1)[1].strip()
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     metadata = {"displayName": f"GrinPriceCharts {version}", "releaseType": channel,
                 "gameVersionNames": [GAME_VERSION], "changelogType": "markdown",
-                "changelog": notes + "\n\n[Full changelog](https://github.com/PSArsenault/GrinPriceCharts/blob/main/CHANGELOG.md)"}
+                "changelog": notes + f"\n\n[Full changelog](https://github.com/PSArsenault/GrinPriceCharts/blob/{commit}/CHANGELOG.md)"}
     boundary = uuid.uuid4().hex
     header = (f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
               f'Content-Type: application/json\r\n\r\n{json.dumps(metadata)}\r\n'
