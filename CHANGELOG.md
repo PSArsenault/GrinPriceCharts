@@ -2,6 +2,25 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.7
+
+**Changes since 0.9.5-beta.13**
+
+- The English index now covers all 7,930 items in the bundled catalog. Try `/gpc bludg grin` or `/gpc grin dog` to find **Bludgeon of the Grinning Dog**. This fixes 443 missing names.
+- Smart search learns missing item names from saved history, new auction results and items you select. Learned names stay searchable across characters using the same game language, even after the prices expire.
+- Open `/gpc settings` → **Collection** to see how many tracked items you can find by name. The **Searchable items** counter counts each base item once.
+- Discovery reuses existing auction results, pauses in combat and stops when idle. Typing a partial name searches the local index without contacting price providers or peers.
+
+**Price Sharing (Experimental)** is off by default. This update keeps your existing choice. Live testing between two players is still pending. If you opt in, eligible players can see your character’s presence and the item you request. Only locally collected TSM or Auctionator prices are shared. Imported and received prices are never forwarded.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+For feedback, use [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include your version, ruleset and steps to reproduce. Leave out player names, logs and SavedVariables.
+
+## 0.9.6
+
+- Added English search names for 443 previously missing catalog items. With Smart search enabled, both `/gpc bludg grin` and `/gpc grin dog` now find **Bludgeon of the Grinning Dog**.
+
 ## 0.9.5-beta.13
 
 **Changes since 0.9.0-beta.8**

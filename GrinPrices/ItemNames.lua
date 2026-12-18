@@ -21,6 +21,29 @@
 -- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 -- SOFTWARE.
+--
+-- Supplemental catalog names from https://github.com/wowsims/forever
+-- MIT License
+--
+-- Copyright (c) 2022 wowsims team
+--
+-- Permission is hereby granted, free of charge, to any person obtaining a copy
+-- of this software and associated documentation files (the "Software"), to deal
+-- in the Software without restriction, including without limitation the rights
+-- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-- copies of the Software, and to permit persons to whom the Software is
+-- furnished to do so, subject to the following conditions:
+--
+-- The above copyright notice and this permission notice shall be included in all
+-- copies or substantial portions of the Software.
+--
+-- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+-- SOFTWARE.
 local _, H = ...
 local index = [==[
 
@@ -67,6 +90,7 @@ local index = [==[
 70 pound mightfish	13914
 85 pound mightfish	13915
 9 pound lobster	13908
+9-60 battery pack	274048
 90 epic frost boots	20326
 90 green frost boots	20340
 92 pound mightfish	13916
@@ -146,6 +170,7 @@ a'sharahm, the roiling tempest	254779
 abandoned belongings	266433
 abandoned boots	274720
 abandoned ferocity	271801
+abandoned leggings	286986
 abandoned snapjaw egg	208682
 abandoned supplies	275958
 abandoned training weapon	277653
@@ -200,6 +225,7 @@ acceptable hyena sample	9441
 acceptable scorpid sample	9438
 accurate scope	4407
 accurate slugs	11284
+accursed legguards	284713
 accursed skull	255945
 ace of beasts	19227
 ace of dunes	221290
@@ -296,8 +322,32 @@ airy skyseer's shirt	273814
 airy windseeker's shirt	273815
 aka'rai's tattered vestments	277514
 akiris reed	4029
+al'aketh armguards	277069
+al'aketh belt	277065
+al'aketh boots	277067
+al'aketh bracers	277063
+al'aketh chain	277059
+al'aketh chainmail	277056
+al'aketh cord	277077
+al'aketh cuffs	277075
 al'aketh cultist's ear	258771
+al'aketh footwraps	277073
+al'aketh gauntlets	277058
+al'aketh gloves	277064
+al'aketh greaves	277061
+al'aketh handwraps	277076
+al'aketh harness	277062
+al'aketh jerkin	277068
+al'aketh leggings	277078
+al'aketh legguards	277060
+al'aketh mitts	277070
+al'aketh pants	277072
+al'aketh shoes	277079
+al'aketh strap	277071
+al'aketh trousers	277066
+al'aketh vestments	277074
 al'aketh windstone charm	255658
+al'aketh wristguards	277057
 al'aketh zealot's belt	271756
 al'aketh zealot's boots	271757
 al'aketh zealot's cloak	271758
@@ -414,6 +464,7 @@ ancient belt	15606
 ancient bone bow	18680
 ancient branch	233250
 ancient chestpiece	15601
+ancient cleaver	286983
 ancient cloak	15603
 ancient cornerstone grimoire	17067
 ancient crown	15602
@@ -428,6 +479,7 @@ ancient hero's skull	21227
 ancient hilt	272313
 ancient ironwood branch	235787
 ancient legguards	15607
+ancient mattock	287045
 ancient memento	272021
 ancient moonstone seal	5338
 ancient pauldrons	15608
@@ -456,7 +508,9 @@ animal skin belt	5936
 animist's caress	19790
 ankh	17030
 ankh of life	1713
+ankle slicers	284587
 annals of darrowshire	12900
+annealed blade	9392
 annihilator	12798
 anodyne epiphany	205948
 another clue to sander's treasure	1361
@@ -480,6 +534,7 @@ apology ring	278019
 apothecary gloves	10919
 apothecary notes	208183
 apothecary vials	279395
+apothecary's concoction	284668
 apple rope	238831
 apple scope	238830
 applied divinity	227912
@@ -533,6 +588,7 @@ arcane bands	8285
 arcane bomb	16040
 arcane boots	8284
 arcane censer	275730
+arcane charged robes	284697
 arcane cloak	8286
 arcane cover	8292
 arcane crystal	12363
@@ -550,6 +606,7 @@ arcane orb	7507
 arcane pads	8288
 arcane powder	17020
 arcane quickener	13320
+arcane remnant leggings	286990
 arcane robe	8290
 arcane runed bracers	4744
 arcane salvager	279985
@@ -606,12 +663,14 @@ archimtiros' ring of reckoning	19376
 archlight talisman	15856
 archmage antonidas: the unabridged autobiography	203754
 archmage theocritus' research journal	203755
+archon chestpiece	7759
 archstrike bow	15289
 arclight spanner	6219
 arcmetal shoulders	16793
 arctic buckler	7002
 arctic pendant	12044
 arctic ring	12014
+ardent custodian	868
 arena bands	18711
 arena bracers	18710
 arena grand master	19024
@@ -718,6 +777,8 @@ aurora sash	6418
 aurora sphere	7610
 autographed picture of tigule	18228
 avala's core	286325
+avalanchion's stony hide	18673
+avenger's armor	1488
 avenger's breastplate	21389
 avenger's crown	21387
 avenger's greaves	21388
@@ -729,6 +790,7 @@ axe of orgrimmar	15424
 axe of rin'ji	13014
 axe of the deep woods	811
 axe of the ebon drake	10744
+axe of the enforcer	1454
 azeroth commerce authority tabard	262765
 azerothian diamond	12800
 azerothium bar	249726
@@ -800,6 +862,7 @@ bad hat	260212
 bad mojo mask	9470
 bad rock	271893
 badge of the swarmguard	21670
+bael'dun tankard	286541
 bag of ashen warlock bones	273296, 274413
 bag of candies	21813
 bag of empty ooze containers	11955
@@ -814,6 +877,7 @@ bag of water elemental bracers	3960
 bagh nakh	250618
 baked salmon	13935
 balanced fighting stick	6215
+balanced knives	285284
 balanced long bow	4025
 balanced quarterstaff	257343
 balanced throwing dagger	2946
@@ -881,6 +945,7 @@ bandolier of the night watch	3604
 bands of serra'kis	6902
 bands of the five thunders	227017
 bandsaw wristbands	273293
+banished centaur's pauldrons	285191
 bank voucher	11843
 banner of ironforge	253247
 banner of provocation	21986
@@ -943,6 +1008,7 @@ barkskin scepter	275293
 barkwoven belt	260179
 barman shanker	12791
 barnacle encrusted blade	268052
+baron charr's sceptre	18671
 baron longshore's head	5084
 baron's scepter	6323
 baroque apron	6801
@@ -971,6 +1037,7 @@ basilisk brain	8394
 basilisk heart	11387
 basilisk hide pants	1718
 basilisk scale	11385
+basilisk sinew belt	284707
 basilisk venom	11388
 basilisks: should petrification be feared?	213165
 basket of flowers	22296
@@ -1035,9 +1102,11 @@ battleworn cape	4920
 battleworn chain leggings	4917
 battleworn hammer	2361
 battleworn leather gloves	4914
+batwing bindings	283473
 batwing mantle	6697
 bauxite	249425
 baxtan: on destructive magics	208800
+bayne's bite	283462
 beacon of hope	9393
 beacon of moonlight	270338
 beacon torch	12815
@@ -1047,6 +1116,7 @@ beaded cord	14093
 beaded cuffs	14087
 beaded gloves	14089
 beaded orb	15969
+beaded raptor collar	4463
 beaded robe	14091
 beaded sandals	14086
 beaded wraps	14094
@@ -1068,6 +1138,7 @@ bear poking stick	274419
 bear shawl	6185
 bearded axe	2025
 bearded boneaxe	2878
+bearhide vicegrips	283259
 beast entrails	268632
 beasthunter dagger	15783
 beastial manacles	6722
@@ -1094,6 +1165,7 @@ beaststalker's gloves	16676
 beaststalker's mantle	16679
 beaststalker's pants	16678
 beaststalker's tunic	16674
+beastwalker robe	4476
 beaten battle axe	1417
 beatstick	3190
 beautiful wildflowers	3422
@@ -1147,6 +1219,7 @@ belt of tiny heads	20217
 belt of transcendence	16925
 belt of valor	16736
 belt of vindication	3562
+benedict's key	4882
 benedict's orders	270151
 benediction	18608
 benevolent bouquet	260244
@@ -1159,6 +1232,7 @@ berard's journal	3255
 berdun's trusty rifle	259891
 bernice's necklace	981
 berserker bracers	19578, 19580, 19581
+berserker's wraps	284061
 berylline pads	4197
 besseleth's fang	16192
 bethor's potion	3251
@@ -1170,6 +1244,7 @@ big bad pauldrons	9476
 big bag o' gold	243299
 big bag of enchantment	22249
 big ball o' bait	268647
+big basher's belt	286619
 big bear meat	3730
 big bear steak	3726
 big black mace	7945
@@ -1313,10 +1388,14 @@ blackfury	19167
 blackguard	19168
 blackhand's breadth	13965
 blackhand's command	18987
+blackheart's vest	282094
 blacklash's bindings	4615
 blacklight bracer	19135
+blackmaw bindings	287030
 blackmaw pouch	273050
 blackmaw ritual totem	276893
+blackmetal cape	9512
+blackmoss robes	284167
 blackmouth oil	6370
 blackrat's note	208205
 blackrock boots	1446
@@ -1329,6 +1408,7 @@ blackrock mace	1296
 blackrock medallion	11467
 blackrock pauldrons	1445
 blackrock supplies	280839
+blackskull shield	1169
 blacksmith hammer	5956
 blacksmithing certification	271622
 blacksmithing sign	270878
@@ -1410,6 +1490,7 @@ blinding powder	5530
 blindwatcher's sight	273645
 blindweed	8839
 blisterbane wrap	12552
+blisterpaw bones	286568
 blitzcleaver	15862
 blizzard stationery	18154
 bloated brilliant smallfish	6643
@@ -1605,6 +1686,7 @@ bloodstained journal	7668
 bloodstained knife	3225
 bloodstained legplates	19887
 bloodstained longbow	270107
+bloodstained pants	282713
 bloodstone amulet	4495
 bloodstone choker	6928
 bloodstone marble	3689
@@ -1648,7 +1730,9 @@ bloody tuft of fur	269739
 blooming heart	286405
 bloomsprout headpiece	17767
 bludgeon of betrayed virtues	271802
+bludgeon of the grinning dog	10627
 bludgeoning cudgel	1823
+bludstone hammer	13028
 blue dinner suit	22281
 blue dragonscale	15415
 blue dragonscale breastplate	15048
@@ -1733,6 +1817,7 @@ boar intestines	3172
 boar ribs	2677
 bobbing apple	20516
 bog boots	7095
+bog pickers	282655
 bogling root	5206
 boiled clams	5525
 bold dirk	250616
@@ -1773,6 +1858,7 @@ bonecracker	3440
 bonecreeper stylus	13938
 bonecrusher	18420
 bonefingers	10765
+bonefist gauntlets	4465
 bonegrinding pestle	3570
 bonegrip's note	4649
 bonelink armor	15609
@@ -1800,6 +1886,7 @@ bonescythe pauldrons	22479
 bonescythe ring	23060
 bonescythe sabatons	22480
 bonescythe waistguard	22482
+boneslasher	10573
 bonesnapper	13027
 bonespike shoulder	12588
 book bag	279935, 279936
@@ -1855,6 +1942,7 @@ bottle of zombie juice	1451
 bottled alterac spring water	19318
 bottled screams	273131
 bottled winterspring water	19300
+bottom half of advanced armorsmithing: volume i	18779
 bottom half of advanced armorsmithing: volume ii	18781
 bottom half of advanced armorsmithing: volume iii	18783
 bottom of gelkak's key	7500
@@ -1862,8 +1950,10 @@ bottom-left map piece	203787, 207106, 208038, 208219, 208604
 bottom-right map piece	203786, 207107, 208037, 208218, 208603
 bottomless bag	14156
 bottomless reagent bag	254139
+boulder pads	4810
 boulderheart band	281927
 boulderskin breastplate	12106
+bound bracers	281926
 bound harness	4968
 bounty hunter's ring	5351
 bounty of the harvest	19697
@@ -1915,7 +2005,10 @@ brackwater girdle	4681
 brackwater leggings	3305
 brackwater shield	3654
 brackwater vest	3306
+braided seer stones	282019
 braidfur gloves	16873
+brain hacker	1263
+braincage	12549
 brainlash	6440
 bramblebark barrier	275649
 bramblesnap's panacea	235510
@@ -2053,6 +2146,7 @@ bristlebark belt	14567
 bristlebark bindings	14569
 bristlebark blouse	14570
 bristlebark boots	14568
+bristlebark bow	286748
 bristlebark britches	14574
 bristlebark buckler	15894
 bristlebark cape	14571
@@ -2113,6 +2207,7 @@ broken staff of incinerator gar'im	271872
 broken tears	6083
 broken tools	4703
 broken tooth	1222
+broken tooth's flayed hide	282557
 broken wand	3769, 243065
 broken weapon	20763
 broken wine bottle	6651
@@ -2192,6 +2287,7 @@ buckled boots	5311
 buckled harness	6523
 buckler of the seas	1557
 buckskin cape	1355
+budding leaf belt	284382
 bug eye	7101
 bulky bludgeon	1825
 bulky maul	13821
@@ -2313,6 +2409,7 @@ caliph scorpidsting's head	8723
 call of the raptor	4546
 call to arms announcement	22595
 callous axe	4825
+calm air band	286597
 calor's note	2113
 camouflaged tunic	3585
 camp chair	279979
@@ -2388,6 +2485,7 @@ carrot on a stick	11122
 carrot salad	278122
 carton of mystery meat	17118
 carved centaur totem	254432
+carved furbolg tooth	284696
 carved ivory bone	24281
 carved ogre idol	23716
 carved stone idol	2636
@@ -2464,6 +2562,7 @@ centaur banner deployment device	269900
 centaur bracers	5030
 centaur ear	6067
 centaur hoofwarmers	274490
+centaur raider's axe	284321
 centaur spear	271794
 centipaar insect parts	8587
 centurion legplates	10740
@@ -2554,11 +2653,13 @@ champion's silk hood	16489
 champion's silk mantle	23264, 227104
 champion's silk shoulderpads	16492
 champion's wall shield	7536
+chan's imperial robes	17050
 changuk smasher	17055
 channeler's head	19881
 channeler's ring	272406
 channeler's staff	4437
 chanting blade	14151
+chaplain's mitre	287017
 charged crystal	271898
 charged gear	9461
 charged lightning rod	11860
@@ -2601,6 +2702,7 @@ chasm walkers	273007
 chausses of westfall	6087
 cheap beer	19222
 cheap blunderbuss	2778
+cheetah hide grips	286533
 chef's hat	268829
 chef's knife	273636
 chelonian cuffs	9638
@@ -2647,6 +2749,7 @@ chillwind chimaera fur	281241
 chillwind e'ko	12434
 chillwind meat	12623
 chilton wand	12468
+chimaera hide legs	284272
 chimaera wing cape	275711
 chimaeric epiphany	205942
 chimaerok tenderloin	21024
@@ -2721,8 +2824,11 @@ circle of hope	20006
 circlet of faith	22514
 circlet of prophecy	16813
 circlet of revelation	239585
+circlet of the order	5624
 citrine	3864
+city guard's tarnished blade	286996
 civinad robes	9623
+clack's claw	282023
 clacking carapace spaulders	271811
 clam chowder	5526
 clam linguine	250081
@@ -2763,6 +2869,7 @@ cleric's elixir	250332
 clever hat	18308
 clever poultice	255717
 cleverly encrypted letter	3521
+cliff jumpers	284040
 cliff runner boots	4972
 cliff walker's cinch	260184
 cliffrunner's aim	6739
@@ -2777,6 +2884,8 @@ cloak of earth and sky	279270
 cloak of fire	14134
 cloak of flames	3475
 cloak of hermitic bliss	273084
+cloak of night	4447
+cloak of rot	4462
 cloak of the cult	275050
 cloak of the devoured	22731
 cloak of the divine storm	277205
@@ -2794,12 +2903,14 @@ cloak of the unseen path	21403
 cloak of unending life	21409
 cloak of veiled shadows	21406
 cloak of warding	18413
+cloaked hood	1280
 clobrok's block rock	274955
 cloth request	2724
 cloud serpent fang	213709
 cloud stone	17737
 clouddrift mantle	11874
 clouded water globe	279275
+cloudkeeper legplates	14554
 cloudrunner girdle	13252
 cloudy gustwoven belt	277001
 cloudy gustwoven boots	277003
@@ -2842,6 +2953,7 @@ clutch of foresight	13509
 clutchlord's grips	275625
 clutchlord's stompers	275627
 clutchlord's support	275626
+clutchmother's guards	286618
 coagulated rot	15448
 coal	3857
 coal miner boots	18043
@@ -2891,6 +3003,7 @@ coldrage dagger	10761
 coldridge hammer	3103
 coldridge valley gift voucher	14647
 coldspire staff	271215
+coldstone slippers	18697
 coldtooth supplies	17542
 coldtouch phantom wraps	13535
 coldwater ring	4550
@@ -2924,6 +3037,7 @@ combat task briefing viii	21252
 combat task briefing x	21255
 combat task briefing xi	21256
 combat task briefing xii	20941
+combat tuning wrench	282550
 combatant claymore	2877
 combustible wand	5236
 comfortable leather hat	8174
@@ -2953,6 +3067,7 @@ compact shotgun	4577
 compendium of the fallen	5535
 complimentary beer token	5264
 compound cage key	216616
+compound gloves	287018
 comprehension charm	211779
 concoction of cleansing	268298
 condensed elemental fragment	278796
@@ -3003,6 +3118,7 @@ consecrated wand	5244
 conservator helm	12018
 console key	5089
 constable buckler	6676
+construct's grips	286992
 contest winner's tabard	19160
 control console operating manual	5088
 cooked crab claw	2682
@@ -3055,6 +3171,7 @@ corpselight greaves	14537
 corpsemaker	6687
 corpseshroud	10574
 corroded black box	4613
+corroded handguards	287003
 corroded shrapnel	5664
 corrosive sap	5681
 corrupt manifestation's bracers	7812
@@ -3087,6 +3204,7 @@ corrupted totems	268582
 corruption	12782
 corruptor's scourgestone	12843
 corsair's overshirt	5202
+corsepickers	282012
 cortello's riddle	4056
 cougar claws	4802
 councillor's boots	10095
@@ -3108,6 +3226,7 @@ covert ops pack	5738
 covert ops plans: alpha & beta	5737
 cow king's hide	13009
 cowardly flight potion	5632
+cowl of necromancy	2621
 coyote jawbone	6166
 coyote meat	2673
 coyote pelt	271432
@@ -3120,6 +3239,7 @@ cracked arcane focusing crystal	10651
 cracked bill	4775
 cracked blacksmith hammer	285279
 cracked buckler	2212
+cracked carapace hauberk	283480
 cracked crab pincer	279046
 cracked dragon molting	3179
 cracked egg shells	4757
@@ -3344,6 +3464,7 @@ crawler meat	2674
 crawler mucus	4888
 crawler spittle	271650
 crawler's clackers	276200
+crazed firecaller's cloak	284187
 creased letter	21920
 creeper ichor	3477
 creeping anguish	2896
@@ -3424,6 +3545,7 @@ crossroads' supply crates	12708
 crowfeather tunic	275832
 crown jewels of eldre'thalas	285953
 crown of heroism	226860
+crown of maldazzar	284065
 crown of revelation	239575
 crown of the fire festival	23323
 crown of the five thunders	227013
@@ -3468,6 +3590,7 @@ crusader's shield	10195
 crusader's silvered chain helm	250532
 crusader's silvered chain leggings	250527
 crusader's silvered chain shirt	250522
+crusaders' square postbox key	13303
 crushed elemental bracer	5451
 crushing maul	4022
 crushridge bindings	13199
@@ -3547,6 +3670,7 @@ cuirboulli pants	2146
 cuirboulli vest	2141
 cult hunter's boots	263308
 cultist ear	267091
+cultist's cuffs	284104
 curative animal salve	15826
 cured ham steak	4599
 cured heavy hide	4236
@@ -3687,6 +3811,7 @@ dark leather tunic	2317
 dark phantom cape	13122
 dark purple berries	278029
 dark rune	20520
+dark runner boots	2232
 dark silk shirt	4333
 dark skeletal horse	265839
 dark storm gauntlets	21585
@@ -3713,6 +3838,7 @@ darkmist armor	14237
 darkmist bands	14240
 darkmist boots	14238
 darkmist cape	14239
+darkmist dirk	285102
 darkmist girdle	14245
 darkmist handguards	14241
 darkmist mantle	14243
@@ -3818,6 +3944,7 @@ dawnstalker vambraces	239536
 dawnstalker visor	239532
 dawnstalker wristguards	239544
 dawnwoven fabric	239698
+dazzling longsword	869
 dazzling mithril rapier	7944
 dead-tooth's key	6783
 deadly blunderbuss	4369
@@ -3846,9 +3973,11 @@ deadwood ritual totem	20741
 deadwood sledge	13025
 deadwood tribal beads	263439
 deanship claymore	13049
+death bindings	286981
 death cap	5270
 death capsule	5172
 death grips	18722
+death howl's guise	284199
 death knight sabatons	18692
 death lotus	248822
 death speaker mantle	6685
@@ -3859,6 +3988,7 @@ death's bargain	23075
 death's clutch	14503
 death's embrace	19784
 death's essence	191656
+death's head vestment	10581
 death's sting	21126
 deathblow	10628
 deathbone chestplate	14624
@@ -3870,6 +4000,7 @@ deathbringer	17068
 deathcharger's reins	13335
 deathchill armor	10764
 deathclasp's pincer	20385
+deathcrawler's chest	286999
 deathdealer breastplate	11926
 deathdealer's boots	21359
 deathdealer's helm	21360
@@ -3880,6 +4011,7 @@ deathguard buckler	3276
 deathguard's cloak	20068
 deathknell gift voucher	14651
 deathmage sash	10771
+deathmaw's guise	282049
 deathmist belt	22070, 226905
 deathmist bracers	22071, 226907
 deathmist leggings	22072, 226910
@@ -3893,6 +4025,7 @@ deathstalker shortsword	3455
 deathweed	5173
 debt collector	273827
 decapitating sword	3740
+decaying flesh belt	283460
 deciphered troll scroll	216880
 deciphered warlock notes	221545
 deckhand's shirt	5107
@@ -3905,6 +4038,7 @@ decrepit phylactery	210568
 decrypted letter	3518
 deed to thandol span	11943
 deep fathom ring	6463
+deep flora bindings	286998
 deep fried candybar	19225
 deep fried plantains	8953
 deep river cloak	15789
@@ -3951,6 +4085,9 @@ defender's leather tunic	252450
 defensive magics 101	215815
 defiant orc head	5918
 defias docket	5947
+defias enforcer's chest	287020
+defias enforcer's mask	287019
+defias enforcer's prowlers	287021
 defias jailbreakers	273824
 defias mage ring	1077
 defias mage staff	1928
@@ -4015,6 +4152,7 @@ demon kissed sack	12849
 demon pick	14523
 demon scarred cloak	4854
 demon summoning torch	21144
+demon worshipper's necklace	287035
 demon's blood	10779
 demon's claw	15240
 demonbane blade	275742
@@ -4031,6 +4169,10 @@ demonsage	248821
 demonshear	13348
 demonskin gloves	13181
 demonslayer	13044
+demonstrike emblem	284708
+den champion's binding	287032
+den guardian's crusher	284700
+denmother's hide	283253
 denric's dog tags	276900
 dense blasting powder	15992
 dense dynamite	18641
@@ -4061,6 +4203,7 @@ depleted windstone	251931
 deprecated calico shoulderpads	1500
 deprecated item	21271, 213121, 213443
 deprecated maiden's anguish	2931
+depth-risen leggings	286997
 deputization authorization: ashenvale mission i	220053
 deputization authorization: ashenvale mission ii	220054
 deputization authorization: ashenvale mission iii	220055
@@ -4197,6 +4340,7 @@ diabolic skiver	9475
 diamond flask	20130
 diamond hammer	2194
 diamond runestone	4845
+diamond studded belt	284848
 diamond-tip bludgeon	15227
 diary of weavil	21130
 diemetradon meat	264360
@@ -4213,6 +4357,7 @@ dimensional ripper - everlook	18984
 dimensional transporter - mt. hyjal	260823
 dimly opalescent ring	18684
 dinosaur bone	11114
+dinosaur hide belt	287040
 diplomatic satchel	279171
 dire nail	10828
 dire wand	8186
@@ -4266,6 +4411,8 @@ diseased nature staff	221976
 disengagement ring	276202
 disgusting oozeling	20769
 disjointed shoes	277226
+dissolved link legguards	284043
+dissolved locket	282653
 distant communication device	276782
 distilled demonic essence	239005
 distilled firewater	246948
@@ -4361,7 +4508,9 @@ dragonfire potion	250953
 dragonflight leggings	10742
 dragonheart necklace	20622
 dragonmaw armaments	280369
+dragonmaw battle shroud	282658
 dragonmaw buckler	281307
+dragonmaw chain boots	1955
 dragonmaw dispatch	284844
 dragonmaw shinbone	7131
 dragonmaw shortsword	753
@@ -4430,6 +4579,8 @@ dreadnaught legplates	22417
 dreadnaught pauldrons	22419
 dreadnaught sabatons	22420
 dreadnaught waistguard	22422
+dreadscorn's spaulders	282021
+dreadwhisper's touch	284070
 dream dust	11176
 dream emerald	221470, 229894
 dream journal	221192
@@ -4508,6 +4659,7 @@ dun morogh pig meat	208192
 dun morogh treasure map	208220
 dunes deck	221289
 dunestalker's boots	20715
+durable bearhide pauldrons	282717
 durable belt	10404
 durable boots	9820
 durable bracers	9821
@@ -4535,6 +4687,7 @@ duskbat pelt	2876
 duskbat wing	3264
 duskbat wing membrane	278242
 duskbringer	2205
+duskstalker's hide	284165
 dusksteel throwing knife	20086
 duskweed petal	286214
 duskwing gloves	16994
@@ -4591,6 +4744,7 @@ dwarven defender	6187
 dwarven fishing pole	3567
 dwarven flamestick	5241
 dwarven guard cloak	4504
+dwarven hand cannon	2099
 dwarven hatchet	2073
 dwarven heirloom	274289
 dwarven homebrew	22173
@@ -4745,6 +4899,7 @@ elder's robe	7369
 elder's sash	7370
 elder's tunic	263332
 elderberry pie	23435
+elders' square postbox key	13305
 elderwild construction hammer	281586
 elderwild pants	279254
 elderwild waistcord	279252
@@ -4845,6 +5000,7 @@ elixir of wisdom	3383
 elling trias' copper coin	286310
 elmpaw's head	247862
 elunar belt	260182
+elunar longstaff	263935
 elunarian belt	14465
 elunarian boots	14458
 elunarian cloak	14459
@@ -4871,6 +5027,7 @@ elven chain boots	13125
 elven chain wristguards	269501
 elven gem	4492
 elven gems	4493
+elven spirit claws	2564
 elven wand	5604
 elwynn treasure map	203750
 embalmed shroud	7691
@@ -5215,10 +5372,12 @@ enchanted thorium bar	12655
 enchanted thorium breastplate	12618
 enchanted thorium helm	12620
 enchanted thorium leggings	12619
+enchanted thorium platemail	18769, 18770, 18771
 enchanted water	4791
 enchanter's cowl	4322
 enchanting certification	271624
 enchanting sign	270880
+enchantresses' spire	287025
 enclosed message	215458, 215459, 215460
 encoded fragment	20023
 encroacher's claim	277286
@@ -5309,6 +5468,7 @@ erudite's amulet	277204
 eruption's boots, legs, and shoulders set	227376
 eruption's gloves and belt set	227351
 eruption's helm and chestpiece set	227398
+escape plan	287026
 eschewal greaves	11872
 eskhandar's collar	18205
 eskhandar's left claw	18202
@@ -5397,9 +5557,11 @@ exalted legplates	14980
 exalted sabatons	14978
 exalted shield	14982
 example collar	6658
+excavated dagger	287068
 excavation cloak	281305
 excavation rod	5246
 excavation tools	278049, 278398
+excavator's brand	9386
 excavator's utility belt	11909
 excelsior boots	4109
 excitable slime	275682
@@ -5452,6 +5614,7 @@ eye of c'thun	21221
 eye of diminution	23001
 eye of drakkisath	285868
 eye of endless influence	271879
+eye of flame	3075
 eye of kajal	11753
 eye of moam	21473
 eye of mugg	267086
@@ -5483,6 +5646,7 @@ ez-thro thorium grenade	260816
 ez-thro tru-trigger	260808
 ez-thro wrap	260794
 ezra grimm's advertisement	13364
+ezra grimm's postbox key	13307
 fabled steed	20221
 face of the five thunders	227021
 face smasher	1483
@@ -5563,8 +5727,10 @@ fathom core	16762
 faustin's truth serum	6086
 feardred's amulet	235334
 feardred's cleansed amulet	259892
+feardred's gauntlets	284285
 feather charm	6753
 feather of jai'vhanel	281038
+feather-stitched moccasins	282642
 featherbead bracers	15452
 feathered armor	4190
 feathered arrow	3464
@@ -5644,6 +5810,7 @@ feline mantle	3748
 felix's box	10438
 felix's bucket of bolts	16314
 felix's chest	16313
+fellicent's bindings	283471
 felnok's package	12445
 felstalker hoof	6640
 felstone field cauldron key	13194
@@ -5722,6 +5889,7 @@ fervent helm	18319
 festival dress	21154
 festival dumplings	21537
 festival firecracker	21747
+festival lane postbox key	13304
 festival lantern	74611
 festival suit	21542
 festive black pant suit	21541
@@ -5820,6 +5988,7 @@ fiery slippers	254005
 fiery waistcord	254085
 fiery war axe	870
 fifth mosh'aru tablet	12740
+fight club	7736
 fighter broadsword	15212
 filet o' flank	238638
 filet of redgill	13930
@@ -5926,9 +6095,11 @@ fire-welded bracers	9535
 firebane cloak	12979
 firebeard's head	9246
 firebelcher	5243
+firebird leggings	286569
 firebloom	4625
 firebreather	10797
 firefin snapper	6359
+fireflare handwraps	282568
 fireguard shoulders	19139
 firelands ember	227801
 fireleaf belt	240053
@@ -6003,6 +6174,7 @@ fishing rack	279965
 fishing tournament!	19978, 217017
 fishing trip	274800
 fishliver oil	1322
+fishscale hauberk	281891
 fishy bonemeal	209042
 fissure plant	5066
 fist of cenarius	21188
@@ -6051,6 +6223,7 @@ flame of the undercity	23181
 flame of thunder bluff	23180
 flame sash	253929
 flame seared signet	282080
+flame seared sword	284667
 flame walkers	18047
 flame wrath	11809
 flamefist grips	270231
@@ -6110,10 +6283,13 @@ flax gloves	3275
 flax vest	3270
 flayed demon skin	20310
 flayed demon skin (old2)	6766
+flayed scorpid bands	284320
 flecked raptor scale	3180
 fleetfoot greaves	11627
 flesh carver	4445
 flesh eating worm	7307
+flesh piercer	3336
+flesheater's scales	282004
 fleshhide shoulders	10774
 fletcher's gloves	7348
 flight log	258526
@@ -6142,6 +6318,7 @@ flimsy male troll mask	20568
 flimsy male undead mask	20573
 flint and tinder	4471
 flintfire's shipment	280413
+flintrock shoulders	7755
 floppy goggles	280310
 flowery lashling bud	249897
 flowing ritual robes	20032
@@ -6187,6 +6364,7 @@ foreman vest	10553
 foreman's blackjack	16114
 foreman's boots	2168
 foreman's crate	271620
+foreman's enforcers	285351
 foreman's gloves	2167
 foreman's head protector	22223
 foreman's leggings	2166
@@ -6262,6 +6440,7 @@ formula: enchant boots - greater agility	16245
 formula: enchant boots - greater stamina	16215
 formula: enchant boots - lesser spirit	11167
 formula: enchant boots - minor agility	6377
+formula: enchant boots - speed	289560
 formula: enchant boots - spirit	16220
 formula: enchant bracer - agility	249488
 formula: enchant bracer - deflection	11223
@@ -6422,6 +6601,7 @@ fortified spaulders	9817
 fortitude of the scourge	23549
 fossilized insect	275842
 foulfur gloves	281315
+foulmountain family hammer	285212
 four of beasts	19232
 four of dunes	221293
 four of elementals	19271
@@ -6466,6 +6646,7 @@ free ticket voucher	19338
 freebooter's armband	270100
 freedom walkers	263309
 freewind gloves	15858
+freezing band	942
 freezing lich robes	14340
 freezing shard	10572
 frenzied dragonflight molt	11228
@@ -6511,6 +6692,7 @@ frostbane treads	271214
 frostbit staff	2067
 frostbite	19103
 frostbite girdle	14502
+frostbitten staff	284704
 frostfall	279393
 frostfire belt	22502
 frostfire bindings	22503
@@ -6597,8 +6779,11 @@ fungal spore cluster	191280
 fungal spores	5012
 fungus shroud armor	17742
 fur-lined shoes	257281
+furbolg berserker's boots	287033
+furbolg loincloth	284192
 furbolg medicine pouch	16768
 furbolg medicine totem	16769
+furbolg shaman's girdle	284268
 furen's boots	13100
 furen's favor	6970
 furen's instructions	6842
@@ -6606,6 +6791,7 @@ furen's notes	6926
 furious falchion	15215
 furlbrow's deed	1971
 furlbrow's pocket watch	841
+furlfeather ring	286745
 furred belt	281266
 furs of the earthen ring	271719
 fury of the forgotten swarm	21809
@@ -6792,6 +6978,7 @@ gently cursed bone	254663
 gently plagued meat	238935
 gently shaken gift	21270
 geologist's transcription kit	20453
+geolord's mitts	284323
 geomancer's boots	14218
 geomancer's bracers	14221
 geomancer's cap	14220
@@ -6816,6 +7003,7 @@ ghost hair comb	1518
 ghost hair thread	1596
 ghost mushroom	8845
 ghost-o-plasm	15849
+ghostfang's steps	286751
 ghostloom leggings	14545
 ghostly bracers	3323
 ghostly mantle	3324
@@ -6891,6 +7079,7 @@ gilded slippers	254001
 gilded waistcord	254081
 gimashi's findings	258774
 gingerbread cookie	17197
+ginn-su sword	9424
 girdle of beastial fury	11686
 girdle of elemental fury	23663
 girdle of golem strength	9405
@@ -6908,6 +7097,7 @@ girdle of thero-shan	7948
 girdle of uther	13077
 gizlock's hypertech buckler	17718
 gizmo girdle	280307
+gizmotron megachopper	9490
 gizzard gum	8424
 glacial blade	19099
 glacial cloak	22658
@@ -7015,6 +7205,7 @@ glowing gem	5463
 glowing green talisman	5002
 glowing hunk of the beast's flesh	12710
 glowing kaleidoscope	274093
+glowing leather bracers	2017
 glowing lizardscale cloak	6449
 glowing magical bracelets	13106
 glowing mantle of the dawn	227818
@@ -7061,7 +7252,8 @@ gnarlpine fang	5220
 gnarlpine leggings	18611
 gnarlpine necklace	8049
 gnarlpine totem	279082
-gnawed bone	5369
+gnarlpine war staff	284166
+gnawed bone	5369, 282654
 gnawed horse skull	267225
 gnawed skull	271777
 gni'kiv medallion	7740
@@ -7069,11 +7261,13 @@ gnoam sprecklesprocket	7365
 gnoll blood	204906
 gnoll casting gloves	892
 gnoll crusher leggings	274943
+gnoll hide boots	281993
 gnoll hide sack	3233
 gnoll kindred bracers	1213
 gnoll paw	725
 gnoll punisher	1214
 gnoll shackles	276722
+gnoll shaman's staff	282721
 gnoll skin bandolier	19320
 gnoll skull basher	1440
 gnoll spittle	1212
@@ -7135,6 +7329,7 @@ goblin mail leggings	1943
 goblin mining helmet	10542
 goblin mortar	10577
 goblin nutcracker	8194
+goblin power shovel	1991
 goblin prize box	5858
 goblin race ticket	5769
 goblin radio	10585
@@ -7189,10 +7384,12 @@ golden waistcord	254089
 goldenbark apple	4539
 goldthorn	3821
 goldthorn tea	10841
+golem fist	282551
 golem fitted pauldrons	22212, 227947
 golem heart	273127
 golem isospring	255007
 golem oil	10511
+golem shard leggings	13074
 golem skull helm	11746
 golem war cloak	281319
 golemguard chest	271098
@@ -7223,6 +7420,7 @@ gordon's crate	16210
 gordunni cobalt	9463
 gordunni orb	9371
 gordunni scroll	9370
+gorefang's runners	283361
 goregasher grips	275622
 goregasher stompers	275624
 goregasher support	275623
@@ -7479,6 +7677,7 @@ grelin's report	2619
 grell earring	5336
 grenka's claw	5843
 gressil, dawn of ruin	23054
+greymist gauntlets	284185
 gri'lek's blood	19939
 gri'lek's charm of might	19951
 gri'lek's charm of valor	19952
@@ -7492,6 +7691,7 @@ grimclaw	1481
 grime-encrusted object	9308
 grime-encrusted ring	9326
 grime-encrusted salvage	213427
+grimesilt outhouse key	11818
 grimgore noose	13403
 grimlok's charge	9416
 grimlok's tribal vestments	9415
@@ -7596,11 +7796,14 @@ gromsblood	8846
 gronok's key	272190
 grotslab gloves	11918
 ground scorpok assay	8412
+groundshaker's bindings	282556
 grove scoundrel's boots	271673
 grove scoundrel's pants	271674
 grove scoundrel's shirt	271675
+grove subjugator's blade	287034
 grovekeeper's drape	17739
 grubbis paws	9445
+gruklash's basher	282070
 grunt axe	4568
 grunt vest	3752
 grunt's anklewraps	15506
@@ -7650,6 +7853,7 @@ guardian pants	5962
 guardian stone	12809
 guardian talisman	1490
 guardian's boots, legs, and shoulders set	227361
+guardian's emblem	286995
 guardian's gloves and belt set	227339
 guardian's helm and chestpiece set	227385
 guardian's maulers	277244
@@ -7665,6 +7869,7 @@ guided buoyancy accelerant	226856
 guild charter	5863, 281473
 guild tabard	5976, 282294
 guillotine axe	2807
+guise of battle	287011
 guise of the devourer	21693
 gunnysack of the night watch	1729
 gunther's spellbook	3016
@@ -7677,9 +7882,11 @@ gustberry juice	252027
 gustberry pie	252026
 guststorm legguards	15203
 gustweald cloak	5610
+gut ripper	2164
 gutrender	1986
 guttbuster	13139
 gutterblade	17046
+gutwrencher	5616
 gypsy buckler	9753
 gypsy trousers	9756
 gypsy tunic	9757
@@ -7743,6 +7950,7 @@ hammertoe's amulet	4635
 hand axe	2134
 hand of dagun	4641
 hand of dextren ward	3628
+hand of edward the odd	2243
 hand of gehennas	17331
 hand of iruxos	14547
 hand of justice	11815
@@ -7904,6 +8112,7 @@ head of weldon barov	13469
 head of zarmok	267087
 head scratcher's scratchers	251781
 headbasher	1264
+headchopper	1680
 headdress of the damned	260195
 headhunter's armor	15356
 headhunter's bands	15351
@@ -7932,6 +8141,7 @@ healthy dragon scale	13920
 heart candy	21816, 21817, 21818, 21819, 21820, 21821, 21822, 21823
 heart of ados	280395
 heart of agamaggan	6694
+heart of alterac	283254
 heart of fire	7077
 heart of flame	10509
 heart of golm	280397
@@ -7942,6 +8152,7 @@ heart of mokk	2797
 heart of neru	280398
 heart of noxxion	17744
 heart of obsidion	10446
+heart of smoldar	282088
 heart of the fiend	13960
 heart of the obliterator	257126
 heart of the scale	13164
@@ -8060,6 +8271,7 @@ heavy wool bandage	3531
 heavy woolen cloak	4311
 heavy woolen gloves	4310
 heavy woolen pants	4316
+heckler's hide	286536
 hedgecutter	18498
 hedgeseed gauntlets	5822
 hefty battlehammer	15259
@@ -8088,6 +8300,7 @@ helm of the new moon	22407
 helm of the pathfinder	21317
 helm of valor	16731
 helm of wrath	16963
+helm splitter	286755
 helmet of ten storms	16947
 helping hand	208765, 208766
 hematite link	11973
@@ -8180,6 +8393,7 @@ hidden helm (dnt)	223177
 hidden pants (dnt)	223182
 hidden shoulders (dnt)	223181
 hide of lupos	3018
+hide of mongress	284197
 hide of the wild	18510
 high apothecary cloak	3749
 high bergg helm	13128
@@ -8203,6 +8417,7 @@ high councillor's robe	10143
 high councillor's sash	10144
 high councillor's scepter	15941
 high councillor's tunic	10135
+high elf's recurve	284050
 high order pendant	281286
 high potency radioactive fallout	9365
 high priestess boots	12556
@@ -8304,6 +8519,7 @@ hinott's oil	8095
 hinterlands honey ripple	8684
 hinterlands leycryst	221320
 hippogryph down	263493
+hippogryph down leggings	284847
 hippogryph egg	8564
 hippogryph flank	252029
 hippogryph hatchling	23713
@@ -8344,6 +8560,7 @@ holstered replica ironforge air rifle	276236
 holy arrow	239119
 holy bologna: what the light won't tell you	18362
 holy candle	17028
+holy diadem	2623
 holy hand grenade of alterac	284868
 holy mightstone	20620
 holy protection potion	6051
@@ -8375,6 +8592,7 @@ horde flag	253249
 horde gift collection	22263
 horde warbanner	208739
 horizon choker	13085
+horn of antilos	284283
 horn of arra'chea	4841
 horn of awakening	13536
 horn of echeyakee	10327
@@ -8420,6 +8638,7 @@ house prop	239223
 how to make friend	271646
 howlhide vest	281284
 howling blade	6331
+howling hide	284262
 howling idol	272427
 huge brown sack	4499
 huge emerald	12364
@@ -8427,6 +8646,7 @@ huge feather	254780
 huge gnoll claw	1931
 huge ogre sword	913
 huge quartz gem	272015
+huge stone club	1523
 huge thorium battleaxe	12775
 huge venom sac	19441
 huhuran's stinger	21616
@@ -8445,6 +8665,7 @@ human head of ras frostwhisper	13626
 human orphan whistle	18598
 humbert's chestpiece	3053
 humbert's helm	4724
+humbert's pants	4723
 humbert's sword	3693
 humming recall crystal	282418
 humongous crystal	243203, 246888
@@ -8484,9 +8705,11 @@ huntsman's leggings	9893
 huntsman's shoulders	9894
 hurley's felling axe	274929
 hurley's tankard	18044
+hurricane	2824
 husk fragment	6300
 husk of naraxis	4448
 husk of nerub'enkan	13529
+husk of the husk	284066
 husk of the old god	20933
 hyacinth mushroom	10639
 hybrid haunch	213526
@@ -8494,6 +8717,7 @@ hydralick armor	13067
 hydrocane	9452
 hydrospawn essence	18299
 hyena hide belt	18451
+hyena hide helm	284712
 hyena hide jerkin	18478
 hyjal berries	249796
 hyjal nectar	18300
@@ -8539,6 +8763,7 @@ icebane pauldrons	22940
 icecap	13467
 iceclaw bear pendant	264356
 icefury wand	7514
+icemail jerkin	1981
 icemetal barbute	10763
 icepane warhammer	2254
 ichman's beacon	17505
@@ -8582,6 +8807,7 @@ idol of the wild	210534
 idol of ursine rage	206954
 idol of war	20882
 if you give a crusader an enchant	242268
+igleggings	286752
 ignition key	5050
 ilkrud magthrull's tome	5533
 illegible dogtags	274384
@@ -8598,6 +8824,7 @@ imbued plate helmet	10372
 imbued plate leggings	10373
 imbued plate pauldrons	10374
 imbued plate vambraces	10375
+imbued scaled cuffs	282716
 imbued shield	15943
 imbued skeletal fragments	14628
 imbued tears	254840
@@ -8613,6 +8840,7 @@ impact's boots, legs, and shoulders set	227377
 impact's gloves and belt set	227352
 impact's helm and chestpiece set	227399
 impaling harpoon	5200
+impcaster's staff	284173
 impenetrable belt	15663
 impenetrable bindings	15659
 impenetrable breastplate	15660
@@ -8838,6 +9066,7 @@ intricate filigree	277153
 intricately runed shield	18696
 invader's mace	281254
 invader's scourgestone	12841
+invading marine's shield	284322
 inventor's focal sword	17719
 inventor's league ring	15467
 invisibility liquor	1257
@@ -8872,6 +9101,8 @@ iron shaft	5464
 iron shield spike	6042
 iron star	281660
 iron strut	4387
+iron-wrought cuffs	287023
+ironback signet	284041
 ironband's progress report	2637
 ironbark shield	20502
 ironbark staff	20069, 20220
@@ -8985,6 +9216,7 @@ jagged axe	13818
 jagged bone fist	18462
 jagged chain vest	4922
 jagged dagger	4947
+jagged knives	285282
 jagged obsidian shield	22198
 jagged orcish sword	279505
 jagged piece of stone	4553
@@ -9034,6 +9266,7 @@ jewel of kajaro	19601
 jewel of the guard captain	270225
 jewel-encrusted sash	4436
 jewelcrafting chisel	271965
+jeweled amulet of cainwyn	1443
 jeweled dagger	1917
 jeweled pendant	5942
 jewelry box	6756
@@ -9131,6 +9364,7 @@ kaleidoscope chain	13084
 kam's walking stick	2280
 kamuro's head	278098
 kanai's knife	274383
+kang the decapitator	2291
 karang's banner	16972
 karazhan curio	235786
 karnitol's satchel	6245
@@ -9206,6 +9440,7 @@ kimbra boots	6191
 kindlegem girdle	270230
 kindling stave	11750
 king terenas menethil's silver coin	286272
+king's square postbox key	13306
 kingsblood	3356
 kirin tor tabard	285327
 kiss of the spider	22954
@@ -9371,6 +9606,7 @@ knowledge: syndicate disguise	5132
 knucklebone pouch (dnd)	12443
 knucklebound thimble	276899
 kobold excavation pick	778
+kobold firestarter	285192
 kobold mining mallet	1389
 kobold mining shovel	1195
 kobold tracking kit	247970
@@ -9395,6 +9631,7 @@ komuk's warmaul	266889
 korg bat	1679
 korran's sealed note	5846
 kovic's trading satchel	10479
+kovork's rattle	5256
 krakle's thermometer	12472
 krastinov's bag of horrors	13725
 kraul guano	5801
@@ -9407,6 +9644,7 @@ krazek's fixed pot	1987
 kreeg's mug	18425
 kreeg's stout beatdown	18284
 kreenig snarlsnout's tusk	5063
+krellack's carapace	286609
 krellian's head	238057
 kresh's back	13245
 kris	2209
@@ -9417,6 +9655,9 @@ krol blade	2244
 krol'dok compound key	267089
 krol'dok moulding	267137, 267138
 krol'dok ogre key	271721
+krol'dok warplate gauntlets	287012
+krol'dok warplate legplates	287013
+krol'dok warplate pauldrons	287014
 krom stoutarm's treasure	8027
 kromcrush's chestplate	18503
 kron's amulet	4891
@@ -9782,6 +10023,7 @@ lewis' note	15998
 ley orb	7508
 ley staff	9513
 libram of banishment	211472
+libram of binding	282712
 libram of blessings	208849
 libram of constitution	11733
 libram of deliverance	213513
@@ -9969,6 +10211,7 @@ lithe boots	6201
 lithic icon	206383
 living action potion	20008
 living breastplate	15059
+living cowl	5608
 living crown	252561
 living essence	12803
 living leggings	15060
@@ -10075,6 +10318,7 @@ lorekeeper's staff	19570, 19571, 19572, 19573, 20434, 212580
 loreskin shoulders	11502
 lorgalis manuscript	5359
 lost book	248001
+lost chieftain's greatsword	282003
 lost gryphon egg	279229
 lost journal	275022
 lost shipping crate	276067
@@ -10211,6 +10455,7 @@ magnificent shoulders	15677
 magnificent trollshine	232611
 magus long staff	15276
 magus ring	13283
+maiden's circle	13001
 maiden's folly charts	4487
 maiden's folly log	4489
 maiev shadowsong's silver coin	286273
@@ -10344,7 +10589,9 @@ margol's gigantic horn	10005
 margol's horn	10000
 mariner boots	2949
 mark of c'thun	22732
+mark of captivity	287024
 mark of cenarius	21508
+mark of kern	2262
 mark of remulos	21515
 mark of resolution	17759
 mark of the champion	23206, 23207
@@ -10352,17 +10599,20 @@ mark of the chosen	17774
 mark of the dawn	23195
 mark of the dragon lord	13143
 mark of the kirin tor	5004
+mark of the marsh	286984
 mark of the queen	238517
 mark of the syndicate	5113
 mark of tyranny	13966
 mark of urs'endris	263435
 mark of xavius	272027
+market row postbox key	13302
 marksman bands	18296
 marksman's girdle	22232
 marn's warding incense	273801
 marsh chain	12042
 marsh gas vial	272004
 marsh ring	12012
+marsh serpent's scales	285103
 marshal haggard's badge	6782
 marshal mcbride's documents	745
 marshal ryan's crest	266428
@@ -10493,6 +10743,7 @@ mathystral amulet	279277
 mathystral amulet fragment	279276
 matriarch quiver	274926
 matriarch's mantle	281538
+matriarch's prowlers	286616
 mature black dragon sinew	18705
 mature blue dragon sinew	18704
 mature fel moss	281023
@@ -10513,6 +10764,7 @@ mechanical greench	21325
 mechanical repair kit	11590
 mechanical squirrel box	4401
 mechanical yeti	15778
+mechbuilder's overalls	9508
 medal of courage	6723
 medallion of faith	12845
 medallion of grand marshal morris	13091
@@ -10662,11 +10914,13 @@ mind-numbing poison iii	9186
 mindbender loop	5009
 mindburst medallion	11196
 mindfang	20214
+mindseye circle	10634
 mindslicer	270069
 mindsurge robe	18532
 mindtear band	20632
 mindthrust bracers	1974
 miner's cape	5444
+miner's hat of the deep	9429
 miner's revenge	1893
 miner's workboots	270013
 miner's workgloves	270012
@@ -10793,6 +11047,7 @@ mok'morokk's snuff	5834
 mok'morokk's strongbox	5836
 molasses firewater	18288
 moldy tome	6931
+molok's masher	282702
 molsen farm water sample	254547
 molten belt	19163
 molten fists	11814
@@ -10876,6 +11131,7 @@ moon robes of elune	16604
 moonbeam wand	5818
 moonberry juice	1645
 moonbrook riot taffy	18632
+moonchaser's headdress	283545
 mooncloth	14342
 mooncloth bag	14155
 mooncloth boots	15802
@@ -10887,6 +11143,7 @@ mooncloth robe	18486
 mooncloth shoulders	14139
 mooncloth vest	14138
 moondragon scale	219517
+moongazer's wand	284193
 moonglow	21721
 moonglow boots	252427
 moonglow vest	6709
@@ -10918,6 +11175,8 @@ moss agate	1206
 moss cinch	6911
 moss-covered gauntlets	5589
 moss-twined heart	5179
+mossflayer warlord's girdle	284158
+mossflayer witchdoctor's robe	284162
 mosshoof hide	238463
 mossy tumor	5170
 mostly dry firewood	286339
@@ -10979,6 +11238,7 @@ murloc eye	730
 murloc fin	1468
 murloc fin soup	3663
 murloc head	3716
+murloc oracle's dagger	281750
 murloc scale belt	5780
 murloc scale bracers	5783
 murloc scale breastplate	5781
@@ -11050,7 +11310,9 @@ mysticbloom seed	277910
 mythology of the titans	5536
 nacreous shell necklace	22403
 naga battle gloves	888
+naga caster's staff	284850
 naga heartpiercer	3078
+naga maiden's gown	282711
 naga manuscript	211777
 naga scale	7072
 naga spinefin	286008
@@ -11085,6 +11347,7 @@ native sandals	14110
 native sash	14099
 native vest	14096
 natural alignment crystal	19344
+nature guardian's legguards	287029
 nature mantle of the dawn	18172
 nature protection potion	6052
 nature sword	948
@@ -11092,6 +11355,7 @@ nature's breath	19118
 nature's cull	281588
 nature's embrace	17741
 nature's whisper	20645
+naturopathy footpads	287038
 neatly wrapped box	9537
 necklace and gem salvage	7887
 necklace of calisea	1714
@@ -11115,9 +11379,11 @@ necrotic rune	22484
 necrotic runestone	227690
 necrotic wand	7708
 needle threader	13021
+needletooth's needletooth	282703
 neeka's report	6167
 neeru's herb pouch	9628
 nefarion's remit	272017
+nefarious buckler	4477
 nek'rosh's head	3625
 nekrum's medallion	9471
 nelanna's enchanted jewel	277519
@@ -11283,6 +11549,7 @@ nightstalker bow	6696
 nightwalker armor	2234
 nightwind belt	4828
 nihilist epiphany	221481
+nimar's tribal headdress	2622
 nimble leather gloves	7285
 nimboya's laden pike	9319
 nimboya's mystical staff	4134
@@ -11385,10 +11652,13 @@ officer's wristguards	250581
 oglethorpe's pledge of secrecy	10794
 oglethorpe's signed pledge	11282
 ogre bone	277980
+ogre casting cloak	286572
 ogre grips	273810
 ogre horn ring	275045
 ogre lightning rod	213426
 ogre loincloth	273289
+ogre magi's mantle	287008
+ogre sorcerer belt	282074
 ogre tannin	18240
 ogre tooth cleaner	271648
 ogre toothpick shooter	18482
@@ -11444,6 +11714,7 @@ onyx claymore	3417
 onyx embedded leggings	21530
 onyx idol	20867
 onyx ring	12001
+onyx shredder plate	5755
 onyxia blood talisman	18406
 onyxia hide backpack	17966
 onyxia scale breastplate	15141
@@ -11452,6 +11723,7 @@ onyxia tooth pendant	18404
 oox-09/hl distress beacon	8704
 oox-17/tn distress beacon	8623
 oox-22/fe distress beacon	8705
+ooze dripping robes	285088
 ooze-covered bag	3352
 ooze-ridden gauntlets	21691
 oozing bag	20768
@@ -11537,6 +11809,7 @@ ornate warhammer	227686
 orphic bracers	18337
 orthas' favorite gold tooth	227687
 orwin's shovel	9466
+oscillating power hammer	9488
 oslow's toolbox	1309
 osric's crate	16115
 osseous agitator	13357
@@ -11555,6 +11828,7 @@ outrider leggings	11882
 outrider standard care package	19155
 outrider's bow	19558, 19559, 19560, 19561, 20437, 212585
 outrider's chain leggings	22673, 237824
+outrider's gloves	287010
 outrider's leather pants	22740, 237822
 outrider's lizardhide pants	22741, 237821
 outrider's mail leggings	22676, 237823
@@ -11663,6 +11937,7 @@ panther hide sack	19914
 panther hunter leggings	4108
 pants of prophecy	16814
 pants of revelation	239577
+papal fez	9431
 parachute cloak	10518
 parachute-priest pager	274761
 parcel of cards	22287
@@ -11812,11 +12087,14 @@ pattern: bottomless reagent bag	254140
 pattern: bramblewood belt	22769
 pattern: bramblewood boots	22770
 pattern: bramblewood helm	22771
+pattern: brawler's leather armor	252771
 pattern: brawler's leather belt	252765
 pattern: brawler's leather boots	252786
 pattern: brawler's leather gloves	252777
+pattern: brawler's leather helm	252814
 pattern: brawler's leather hood	252798
 pattern: brawler's leather legguards	252820
+pattern: brawler's leather pants	252792
 pattern: brawler's leather tunic	252805
 pattern: bright yellow shirt	14627
 pattern: brightcloth cloak	14484
@@ -11892,11 +12170,14 @@ pattern: dark leather tunic	2409
 pattern: dark silk shirt	6401
 pattern: dawn armor	252892
 pattern: dawn treaders	19328
+pattern: defender's leather armor	252773
 pattern: defender's leather belt	252767
 pattern: defender's leather boots	252788
 pattern: defender's leather gloves	252779
+pattern: defender's leather helm	252816
 pattern: defender's leather hood	252800
 pattern: defender's leather kilt	252822
+pattern: defender's leather pants	252794
 pattern: defender's leather tunic	252807
 pattern: demonheart boots	274011
 pattern: demonheart gloves	274009
@@ -12406,11 +12687,14 @@ pattern: stormcloth headband	254684
 pattern: stormcloth pants	254681
 pattern: stormcloth shoulders	10322, 254685
 pattern: stormcloth vest	254683
+pattern: stormrider's leather armor	252775
 pattern: stormrider's leather belt	252769
 pattern: stormrider's leather boots	252790
 pattern: stormrider's leather gloves	252781
+pattern: stormrider's leather helm	252818
 pattern: stormrider's leather hood	252802
 pattern: stormrider's leather kilt	252824
+pattern: stormrider's leather pants	252796
 pattern: stormrider's leather tunic	252809
 pattern: stormshroud armor	15753
 pattern: stormshroud gloves	21548
@@ -12446,11 +12730,14 @@ pattern: tooled leather crown	252882
 pattern: tooled leather epaulets	252887
 pattern: tooled leather gauntlets	252880
 pattern: tooled leather pants	252889
+pattern: totemic leather armor	252774
 pattern: totemic leather belt	252768
 pattern: totemic leather boots	252789
 pattern: totemic leather gloves	252780
+pattern: totemic leather helm	252817
 pattern: totemic leather hood	252801
 pattern: totemic leather leggings	252823
+pattern: totemic leather pants	252795
 pattern: totemic leather tunic	252808
 pattern: tough scorpid boots	8399
 pattern: tough scorpid bracers	8397
@@ -12460,11 +12747,14 @@ pattern: tough scorpid helm	8402
 pattern: tough scorpid leggings	8401
 pattern: tough scorpid shoulders	8400
 pattern: tranquil wristguards	279305
+pattern: trapper's leather armor	252772
 pattern: trapper's leather belt	252766
 pattern: trapper's leather boots	252787
 pattern: trapper's leather gloves	252778
+pattern: trapper's leather helm	252815
 pattern: trapper's leather hood	252799
 pattern: trapper's leather legguards	252821
+pattern: trapper's leather pants	252793
 pattern: trapper's leather tunic	252806
 pattern: treads of conviction	273991
 pattern: truefaith gloves	7091
@@ -12515,11 +12805,14 @@ pattern: wildstalker's spaulders	273970
 pattern: wildthorn mail	12691
 pattern: winter boots	34262
 pattern: wisdom of the timbermaw	19215
+pattern: wisdom's leather armor	252776
 pattern: wisdom's leather belt	252770
 pattern: wisdom's leather boots	252791
 pattern: wisdom's leather gloves	252782
+pattern: wisdom's leather helm	252819
 pattern: wisdom's leather hood	252803
 pattern: wisdom's leather leggings	252825
+pattern: wisdom's leather pants	252797
 pattern: wisdom's leather tunic	252810
 pattern: wizardweave leggings	14485
 pattern: wizardweave robe	14500
@@ -12532,6 +12825,7 @@ pauldrons of heroism	226867
 pauldrons of might	16868
 pauldrons of scaleslaying	281276
 pauldrons of the five thunders	22101, 227003
+pauldrons of the stone guardian	287042
 pauldrons of the unrelenting	21639
 pauldrons of transcendence	16924
 pauldrons of vindication	277236
@@ -12603,10 +12897,12 @@ pet bombling	11825
 pet fish	13342
 pet rock	20030
 pet stone	13343
+petrified band	18343
 petrified bark	18708, 254841
 petrified bark shield	18352
 petrified scarab	21685
 petrified shinbone	1958
+petrolspill leggings	9509
 phalanx boots	7417
 phalanx bracers	7416
 phalanx breastplate	7418
@@ -12682,6 +12978,7 @@ pitted defias shortsword	2057
 placeholder	274027
 placeholder_ashbringer_questitem_01	226421
 plague doctor's laboratory	279951
+plaguebat fur gloves	18744
 plaguebloom	13466
 plaguecrusher greaves	276341
 plagued cockroach	280697
@@ -12708,6 +13005,7 @@ plain robe	2612
 plain skirt	257278
 plains buzzard feather	271793
 plains hunter wristguards	4973
+plains ring	2039
 plainsguard leggings	15470
 plainstalker tunic	11876
 plainstrider beak	5087
@@ -13220,7 +13518,10 @@ preceptor's hat	23035
 precessive autocognition assembly	255155
 precious medallion	221370
 precisely calibrated boomstick	2100
+precision arrow	9399
 precision bow	8183, 217315
+predaceous band	287043
+predator's shroud	287044
 prefect's belt	250559
 prefect's boots	250549
 prefect's gauntlet	250569
@@ -14001,6 +14302,7 @@ pvp plate legplates alliance	16028
 pvp plate shoulder alliance	16031
 pvp plate wrist alliance	16033
 pylon fragment	255656
+pylon poker	287046
 pylon shard	255657
 pyremail wristguards	11765
 pyrestone orb	10709
@@ -14027,6 +14329,7 @@ quarter staff	854
 quartermaster zigris' footlocker	13247
 quartermaster's crate	238960
 quartz ring	11965
+queen guard's royal seal	284282
 quel'dorai channeling rod	18311
 quel'serrar	18348
 quel'thalas registry	15847
@@ -14082,6 +14385,7 @@ rag doll	5433
 rage of mugamba	19577
 rage of the sleeper	256038
 rage of the storm	280604
+rage paw	284230
 rage potion	5631
 rage scar yeti hide	18947
 rageclaw belt	15378
@@ -14098,6 +14402,8 @@ ragefury eyepatch	11735
 ragehammer	10626
 rageroar's best club	260166
 ragged cloak	1372
+ragged colors	281599
+ragged dark iron cuffs	282048
 ragged leather belt	1369
 ragged leather boots	1367
 ragged leather bracers	1370
@@ -14155,6 +14461,7 @@ ranger cord	7485
 ranger gloves	7480
 ranger helm	7479
 ranger leggings	7478
+ranger lord's longsword	284157
 ranger shoulders	7482
 ranger tunic	7477
 ranger wristguards	7484
@@ -14192,6 +14499,8 @@ rathorian's cape	5111
 rattlecage buckler	14528
 rattlecage skull	6281
 ratty old belt	6147
+ravaged fishing pole	285094
+ravaged leather leggings	282009
 ravager	7717
 ravager's armguards	14770
 ravager's armor	14768
@@ -14263,6 +14572,7 @@ reagent bot	279950
 reagent pouch	6652
 really sticky glue	4941
 reanimator's amulet	268573
+reaver's repeater	282029
 rebel breastplate	270096
 recipe: alchemist's stone	13517
 recipe: baked salmon	13949
@@ -14297,6 +14607,7 @@ recipe: distilled firewater	236754
 recipe: dragonbreath chili	12239
 recipe: dragonfire potion	250997
 recipe: draught of dream vision	9297
+recipe: draught of water walking	288206
 recipe: egg nog	17201
 recipe: elixir of brute force	13481
 recipe: elixir of coalesced regret	210709
@@ -14578,6 +14889,7 @@ red swashbuckler's shirt	6796
 red traditional hanbok	13899
 red whelp gloves	7284
 red whelp scale	7287
+red wine glass	285362
 red winter clothes	34085
 red winter hat	21524
 red wolf meat	12203
@@ -14819,6 +15131,7 @@ restored spear	281725
 restored twilight tablet	20401
 restored wand	281733
 restoring balm	1970
+resurged axe	287006
 resurgence rod	17743
 rethban ore	2798
 reticulated bone gauntlets	9435
@@ -14846,6 +15159,7 @@ rhonin's gold coin	286327
 ribbed breastplate	3750
 ribbly's head	11313
 ribbly's quiver	2662
+ribsplitter	12527
 ribsteel footguards	13259
 rich broth	278118
 rich purple silk shirt	4335
@@ -14952,8 +15266,10 @@ ripped pants	6713
 ripped prospector belt	4982
 ripped wing webbing	4460
 ripsaw	9478
+ripscaled cuffs	285093
 riptear's heart	286326
 riptide shoes	18307
+risen sentry's links	287002
 ritssyn's ring of chaos	21836
 ritual amice	14126
 ritual bands	14122
@@ -15008,6 +15324,7 @@ robes of fiery devastation	279266
 robes of insight	940
 robes of prophecy	16815
 robes of servitude	20530
+robes of the blind cultist	281666
 robes of the disgraced thane	270261
 robes of the guardian saint	21663
 robes of the lich	10762
@@ -15060,6 +15377,7 @@ rodentia flint axe	2281
 rodentia shortsword	2282
 rog'mar report	274981
 rog'mar supply crate	274975
+rog'mar trainee shoulderpads	281676
 rogue's diary	24282
 rohan's exorcism censer	18819
 roland's mana gem	10478
@@ -15078,8 +15396,13 @@ rot blossom	1598
 rot hide ichor	3236
 rot totem	210253
 rot-covered harpoon	268341, 274963
+rot-fused greaves	285101
 rotflesh mushroom	268664
 rotgrip mantle	17732
+rotheap innards	279537
+rotmender's garb	286978
+rotmender's gloves	286979
+rotmender's sash	286980
 rotten apple	15875
 rotten eggs	20605
 rotting bear carcass	11406
@@ -15115,6 +15438,7 @@ rough wooden staff	1515
 rough-hewn kodo leggings	4970
 roughshod pike	12533
 round buckler	17185
+roused nature footwraps	286991
 rousing seed pod	274379
 royal aegis of perenolde	275636
 royal amice	9912
@@ -15135,6 +15459,7 @@ royal highmark vestments	9649
 royal mallet	15263
 royal qiraji belt	21598
 royal sash	9906
+royal satyr slicer	284717
 royal scepter	9914
 royal scepter of vek'lor	21597
 royal seal of alexis	16999
@@ -15151,6 +15476,7 @@ ruby-adorned blade	277246
 rudimentary necromancy staff	254870
 rudolph gelhardt's head	270435, 270436
 ruffian belt	5975
+ruffled chaplet	5753
 ruffled feather	4776
 ruga's bulwark	7120
 rugged armor kit	15564
@@ -15169,6 +15495,7 @@ rugged trapper's shirt	148
 rugwood mantle	16739
 ruined dragonhide	3175
 ruined gyrostabilizer	255154
+ruined herb seeds	291874
 ruined jumper cables	6715
 ruined jumper cables xl	18636
 ruined leather scraps	2934
@@ -15423,6 +15750,7 @@ runed gauntlets	270038
 runed golden rod	11130
 runed golem shackles	12550
 runed mithril hammer	7946
+runed ring	862
 runed scroll	10621
 runed silver rod	6339
 runed stygian belt	20539
@@ -15470,6 +15798,8 @@ rusted chain leggings	2388
 rusted chain vest	2386
 rusted construct parts	260927
 rusted engineering parts	6457
+rusted family memento	284067
+rusthowl's worn collar	281598
 rustic belt	2172
 rustleaf fox tail	274586
 rustler gloves	9704
@@ -15481,6 +15811,7 @@ rusty hatchet	1416
 rusty propeller blade	275729
 rusty thieves' tools	7872
 rusty warhammer	1514
+ruthless shiv	7758
 ruzzgot's shipment	268810
 rwlrwlrwlrwl!	215822
 ryedol's hammer	4978
@@ -15509,6 +15840,7 @@ sacred band	6669
 sacred bangle	260183
 sacred burial trousers	6282
 sacred candle	17029
+sacred cloth leggings	18745
 sacred cord	19883
 sacred frostsaber meat	12733
 sacred highborne writings	13313
@@ -15518,6 +15850,7 @@ sacred stag bundle	269998
 sacred stag heart	221326
 sacrificial gauntlets	22714
 sacrificial kris	3187
+sacrificial robes	2566
 sacrificial shackles	281301
 sacristan band	274915
 sadist's collar	23023
@@ -15571,6 +15904,7 @@ saltstone shield	14902
 saltstone shoulder pads	14901
 saltstone surcoat	14895
 saltwater murloc eye	268344
+saltwater shawl	282005
 salty scorpid venom	5794
 salvaged wooden tower shield	246265
 salve and salvation	276898
@@ -15594,6 +15928,7 @@ sand crawler meat	268345
 sand polished hammer	21715
 sand reaver wristguards	21502
 sand skitterer fang	20376
+sand-covered silk sash	286612
 sandals of faith	22516
 sandals of revelation	239589
 sandals of the insurgent	13111
@@ -15664,6 +15999,7 @@ satyr horns	5481
 satyr's bow	18323
 satyr's lash	17752
 satyr's rod	15962
+satyr's touch	287036
 satyrmane sash	17755
 satyrskin cloak	273005
 satyrweed	235470
@@ -15729,6 +16065,7 @@ sayge's fortune #7	19242
 sayge's fortune #8	19243
 sayge's fortune #9	19244
 scaber stalk	5271
+scalding staff	282632
 scale of old murk-eye	3636
 scale of onyxia	15410
 scale of the tidebender	270270
@@ -15775,7 +16112,9 @@ scarlet great axe	241090
 scarlet initiate robes	3260
 scarlet initiate's uniform	210955
 scarlet insignia ring	2875
+scarlet judge's mace	284072
 scarlet keyring	281630
+scarlet kris	5267
 scarlet leggings	10330
 scarlet lieutenant signet ring	208085
 scarlet staff	241087, 241088
@@ -15861,6 +16200,7 @@ schematic: goblin jumper cables	7561
 schematic: goblin jumper cables xl	18653
 schematic: goblin land mine	4416
 schematic: goblin mining helmet	221336
+schematic: goblin rocket boots	7192
 schematic: green firework	18648
 schematic: green rocket cluster	21731
 schematic: gyrofreeze ice reflector	18652
@@ -16008,7 +16348,11 @@ scourge banner	12807
 scourge data	13176
 scourge shadow scalpel	227041
 scourge: undead menace or misunderstood?	228140
+scout ranger's belt	285273
+scout ranger's boots	285268
 scout ranger's dagger	257283
+scout ranger's gloves	285254
+scout ranger's leggings	263016
 scout's blade	19542, 19543, 19544, 19545, 20441, 212587
 scout's cloak	5618
 scout's dagger	260180
@@ -16355,8 +16699,11 @@ serpentskin gloves	8260
 serpentskin helm	8261
 serpentskin leggings	8262
 serpentskin spaulders	8263
-serrated knife	3581
+serrated axes	285283
+serrated knife	3581, 287063
 serrated petal	18223
+serrated raptor teeth	285100
+serrated shadowclaw	284174
 servomechanic sledgehammer	4548
 sethir's journal	7737
 settler's leggings	2694
@@ -16418,11 +16765,14 @@ shadow panther hide belt	20261
 shadow panther hide gloves	20259
 shadow protection potion	6048
 shadow sash	253931
+shadow scalper	282700
 shadow silk	10285
 shadow sword	945
 shadow wand	5071
 shadow weaver leggings	2233
 shadow wing focus staff	19355
+shadow-seer orb	287016
+shadowblade	2163
 shadowcat hide	7428
 shadowcraft belt	16713
 shadowcraft boots	16711
@@ -16440,6 +16790,7 @@ shadoweave robe	10004
 shadoweave shoulders	10028
 shadowfang	1482
 shadowforge bushmaster	9422
+shadowforge shield	282555
 shadowforge torch	11885
 shadowgale pants	263307
 shadowgale squirrel	280347
@@ -16471,10 +16822,12 @@ shafety sheep	260800
 shaggy leggings	18477
 shaking egg	282637
 shaky's payment	3922
+shal'ma's shawl	286746
 shalehusk boots	11787
 shaleskin cape	12066
 shallow bindings	275390
 shaman voodoo charm	8363
+shaper's robe	287037
 shard of crystallized light	239011
 shard of light	227938, 227939
 shard of the defiler	17142
@@ -16495,6 +16848,7 @@ sharp shortsword	4017
 sharp throwing axe	3135
 sharp ursera tooth	263183
 sharpbeak's feather	9468
+sharpened cirrusfly stinger	251932
 sharpened letter opener	2138
 sharpened silithid femur	21622
 sharpening wheel	279944
@@ -16583,6 +16937,7 @@ shimmerweed	2676
 shimmerwine shanker	276903
 shimmerwine spirits	276904
 shin blade	15257
+shin slicers	282071
 shindrell's note	12060
 shining armplates	15797
 shining boots	253899
@@ -16684,6 +17039,7 @@ si:7 disguise kit	269000
 si:7 insignia (fredo)	16001
 si:7 insignia (rutger)	16003
 si:7 insignia (turyen)	16002
+sickle axe	1602
 sickle of unyielding strength	21392
 sickly looking fish	6299
 sida's bag	3349
@@ -16717,10 +17073,15 @@ silithid carapace chestguard	21652
 silithid carapace fragment	20384
 silithid chitin	20498
 silithid egg	5058
+silithid flesh bindings	286570
 silithid goo	17345
+silithid hauberk	286571
 silithid heart	5855
 silithid husked launcher	21800
 silithid ichor	5269
+silithid piercer	286534
+silithid ripper	8224
+silithid sinew crossbow	284859
 silithid talon	5854
 silithus venom sample	22381
 silk bandage	6450
@@ -16742,6 +17103,7 @@ silksand shoulder pads	14423
 silksand star	15964
 silksand tunic	14417
 silksand wraps	14425
+silkspun gloves	282636
 silkstream cuffs	16791
 silky boots	253891
 silky circlet	253951
@@ -16755,6 +17117,7 @@ silver contact	4404
 silver dawning's lockbox	12191
 silver defias belt	832
 silver dress robes	2618
+silver hand training hammer	215373
 silver hook	5567
 silver necklace	272014
 silver ore	2775
@@ -16811,6 +17174,7 @@ simple cape	9745
 simple cord	9742
 simple dagger	4565
 simple dress	6786
+simple flour	10284
 simple gloves	9746
 simple kilt	10047
 simple leather satchel	256935
@@ -16840,6 +17204,7 @@ singed scroll fragment	4520
 singing blue crystal	3917
 singing crystal shard	3918
 sinister squashling	33154
+sinslayer's smasher	284177
 sip of lemonale	260633
 six demon bag	7734
 six of beasts	19234
@@ -16869,6 +17234,7 @@ skin of dwarven stout	2596
 skin of shadow	12753
 skin of sweet rum	1939
 skin of the great sandworm	20931
+skin-flayed footguards	287000
 skinning knife	7005
 skirmisher's leather belt	252461
 skirmisher's leather gloves	252528
@@ -16918,6 +17284,7 @@ skullspell orb	10708
 skullsplitter	9521
 skullsplitter coin	19705
 skullsplitter fetish	2466
+skullsplitter helm	1624
 skullsplitter tusk	1524
 skullstone hammer	17003
 skullthumper	246164
@@ -16942,6 +17309,12 @@ skycaller's mail shoulders	252567
 skychain belt	257272
 skyfury helm	20134
 skylord plume	19025
+skypierce javelin	287070
+skyseeker's greatstaff	263937
+skyseer's belt	285272
+skyseer's gloves	285253
+skyseer's pants	263015
+skyseer's slippers	285264
 skyshroud leggings	13170
 skysilk wristguards	257339
 skystriker bow	13020
@@ -16982,8 +17355,10 @@ slidore's beacon	17507
 slightly creased note	21926
 slime kickers	21490
 slime ward - fel ash experimentation notes	273002
+slime-coated gloves	284218
 slime-coated leggings	21626
 slime-encrusted pads	6461
+slimescale bracers	10632
 slimy bag	20766
 slimy bone	4875
 slimy ichor	3676
@@ -16991,10 +17366,13 @@ slimy murloc scale	5784
 slimy pinecone	273323
 slimy scaled gauntlets	21487
 slimy smoothie	249872
+slimy sword	284702
 slippers of the five thunders	227007
 slither cord	273089
 slitherscale boots	10801
 slitherskin mackerel	787
+sliverblade	5756
+sludge-stained band	286535
 sludgy bits	268814
 slumber sand	3434
 slushberry brandy	260632
@@ -17119,11 +17497,14 @@ snakescale pauldrons	277228
 snakeskin bag	6446
 snapbrook armor	5814
 snapjaw crocolisk skin	4104
+snapped branch wand	284574
 snapped spider limb	1476
 snapshot of gammerita	9330
 snapvine watermelon	4538
 snargl's snout	265357
 snarkshaw spaulders	11871
+snarling fang	285043
+snarlsnout shooter	286753
 snellig's snuffbox	3619
 snickerfang jowl	8391
 sniper rifle	3430
@@ -17341,11 +17722,13 @@ sparkling crystal wand	20672
 sparkly necklace	11940
 sparkmetal coif	1282
 spaulders of a lost age	9430
+spaulders of containment	287022
 spaulders of heroism	22001, 226858
 spaulders of the five thunders	227019
 spaulders of the grand crusader	23667
 spaulders of the unseen	13116
 spaulders of valor	16733
+spearfisher's waders	287031
 speargrass cuttings	277279
 special chicken feed	11109
 speck of dream dust	5803
@@ -17408,6 +17791,7 @@ spellpower goggles xtreme	10502
 spellpower goggles xtreme plus	15999
 spells of shadow	14395
 spellshifter rod	9527
+spellshock leggings	9484
 spellstone	5522
 spellweaver's turban	22267
 spiced beef jerky	19304
@@ -17450,6 +17834,7 @@ spineshatter	19335
 spinning wheel	279943
 spire of astral awakening	254687
 spire of hakkar	10844
+spire of the stoneshaper	12532
 spire spider egg	12530
 spirewind fetter	9406
 spirit cloak	4792
@@ -17541,6 +17926,7 @@ staff of the friar	3415
 staff of the mountain	267079
 staff of the purifier	5613
 staff of the ruins	21452
+staff of the shade	2549
 staff of the shadow flame	19356
 staff of westfall	2042
 stag lord's bauble	277973
@@ -17593,6 +17979,7 @@ steadfast libram	279247
 steadfast shoulders	15597
 steadfast stompers	15589
 steady bastard sword	4939
+stealthblade	10625
 stealthman 52	260827
 steam tonk controller	22728
 steamed mandu	16170
@@ -17608,6 +17995,7 @@ steel plate helm	7922
 steel spear	250605
 steel weapon chain	6041
 steel-clasped bracers	4534
+steelarrow crossbow	6315
 steelcap shield	15207
 steelclaw reaver	7761
 steelgrill's tools	2999
@@ -17632,6 +18020,7 @@ sticky ichor	7100
 sticky spider webbing	5602
 stiff recurve bow	2785
 stiletto	2494
+still water band	284699
 stillwind string	254679
 stinger of ayamiss	21466
 stinging bow	10624
@@ -17714,6 +18103,7 @@ stonecloth vest	14407
 stonecutter claymore	3197
 stonefist girdle	6742
 stoneform shoulders	13955
+stonegaze wand	282020
 stonegrip gauntlets	13072
 stonelash flayer stinger	20375
 stonelash pincer stinger	20374
@@ -17721,6 +18111,7 @@ stonelash scorpid stinger	20373
 stonemason cloak	1930
 stonemason trousers	1934
 stoneraven	13059
+stonerender gauntlets	17007
 stonescale eel	13422
 stonescale oil	13423
 stoneshaper's notes	239218
@@ -17852,10 +18243,12 @@ strapped gloves	3981
 strapped pants	3982
 strapped shoulderpads	3983
 stratholme holy water	13180
+stratholme militia shoulderguard	18742
 stratholme shadow jar	226472
 strength of mugamba	19574, 19575, 19576
 strength of the treant	9683
 strength of will	4837
+stretched footpads	287007
 stretched leather trousers	2818
 strider meat	5469
 strider stew	5477
@@ -17898,6 +18291,7 @@ studded timbermaw brawlers	227809
 student fodder	216619
 studies in spirit speaking	15790
 stuffed pumpkin	260628
+sturdy bearhide legguards	284843
 sturdy cloth trousers	3834
 sturdy dragonmaw shinbone	7134
 sturdy junkbox	16884
@@ -17919,6 +18313,7 @@ subdued dragon's fang	281314
 substandard belt chain	274757
 subterranean cape	14149
 succulent pork ribs	2685
+suffused bindings	286993
 sul'thraze the lasher	9372
 sulfuras, hand of ragnaros	17182
 sulfuric acid	249410
@@ -17931,6 +18326,7 @@ summit guardian polearm	250101
 summoner's wand	5245
 sun-beaten cloak	4958
 sun-bleached bone	275927
+sunblaze coif	5819
 sunborne cape	12113
 sunburn spaulders	274751
 sunderbark vigil	276754
@@ -17956,6 +18352,7 @@ super snapper fx	9328
 super snuff	5878
 super sticky tar	11834
 supercharged chronoboon displacer	184938
+supercharger battle axe	9486
 superior belt	9801
 superior boots	9802
 superior bracers	9803
@@ -17999,11 +18396,13 @@ supreme leggings	15440
 supreme sash	15434
 supreme shoes	15435
 supreme shoulders	15441
+supreme smasher	287015
 surena's choker	6810
 surfer shoes	276274
 surgical spidersilk	278225
 surgical tourniquet	255722
 surplus crops	268816
+surveyor's gloves	281896
 surveyor's tunic	10827
 survival supplies	229415
 survivor journal	227748
@@ -18020,6 +18419,8 @@ sutarn's ring	13105
 swamp echo	215425
 swamp pendant	12045
 swamp ring	12015, 270052
+swamp roamer's band	285089
+swampchill fetish	1992
 swampland trousers	4505
 swampspine crusher	277245
 swampwalker boots	2276
@@ -18079,9 +18480,11 @@ swollen venom sac	255645
 swoop gizzard	4807
 sword of corruption	13032
 sword of decay	1727
+sword of dismemberment	287005
 sword of hammerfall	4977
 sword of omen	6802
 sword of serenity	6829
+sword of the fallen	286977
 sword of the magistrate	13042
 sword of the night sky	2035
 sword of zeal	6622
@@ -18112,9 +18515,11 @@ symbolic pauldrons	14830
 symbolic vambraces	14832
 syncretist's sigil	19783
 syndicate emblem	17124
+syndicate executioner's slicer	283255
 syndicate missive	3601
 syndicate uniform	275706
 syzygic icon	206391
+ta'kierthan songblade	16039
 tabar	1196
 tabard of flame	23705
 tabard of frost	23709
@@ -18228,8 +18633,10 @@ tattered cloth bracers	3596
 tattered cloth gloves	711
 tattered cloth pants	194
 tattered cloth vest	193
+tattered explorer's cuffs	287039
 tattered hakkari cape	20219
 tattered journal	260347
+tattered kirin tor cloak	286994
 tattered leather hood	18698
 tattered manuscript	6997
 tattered note	272319, 274463
@@ -18375,6 +18782,7 @@ the lion horn of stormwind	14557
 the lobotomizer	19324
 the lost kris of zedd	21802
 the lost magic of the runemasters	273169
+the minotaur	9481
 the mystic studies of hor'ank	13151
 the needler	13060
 the pacifier	6327
@@ -18392,12 +18800,14 @@ the second troll legend	2006
 the shadowfoot stabber	24222
 the shaft of tsol	7741
 the shatterer	7954
+the shoveler	9391
 the silencer	13138
 the skull of axtroz	16872
 the skull of chronalis	16871
 the skull of scryer	16869
 the skull of somnus	16870
 the skullcracker	277250
+the skyblade	286540
 the state of lakeshire	1293
 the story of morgan ladimore	2154
 the story with no conclusion	13152
@@ -18429,6 +18839,10 @@ thendal survivalist's shirt	271668
 thendal warrior's boots	271671
 thendal warrior's pants	271672
 thendal warrior's shirt	271669
+thendal watcher's belt	285274
+thendal watcher's boots	285269
+thendal watcher's gloves	285255
+thendal watcher's leggings	263017
 theradric crystal carving	17684
 theramore advanced care package	285170
 theramore basic care package	285168
@@ -18492,6 +18906,7 @@ thick wolfhide	8368
 thick yeti fur	12366
 thick yeti hide	8973
 thick-shelled clam	5524
+thicket bindings	286985
 thicket hammer	5595
 thicket raptor hide	284845
 thicket raptor meat	271100
@@ -18566,6 +18981,7 @@ thornstone sledgehammer	1722
 thornwoven shield	276889
 thorny vine	18222
 thoughtblighter	19967
+thoughtcast boots	10578
 thra's friendship bracelet	281270
 thrall's gold coin	286299
 thrall's resolve	12544
@@ -18616,6 +19032,7 @@ thunderhorn's report	281139
 thundering charm	4480
 thundering key	4485
 thunderstomp stegodon horn	220916
+thunderstomp's horn	286537
 thunderstrike	17223
 thunderwood	13062
 thundris' letter	279045
@@ -18654,6 +19071,7 @@ timbermaw offering of peace	21155
 timbermaw prayer beads	260171
 timbermaw tunic	252484
 timbermaw war banner	235518
+time-forgotten bindings	287041
 timeless wanderer's insights	226679
 timmy's galoshes	13402
 timolain's phylactery	15886
@@ -18736,6 +19154,7 @@ tooth of gnarr	13141
 tooth of morphaz	20019
 top half of advanced armorsmithing: volume i	18780
 top half of advanced armorsmithing: volume ii	18782
+top half of advanced armorsmithing: volume iii	18784
 top of gelkak's key	7498
 top piece of lord valthalak's amulet	22047
 top-left map piece	203785, 207108, 208036, 208215, 208602
@@ -18753,6 +19172,7 @@ torch of the dormant flame	6653
 torch of the eternal flame	6654
 torchlight wand	5240
 tork wrench	11855
+tormented cuffs	287028
 torn bear pelt	11407
 torn fin eye	3510
 torn furry ear	5136
@@ -18795,6 +19215,7 @@ totemic leather pants	252446
 totemic leather tunic	252451
 touch of chaos	19861
 touch of frost	22935
+touch of the depths	287004
 tough cloak	1806
 tough condor meat	1080
 tough guy's eyepatch	274022
@@ -18892,6 +19313,7 @@ traveler's spaulders	8301
 traveler's symbols	221315
 traveler's wraps	263414
 treacherous treads	273842
+treads of rotting flesh	284161
 treads of the five thunders	227023
 treads of the protector golem	270229
 treads of the wandering nomad	21810
@@ -18963,6 +19385,7 @@ trogg slicer	6186
 trogg stone tooth	2536
 trogg's lucky rock	268558
 troll charm	16602
+troll protector	2040
 troll sweat	1520
 troll temper	9523
 troll tribal necklace	9259
@@ -19012,6 +19435,7 @@ tundra necklace	12039
 tundra ring	12009
 tunic of the five thunders	227016
 tunic of westfall	2041
+tunnel pick	756
 tunnel rat ear	3110
 tunneler's boots	2037
 tunneler's incense	233217
@@ -19029,6 +19453,7 @@ turtle scale breastplate	8189
 turtle scale gloves	8187, 217270
 turtle scale helm	8191
 turtle scale leggings	8185
+tusk of grunter	282010
 tusk ring	259990
 tusken helm	6686
 tusker sword	15252
@@ -19060,6 +19485,7 @@ twilight cultist mantle	20406
 twilight cultist medallion of station	20422
 twilight cultist ring of lordship	20451
 twilight cultist robe	20407
+twilight enforcer's legs	287009
 twilight finger bone	267073
 twilight gloves	7433
 twilight gloves and belt set	227347
@@ -19100,9 +19526,11 @@ twisted earth totem	274045
 twisted fire totem	274044
 twisted nether wand	249144
 twisted sabre	2011
+twisted shadow staff	282014
 twisted water totem	274046
 twisting essence jar	249456
 twitching antenna	7119
+twitching eye	285095
 twitching spider carcass	278160
 two of beasts	19230
 two of dunes	221291
@@ -19130,6 +19558,7 @@ uber diablo stone	268879
 ukko's ring of darkness	21687
 ukor's burden	7629
 ukor's lost pack	275722
+ukta's conduit	286754
 ultimate necromancy staff	257517
 ultra-flash shadow reflector	18639
 ultralight goblin glider	260825
@@ -19159,6 +19588,7 @@ unbalanced axe	1816
 unbalanced fighting stick	274940
 unbalanced idol	210195
 unbestowed friendship bracelet	22259
+unbreakable golem grips	282097
 unbridled leggings	18298
 uncle's heroism	276901
 uncloven satyr hoof	7128
@@ -19181,7 +19611,10 @@ undercity reservist's cap	20643
 undermine clam chowder	16766
 undermine satchel	271994
 undertow legguards	270077
+underworld band	1980
 unearthed bands	9428
+unearthed barrier	286982
+unerring purpose	274517
 unfilled blue waterskin	265772
 unfilled brown waterskin	265732
 unfilled red waterskin	265747
@@ -19200,6 +19633,7 @@ uninfected root sample	274776
 unlit poor torch	6183
 unloaded zapper	11319
 unmarred vision of voodress	19609
+unmovable sabatons	284154
 unnatural leather spaulders	20633
 unpainted mechanostrider	13322
 unpopped darkmist eye	5884
@@ -19239,6 +19673,7 @@ urgent message	11886
 ursa's embrace	21322
 ursangous's paw	16303
 ursine heirloom	245983
+ursol'lok's paws	284573
 used monster sample	9443
 useless goop	247885
 uthek's draenethyst staff	256061, 258661
@@ -19330,6 +19765,7 @@ venture co. engineering plans	5718
 venture co. ledger	7389
 venture co. letters	5717
 venture co. work order	210187
+venture company legguards	284361
 verdant footpads	13954
 verdant keeper's aim	17753
 verdant leaves	247892
@@ -19397,11 +19833,13 @@ vial of innocent blood	5620
 vial of phlogiston	6841
 vial of purest water	7810
 vial of spider venom	1130
+vial of vile liquid	284228
 vibrant flower	260245
 vibrant plume	5117
 vibrant silk cape	5181
 vibrating eye	223332
 vibroblade	9485
+vicar's robe	3569
 vice grips	9640
 vicious hook talon	254859
 vicious night web spider venom	2872
@@ -19411,6 +19849,7 @@ videre elixir	11243
 vigilant buckler	4975
 viking sword	3186
 viking warhammer	1721
+vile concoction	217716
 vile familiar head	6487
 vile fin battle axe	3325
 vile fin murloc skin	278244
@@ -19419,6 +19858,7 @@ vile fin scale	2859
 vile protector	7747
 vilebranch coin	19702
 vilebranch totem	279225
+vilerend slicer	11603
 vimes's report	6075
 vindael's spectral pickaxe	259229
 vindicator's belt	272404
@@ -19430,6 +19870,9 @@ violet powder	8528
 violet robes	5767
 violet satchel	235852
 violet scale armor	6502
+violet sorcerer's leggings	286988
+violet sorcerer's sandals	286987
+violet sorcerer's wraps	286989
 violet tragan	8526
 vipore's beacon	17506
 viridian band	11982
@@ -19496,6 +19939,7 @@ vulgara's head	257942
 vulture gizzard	8396
 vulture talon	3399
 vyral's signet ring	20466
+wail of death	281600
 wailing essence	6464
 wailing nightbane pauldrons	13405
 waistband of balzaphon	23126
@@ -19503,9 +19947,11 @@ waistband of wrath	16960
 waistguard of heroism	226866
 walking boots	4660
 walking stick	2495
+wall of the dead	1979
 wall shield	1202
 walton's second-favorite gun	269742
 wand of allistarj	13065
+wand of arcane potency	18338
 wand of biting cold	19108
 wand of decay	5252
 wand of eventide	5214
@@ -19666,6 +20112,7 @@ warlord's silk amice	16536, 231594
 warlord's silk cowl	16533, 231601
 warlord's silk raiment	16535, 231596
 warlords deck	19257, 235277
+warm apple juice	285359
 warm cloak	4772
 warm fur	229416
 warm winter robe	3216
@@ -19763,6 +20210,7 @@ watcher's signet of ferocity	275976
 watcher's signet of resolve	275979
 watcher's signet of vigilance	275980
 watcher's star	15973
+watchman pauldrons	7727
 water elemental bracers	3923
 water elemental core	18958
 water of the seers	4823
@@ -19773,6 +20221,7 @@ waterlogged axe	247817
 waterlogged crate	6352
 waterlogged envelope	4433
 waterlogged saw	247813
+waterlogged shoulderpads	287001
 waterlogged toolbox	247818
 waterspout boots	18322
 watertight trunk	21113
@@ -19986,6 +20435,7 @@ well-stitched robe	1171
 well-used sword	1008
 well-weathered cloak	277207
 well-worn pants	257334
+well-worn pitchfork	281661
 welldrip gloves	15401
 wendigo blood	208140
 wendigo collar	2899
@@ -19995,6 +20445,7 @@ westfall deed	1972
 westfall stew	733
 wheeler's steed feed	267178
 whelgar relic package	280403
+whelpfire wand	281925
 whelpscale necklace	281302
 whetted claymore	4018
 whimsical waistwrap	280306
@@ -20108,6 +20559,7 @@ wild thornroot	17026
 wild wristguards	275739
 wildflower	271823
 wildgore greatsword	269717
+wildhammer soldier's spaulders	284105
 wildheart belt	16716
 wildheart boots	16715
 wildheart bracers	16714
@@ -20168,6 +20620,7 @@ windchaser robes	14434
 windchaser woolies	14433
 windchaser wraps	14427
 windfelt gloves	5630
+windforged shortblade	263936
 windfury talon	4751
 windmistress gaedress' amulet	280832
 windreaper	15853
@@ -20176,6 +20629,7 @@ windrunner legguards	13130
 windscale sarong	10842
 windseeker boots	16985
 windseeker's belt	272410
+windserpent scaled cloak	284866
 windshaped shield	263305
 windshaper pendant	281287
 windshaper ritual dagger	281331
@@ -20217,6 +20671,7 @@ winterfall firewater	12820
 winterfall ritual totem	20742
 winterfall spirit beads	21383
 winterhoof cleansing totem	5411
+wintersaber hide lined gloves	284266
 wintersbite	3819
 winterspring blood sample	21928
 winterspring owl feather	281242
@@ -20233,6 +20688,7 @@ wisdom's leather tunic	252511
 wise gauntlets	276723
 wise man's belt	4786
 wisepaw totem	274420
+wisesight wand	286750
 wispcloth leggings	271207
 wispy cloak	3322
 witch doctor's cane	9482
@@ -20243,12 +20699,15 @@ witching stave	1484
 witchmother arysa's amulet	280834
 witchwing talon	5064
 witherbark coin	19703
+witherbark hatecleaver	284063
+witherbark mallet	216483
 witherbark medicine pouch	4522
 witherbark skull	9320
 witherbark totem stick	7273
 witherbark tusk	4503
 witherbite bracers	271202
 withered staff	1411
+witherheart's stabber	284046
 witherseed gloves	16738
 wizard oil	20750
 wizard's belt	4827
@@ -20395,6 +20854,7 @@ wrapped reading material	277158
 wrappered gift	21831
 wrapping paper (pt)	5014
 wrath of cenarius	21190
+wrathroot	286749
 wrathtail head	5490
 wristguards of elemental fury	21588
 wristguards of heroism	226865
@@ -20418,6 +20878,7 @@ wyvern taming wand	209819
 x'caliboar	10758
 xavian water sample	7268
 xorothian firestick	18755
+xorothian footwraps	282631
 xorothian glyphs	18670
 xorothian stardust	18687
 xylem's note	10681
@@ -20438,6 +20899,7 @@ yesterday's pants	270122
 yeti fur	3720
 yeti fur cloak	2805
 yeti hide bracers	19113
+yeti hide stompers	285047
 yngwe's axe	251960
 yorgen bracers	13012
 young crocolisk skin	3397
@@ -20564,4 +21026,400 @@ H.EnglishItemIndex = index
 function H.EnglishItemIDs(name)
     local _, stop = index:find('\n' .. name .. '\t', 1, true)
     if stop then return index:sub(stop + 1, index:find('\n', stop + 1, true) - 1) end
+end
+
+-- Bundled ID membership for discoveries. Each hex digit covers four IDs.
+local pages = {
+    [0]="000000208f9bbbb300081200000006382081816800000400e0f06000000f0000",
+    [1]="0000000e00000000000000000000000000000004040000000000000000000000",
+    [2]="0000002000810000000000000000000008000000000000000c4c9bfbed35f18e",
+    [3]="f7ffaeff03e753c3bebff7fdffb51f7bb00ce5ff3ffd31c260000a004004faa0",
+    [4]="000020000000d3f00000006128e70000cd29bbef8ec7ffdfc7000000853f34e1",
+    [5]="d917bdd6ce4e00000aaf7d757fdbc92fffffae659efee7b7affffaeffefdf131",
+    [6]="a080023400000005491200340a120190100e1e103eedf77effefffff3d7d7dff",
+    [7]="ffffffffff9997e30000800006000022cefefe788d42dfd7cd771f9e73f7fbfd",
+    [8]="1cf0f6fe5bb1c7277affe7ff7f7dff3b00c1c08bfffffcffb7e5fdf967f9f99d",
+    [9]="9fff3f000000006defdffffffcf4effbd65efff9fffb10ff00ff99ffff10e3a1",
+    [10]="fff9fffef52fffff33fbd7f7f7e9ffffd5f70030f35d453fcf97cffff1ce7e08",
+    [11]="ff3ffffffffcffdff6bfdfffb30fd68fdeefffffffff1f10d7fff5ab7a3a70ee",
+    [12]="fdff00088d0200882008f7ffffbffffffff77dbfef30df7ff7ffffffbffffffb",
+    [13]="fdbfb3f792effffffbffbfffffcadfff6f7ff7fffb746fc730da22acfdffef7e",
+    [14]="effffffffeeffffbefffff7df3f30ecdffffffffbffcbfe9fff0ffffffffffff",
+    [15]="ffffffdffb50e7e7ffffff99fffffffffffffffffffffff3cfffffffffffdff7",
+    [16]="fffffffffff5100000000004c200020008ffffffff300400e7ffffffffffffff",
+    [17]="ffffffffffffffffb677ffbf7effff7ffbfffdffff7ffffffff7fff83fffffff",
+    [18]="ff1effff3f7fdf6bd7bd6fffefffffbfff7abe0ef9ffffffff76fffff7bff58f",
+    [19]="fefffcdf78ffeff7bbf7fb76f9fffcd39cedefffe704dffdfffbffff3fff9fff",
+    [20]="ffff7900000f7bfffffffffffb027ffff738dff80000844effff3dfffffbfdfe",
+    [21]="bceffc078f9fffbaff98ffffffff7649ff7fff7eff90000efffffff167ffffdf",
+    [22]="ffd60cb033802cef000006008ffb1efffffffffffbfffff7feffffffeffbfff1",
+    [23]="0020000e0000dffd1fffff100007000010000effffffffffffaf70000fff2cf1",
+    [24]="f7000cfeffffeff78de9400cfef3fbffd0efffffffffbffbf7dffffbfbefffff",
+    [25]="ffffffffbdffffffffff7c984fffffffffffeffffffffffdfffbff35fff7faef",
+    [26]="ffff9f6fdf3006fffeeffffdb30c0e1ffffffff100cffdffb1004000087f4fff",
+    [27]="f10cf0008f300cffff7efff70000c0000cffffbffffffff3cfff1cff00010004",
+    [28]="40008f100c3000cf00082000cf7fffff70c3000cffff7fffffff70cf100cffff",
+    [29]="1fffffffff3fffffffd1cfffffffff7eff3c3000c0000cf200c300040000cffd",
+    [30]="5ff0000feabdfef7cfff3cf000c0000cd30000000c1000ce100c0000cfff7fff",
+    [31]="feffffbfffff3ef30c3000c7000cf300cfefffff00cfffffffffdffffaffffff",
+    [32]="ffffff7870008fffffffffffffffffff100008f7008f1008fffffff108ff1081",
+    [33]="000800008ffffff1008f30003100810008f9f08000087f308f000800008f0008",
+    [34]="b100810000cff00400000000400000880d060000010000000000008f11000f3b",
+    [35]="000200300000000804010000030000001000000000000012e0000380c2020444",
+    [36]="0010e7ffffff708fffff7ffbffffff10008ffff9ce7effefdfdfdfffffffffef",
+    [37]="ffffd0008ffff8fffffdfffffef38effff30cf7fffffff7f700cfd00c8700c00",
+    [38]="00cfffffffffffffffffffffffffffffffffffffeffffffffffffffffffff740",
+    [39]="000cfbf0cffffdffdfffffffffffffff3cffffffffffffffffffffffffffffff",
+    [40]="ffffffffffff70c7ffd7fef340000cffffffff7cfff74b100cff44fef00c0000",
+    [41]="cffff40000cfff7dffeffff73eff700fffffffbfff100c7dfffff7ff7f10cfff",
+    [42]="fcf7effe7ffeef10cfdfffff00400000000000000c7000c1000c000040000c00",
+    [43]="004dd00c1000400004f5004eff7dfffefdff10cf3ff0fffbff100cff00c0000c",
+    [44]="e700cff00cffbd1300000000ccd004fff0cffff9000047000cffdf50000c9ff1",
+    [45]="4000000000cf700c1400cffd2cff30cf3004234647000c0000cfff3cfff00b00",
+    [46]="0cc000cbfffffff2bfffffbff1cf300cffff0ddefffff08fffffffffffffffff",
+    [47]="fbffff775000c0000cf2304000000000c100003c10cffff9fffff8ffff1000cd",
+    [48]="bb9d00008f4cbefefdbf100c100047fdf5fff7dff8e1ff1000000000004bff0c",
+    [49]="fed5cf0000f1004cfffffdfdffff0c0000cbfffffdffff5ff30030c77fff3eff",
+    [50]="dfff8ff7ffff300008000f94f1d000cf78c5c0f7881efcb75fffffffffffffbf",
+    [51]="fdfdfbfffebfeffffffffe7bffedefb7dffbcea27000000bfde700008c300cff",
+    [52]="62ffbf0dbf77fffdbfb0f6d3300c0000cfdfffffefefffffee3e7bfb74700040",
+    [53]="000c3000c000005000000000000000008f000003000000df300000000000cbff",
+    [54]="3000cff379ffdffffbfffff71cffeff7ed9f300c10004000083000cf10040000",
+    [55]="0cfeffdffbfff7ffffffffffffffffffffffffffffffffffffffffffffffffff",
+    [56]="ff10000ffff3008fffffffffffffffffff7fffffffff70c6f0fdfffefff7dfbf",
+    [57]="fdff56aff7f80fffffffffff10000000cf700cffffffffffffffffff32effcfd",
+    [58]="fffff310000cffffffffffffffffffffff0000cffff00000cfffffffffffdf1c",
+    [59]="ffffffffffffffffffffffffdfffffffffffffffffffffffffff70cfffffffff",
+    [60]="ffffffffffff7ffdfffffbfffeffffffffffffffffffffffffffffffbfffffff",
+    [61]="ffffffffffffffffffeffcf700cfffffffffffdffeffffffff0c4000cffffcff",
+    [62]="dfffcf0cfbfffffffff000cfffffffffff300ccfefffffd100108100000cf000",
+    [63]="000000000cf0000610cf7cff1000cfff0c0000c0000cfefffffbfeefffffffff",
+    [64]="fffff6fffffffffffffffffffffffff7efeffffffffffffffb0000cf100c0000",
+    [65]="cfffdfeffffffffffffffffffff100cf300cffefffffffffffffffffff30c3ff",
+    [66]="ffffffffffffffffffffffffffffff7fffffccfbffb12140000c3a7e07000400",
+    [67]="0000000cfffff1000c1000000000000000000cf700cff3007bb00100001000cf",
+    [68]="d60c0000400000000000000cf100c000040000cfffffffffffffff7000c00004",
+    [69]="0000cfff1c7fffff5bffb5ffffccf7000000000c0000006000000000000ff300",
+    [70]="4000080000cf300400000000080000cf00000000c00008100000000cff7010f3",
+    [71]="040000cf300cffffffffffb200cffdf7abbae5eff9bddff7304180dfffff7ff7",
+    [72]="d7fbfff7ffbf7c3dca7fff2a25ff0000cb000cfdd6fff10c7bfffeffff3cff5d",
+    [73]="fffffffc5fb49e72f35cffffffffcf3dc7fdfffffffffbff1000041000400008",
+    [74]="fffffff104d000cff3fdfefffffdf7ff008ffffff7ffbf7bf39ffbdf700c0000",
+    [75]="cffbffbffffffffffffff9fbffff9fbffbfffff135e1befbb3fc000c7c7ffff7",
+    [76]="040000818000effffffffffffffffffffffffffff300004000000000cfffff70",
+    [77]="0fff000000000ffffff700cf1ffffffdf6f55ee271ff6ca71cfc88eeffffff1a",
+    [78]="efc45edfffffffaffbffffffffff7ffffffffffff5000cffffffffffffffffff",
+    [79]="fff3810ebe60000008100400040021002008aefbbffffffeddfffff9fffaf28f",
+    [80]="38dffff1ff7fdffffffffffff50008ffdfd53fbfff7536babffedbcffff3ffff",
+    [81]="16f7f7ac70000000fe700000000100cfffff67700000000cf38fbb0000000000",
+    [82]="00000008bf3e7000000810000089ffff14c7fdffe77f9cffff0ffffffff792e3",
+    [83]="ffffffbefbffffffdfffff7fffffffdfffffffffff700005000ff946f6e9dc9f",
+    [84]="fffafffffff11efef49e6fbf7ff8ff70081a5108f6d6afffd5aef5efff69fe00",
+    [85]="0000000000576fff0e2d000000000000f00000003618f0400010088ff3cffffe",
+    [86]="3000000cf1fffffffffff7cffaf08fff36cfffff7008f7ff25fffbdffff9afbd",
+    [87]="dfffffffffbe7f71ecbfffffffff37fffc40fffffff10040ff1ff1ffffffff9f",
+    [88]="3000000000100002a0ffff7f1c9700fdffff3df0f087815c8ef7bff77f75f703",
+    [89]="000408ea9300008009fdb7ffffc92000000049dff740285f2a00487fdffdbbb7",
+    [90]="fe6ebfff84e100000000c62080000030b2af10dfbc8882c002cdcfff10ffffff",
+    [91]="ffffff9d0000000000008000000000000080008f10f3000000000000000000a3",
+    [92]="0600402000000000000000000008f10001000022711000000000000000000000",
+    [94]="000000000600000000000000000000000000000408100000000000e000000000",
+    [129]="0000000000000000000000000000000040000000000000000000000000000000",
+    [133]="000000000e000000000000000000000000000000000000000000060000000000",
+    [134]="0008000000000000000000000000000000000000000000000000000000000000",
+    [175]="8000000000000000000000000000000000000000000000000000000000000000",
+    [180]="0000040000000000000000000000000000000000000000000000000000000000",
+    [181]="0000004000000000000000000000000000000000000000000000000000000000",
+    [194]="0000000000008000000000000000000000000000000000000000000000000000",
+    [291]="0000000000000000000000000000c00000000000000000000000000000000000",
+    [672]="0000000004000000000000000000000000000000000000000000000000000000",
+    [703]="0000000000000000000000000000002000000000000000000000000000000000",
+    [722]="0000000000000000000000000060000000000000000000000000000000000000",
+    [739]="000000000000000000000000000000000000000000000000000000000083c000",
+    [746]="0000000000000000000000000000000000000000000000000000000001000000",
+    [747]="00002000811010110000300000000000000000000000040000000000c0000230",
+    [748]="0000000000000000000000000000000000000000001300000000000000000000",
+    [758]="0000000000000200000000000000000000000000000000000000000000000000",
+    [790]="0080100000000000000000000000000000000000000000000000000000000000",
+    [791]="0000000000000000000000000000000000002000000000000000000000000000",
+    [795]="00000000000000000000000000000000000000000000000000840000eff10000",
+    [796]="00f00000000000000000000000000000000000000000007000000c7000000000",
+    [797]="0000000000000000000000000000000000040000000000000000000000000000",
+    [798]="0000000000000000000000000000000000000020000000070000000000000000",
+    [799]="0000000000000000000000000000000000007008000100000000000000000080",
+    [800]="04200000000000001000000000e0100000000000000000000000008500000000",
+    [801]="0000000000000000000000000000000e10000008400500000000000000000000",
+    [802]="0000000000000100000000000001000000000000000000000000000000000000",
+    [803]="0000000000000000000000000000820000000000000000000000000000000000",
+    [804]="00000000081000000020200000010dff30200080008000000000100000000000",
+    [805]="0000000000000000008000302000000000000000000000100000000000000000",
+    [806]="00000000001eff00000000000000000042000000000000000000000000000000",
+    [808]="000000000000000000000000004080400022d000000000000000040000000040",
+    [809]="c700000000000000000000000000000000000000000000000000000000000000",
+    [810]="0000000000000000000000000000000000000000000000000000000004000000",
+    [811]="0008000000000000000000000000830000000000000000000000000000000000",
+    [812]="0000000000000000000000000f00000000000000c70000000000060000000000",
+    [813]="0081000c1000092010020acd1000000000000000000000000000000000000000",
+    [814]="000000040000000000000000000000000000000000000000000000ebf1000000",
+    [815]="0000000000482002000000008a14641f93600008100008012488be0100000000",
+    [816]="000000000000000000000000000000008b00ea00f00000000000000000000000",
+    [818]="000000000000000000000000000000000000000000000000008fff7000000000",
+    [819]="00000000000000000000000000000000000000800005bff10000700000000000",
+    [820]="00000000000000000000000800400081000000000000000000000060c0000000",
+    [821]="e8c180004000020000c30000000000000000c060000000000000000000400000",
+    [822]="0000000000000000810000000400000000320002010000000000000e00000000",
+    [823]="000003300000004000008182000000806d300000000000000000000000000000",
+    [824]="00a0080081000000000000000000000000000000000000000000000000000000",
+    [825]="02000000000800000000000002008ffff10000000a1000ec3000008000000000",
+    [826]="0000130850c1004008d400000000000000000000000000000000000000800000",
+    [827]="0000000000000000a1f00810089fffff320e3000000000000000000e0300e300",
+    [828]="0000000000000000000000000000000000000000000000001000000000000000",
+    [829]="0400000000000000000000000000000000000000000000000000000000000000",
+    [830]="00000000000000000b1870100ff0000000000000000000000000000000000000",
+    [832]="000000000000000000004004465f3e1efff1ff10000200000000000000000000",
+    [833]="000000000000000000000000000000e2da0000000002c0008001000000000000",
+    [834]="00200c3008ff3083000000480000000070000000000000000202000000000000",
+    [840]="0000000000000000000000204202b18000000000000000000000002000000000",
+    [841]="00000000000000000e7e18ffffffffffff300000d10000000000000000000000",
+    [842]="0000000000000000000000000000000080000000000000000000000000000000",
+    [843]="0835100000000000000000000000000000000000000000000000000000000000",
+    [845]="0000000000000000000000000000000000000000808100000000000000000000",
+    [846]="0000000400f00002020000000000000000000000000100000000000000000000",
+    [847]="0000000000081000000000000000000000000000000004200000000000000000",
+    [848]="0000000000000000002000000000000000000001a4455c655d000001c00000e0",
+    [849]="e000000000000c00000000000000000000000810000000000000000000000000",
+    [850]="00200000000000000000000200000f3000300000000000000000000000000000",
+    [856]="0080000000000000000000000000000000000000000000000000200000000000",
+    [857]="08600400000007040000000c000000c204000000000000000000000000000000",
+    [858]="0000000000000000000000000000000e00000000000000000000000000000000",
+    [859]="000000000000000000000000ffffffffffffffffffffffffff70000000000000",
+    [860]="0f30000000000630000000000000000000000000000000ef3010080000000000",
+    [861]="0000000400000000000000040002000000000000000000044770000000000000",
+    [862]="004800000000000000004000080008dfbdfffffffffffffffffffffffff3efff",
+    [863]="fff7000000000000000070e10000000000000000000000000000000000000000",
+    [864]="081800000000000000f788ffffffff70cf170010b3ef30c10000000000400120",
+    [865]="0200020c20f8f0e00cff000000b2000000000000000000000000000000000000",
+    [867]="00008fd300000000000000000000000000000000000000000000000000000000",
+    [870]="0000000000000000000000000000000000000000000000000000000000004000",
+    [871]="000000000000000000000000e700000000000000008f00809e6f000000000000",
+    [872]="000000000000001000000080cf30000000000000000000000000000000000000",
+    [874]="0000000000000000000000000000000000000000007000000000000000000000",
+    [878]="00000000040000000100f0000000000200001000000000000000000000000000",
+    [881]="0000000000000000000000000000000000810cf0000000000001000000000000",
+    [882]="000000000004000000000000000000400020cf00c00000000000000000000000",
+    [883]="0000000000000000000000000000000000000028f70000000001000000000000",
+    [884]="0000000000000000040000000ffff30000000000001000000000000400004000",
+    [885]="00000080000000000000000000000c1004c000000000000000000fffffffe100",
+    [886]="00ef100000ffff10ef1000ef1000ef10efff10efffff10efffff1000efffffff",
+    [887]="fffffffffffcffffffffffffffffffffff000000000000000000060000000000",
+    [888]="00ebfd5b36fbbebdfea100000000018010000000000000000000000210000000",
+    [889]="0000000000000000004000000e60000000084008e3000810000003eb7e700000",
+    [890]="01008400000018ffff1061d1e080000000000000000000000000000000000000",
+    [891]="00204eb5cf5310000008100e00000000800000c000000100000a0eff09000000",
+    [892]="0000000000000000000000000000000200000000000000000000000000000000",
+    [893]="0800000000008000000008300000000000020000000000000000000000000000",
+    [894]="0000000000001000000000000000c70020003000000000083000000000000000",
+    [895]="0000000000000000000000000000000000000000000000000000000000004000",
+    [896]="0000000008100000000000000000000000000000000000000000000000000000",
+    [898]="0420000000000000000200000000001040000000000000000000000000000000",
+    [901]="0000000000000000000000000000000000000000000000000000000000000803",
+    [902]="00000000c3000000000000000000000000000000000000000000000000000000",
+    [903]="0000000000000000000000000000000040100000000000000000004000000000",
+    [904]="00000000000000000000000000cffbfbf6fffffffffbf7ffffddf8ffffffffff",
+    [905]="ffffff7000000100000000004002ff1000000303a30000000208000a12000000",
+    [907]="0000000000000000000000000000001001000810040000000000000400006780",
+    [908]="0cf7000000000000000000000200000000000000c00000000001000000000000",
+    [910]="0000000000000000000000000000000000000000000000000000000000061020",
+    [911]="2000000040000000000000000000000000000000000000000000000000000000",
+    [914]="00000001fffff0000000000000000000000000000000000000000c7000000000",
+    [915]="0000000810000000000000000000000000000000000000000f11000020000000",
+    [916]="00000000000ceffffff4dff70000000000000000000000000000000000100000",
+    [917]="0000000000000000e100000000000000000000000000000000000f1000000000",
+    [918]="0000000001000000000000000000000000000000000000000000000000000010",
+    [919]="008700000000000004000000000000000000000000000000000c7f3000000606",
+    [920]="0000000000000000000ef3000000000200000000000000000000000000000000",
+    [921]="00e7000000000000000100800000008000000000000000000000000040000000",
+    [923]="0000000000000000c300000c30e1000400000000000000000000000000000000",
+    [924]="0000000000000000000008000000000000000000000000000000c81000000000",
+    [925]="0000000000000000001c10000000000000000000000000000000800810022000",
+    [926]="000000000000000000000000000000000001000000040000000a000000000000",
+    [927]="0000000000000000000000000000000000000000000000001000000000000000",
+    [928]="0000000000000000000000000000000000000000000000000000000000000cef",
+    [929]="7000000000000000000000000000000000000000000000000000000000200000",
+    [930]="000000000000000000000000000000000000000007000000000000cfffffff30",
+    [931]="00a00000000020000000000000002008100000002a8002000000000000000000",
+    [932]="00000000000e6f600000002000000000000c30000000000cf3464080000c0000",
+    [933]="0000000000008000000818000000100000200006833200000000000000000100",
+    [934]="00088000008700000000000000004c2000040000000000010400010000000000",
+    [935]="00000000000000000000000000000000000000ffffefffbfff720d2eff000020",
+    [936]="4000000000000000001040100000000000000100000000000000000000000000",
+    [937]="0000000000000000000000000000000000000ffffffffffffffffffbfff700cf",
+    [938]="fdffff3000000000000000000000000000000000000000000000000000000000",
+    [940]="0000000000000000000000000400000000000000000000000106000000000000",
+    [941]="00000000000020000000000040000000000000000000000c7000000000100000",
+    [942]="000020000c802000000020000000000000000000000000000000000000000000",
+    [943]="000000000000000000000000000000000000000000000000000200000000c910",
+    [945]="0000000000000000000000004000000000000000000000000000000000000000",
+    [946]="0000000000001000000000cf0000000000000000000000e00000000000000000",
+    [948]="0000040000000000000000000000000000000000000000000000000000000000",
+    [949]="0000000000000000000000000000002000000000000000000000000000200000",
+    [950]="8000000000000000400000008000000000000000000000000000000000000000",
+    [959]="0000000000000000000000000000000000000000008000000000000000000000",
+    [960]="0000000000000000000000000000000000000000000000000000000800000000",
+    [961]="0000000008f70000000000000000000000000300000000000200000000000020",
+    [962]="0000000000000000000000000020000000000000000000000000000000000000",
+    [963]="0000000000000000000000000000000000000091000000006200000000004041",
+    [964]="0000000000000000000000000210000000000040010000000000003000000000",
+    [965]="0000000000000000000000000000000000000000000000000c70000000000000",
+    [967]="00000000000000000000000000000000010000000000000000c0000000420002",
+    [968]="027050483400240003872100000000000000008040000000ef10000000000000",
+    [969]="0000000000000000000000000000000000040000000000000000000000000000",
+    [970]="0000000000000000000000000000000000000000000000000000000002000000",
+    [971]="00100000020000000000000000cffffcff3000000000000efff0000000088f30",
+    [972]="0000000000000000000000004000000000080000000000000000000000000000",
+    [973]="0000000000000010000000000000000000005200000000400000000000000000",
+    [974]="00000000002cff006000ff10e00e1006efff3e1cfff1c76df000000000000000",
+    [975]="00000000000000000000000f7000000400000000000000000100000000000000",
+    [976]="00eff9ff78712000000000000000000000000000000000000000efff30000200",
+    [977]="000000000000000efff30000002000000000000000000000000008ffffff608f",
+    [978]="fffff30000000000000000000000cffffffffffffffffffffffffffffffffff3",
+    [979]="0000000000000000000000000200001000000a00000000000000000000000000",
+    [980]="0000000000000fffffe00000fff7fe0000000000000000000000000000000000",
+    [981]="00000000000000000000000000000000040870c0000000100ff2008fffffffff",
+    [982]="7fffffffffffffffffff000600000000d7000000000000000000000000000020",
+    [983]="0000000000000000008008ffffff300003000000000000000000000000000001",
+    [984]="00060bd1020000300008000000000ccf10000000000000000000000000000000",
+    [985]="0000000000000000000000000010000000000000000000000000000000000000",
+    [986]="00fffbfffbffefffffdffffffffffffffffffffffffffff7000000000000022c",
+    [987]="4400000000000000000000ffffffdffffffdffff7fffffffffffffffffffffff",
+    [988]="fff7000000000000000000200000000000000000000000000000000010000000",
+    [989]="000000000000080820c100000000000000000002000000004008000000000000",
+    [990]="00000000000000000000000000000000000008830000000000000000f1000000",
+    [991]="000c0000000000000000000000000000000000000000000fffffffffffffffff",
+    [992]="fffffffffffffffffffffffffffffffffffffffffffffff10000000000000000",
+    [993]="0000000000000000000000000000000000000000004000100000000010000000",
+    [994]="00000000000000000000ef30400000100000000000000000080009ff09100000",
+    [995]="0000000000000081000000000000007000800c02000000000000000000000000",
+    [996]="00000008400000000000000000000000000000000000c0000000000000000000",
+    [997]="0000000000000000000000000000000000000000008000000000000000000000",
+    [998]="0000000000000000000000000000000000000002007c8000000000008ffff000",
+    [999]="0000000000000000000000000000000084000000000000000220000000000000",
+    [1000]="000000000f030062000000000000000000000000000000000000000000000000",
+    [1003]="0000000000000000000000000000000100000000080000000000000000000000",
+    [1004]="00000000000000000008800004180000000000000000000800510000082810f7",
+    [1005]="f00000000000ffff710000000000000000000000000000000000000000020000",
+    [1006]="0000000000000000000000000000000000000200000000000000000000000000",
+    [1007]="000030000000000000000c000000000000000e20000000000000000000000000",
+    [1008]="8000000000000000000000000000000000000000000000000000000000000010",
+    [1009]="0000800000000000000000000000000000000000000000000000000440000000",
+    [1010]="0000000000000000000000000200000000000000000c00000000870000000000",
+    [1011]="0000000000000000400000000000000000000000000000000000000000000000",
+    [1012]="0000000000000000000000000000000000000042000000000100000000000000",
+    [1013]="0000000200000000000000000000000003000000000000000000000000000000",
+    [1015]="040000000000c300000000000000000000000400000000000000000000000000",
+    [1016]="00000000000000000cb1df70812af10000030b0000000000000080000000008f",
+    [1017]="7700000000000000000020000100400000000000040000000000000000000000",
+    [1018]="000cbb3000000000000000001000000000000000000010fffffffff700000000",
+    [1019]="0000b00020000008000000000000000000000000000000000000000000000000",
+    [1024]="0000000000000000000000000000000000000000000000000000020000000000",
+    [1025]="0000000020000000000000000000000000000000000000000000000000001000",
+    [1026]="000100000000000000000000000700000000e000500000000000000008701400",
+    [1027]="2200000000000000000000000830070000000000000000000000000000000000",
+    [1028]="0008100000000080000000000000000000ef70006bf100000000000000effd6f",
+    [1029]="7dd900000000000082000a300000000000000000000000000000000000000000",
+    [1030]="00000000000000000000000000000000000000000000000000000000000000c8",
+    [1031]="3000000003000030008fffffffffffffffffffffffffffffffffffff90000000",
+    [1032]="00efffffffff1000000000000000000000000000013000000000000000000000",
+    [1033]="0000000000000000000000000000000000000000000000000000000800000200",
+    [1034]="0000000000000000000000000000000000000000000000000001000000000000",
+    [1035]="0000000000000000000000000060000000002000000003000000000000000000",
+    [1036]="00000000000000000000000000000000000e1000000000000000000000000000",
+    [1037]="8100000000000000000000000000000000000000000000000000000000000000",
+    [1038]="0540ad000003040000045002000e100000000000000000000001000000000000",
+    [1039]="0000000000000000000000000000000000000000014720000000000000000000",
+    [1040]="0087000000000000000000000000000000000000000000f16000000000000000",
+    [1042]="0000000000000000000000000000000001b820000000000000000000000002a0",
+    [1043]="0000000000000000280ca0001000000060000000004000000000083040010018",
+    [1044]="4010802040000000003200006000000000000f10020000040000400020000000",
+    [1045]="0000000000000000000000000004000000000000000000000000000000000000",
+    [1047]="8100050000000000000200000000000000000000100000000000000000000000",
+    [1048]="004000100000127008000000000000087e0000000000000001000ce005300811",
+    [1049]="030c100287400000000000300c00001082000000200000000000000000000001",
+    [1050]="22cf1032000000000028f0000000300000000000080000040610920020000000",
+    [1051]="00000000000000000000000000000000000000000000200d0020000000000000",
+    [1052]="000c0000080000000000000000000000000000000000000e1000000000000000",
+    [1053]="0000000000000000000000000824e00000008f000086020e0006200000004000",
+    [1054]="0400000000000000000f0000100000100000000004061dc7a501ee05f330ef3b",
+    [1055]="dff73fff7440000008000000030000000000ef00000033048100004c3f300007",
+    [1056]="c900000000000000000000038100000000000000000000000000000000000000",
+    [1058]="0000650ef8103200000080000000000000000000000000000000000000000871",
+    [1059]="0000000000000000000000006f7c210000000000000000000000000000080400",
+    [1060]="0000000000000000281000000000000000000000000000000000000000000083",
+    [1061]="47f6080c5eeefff00000000009fffffdffffffe0f000effff10c01000000000c",
+    [1062]="1a50074c7fff10000360800201000070318cfff100000ef7fff000087020000d",
+    [1063]="0000080ffff183f4000000000000000000000000000000680000000000000000",
+    [1064]="00cfef72008fff10fffebfffbf7dffffffffffff3ffffffff70afff5b4a0e443",
+    [1065]="f870380e06f70ecfffbffffffffffffffffffff3ffffff35ccfffff000000000",
+    [1066]="0000000201120000000630000dea1804a10000400000000f31fe62bf7bf02200",
+    [1067]="000d300200000000000000000000000000ef70170cfbf7ffffbfffffefffffff",
+    [1068]="fffffff18b78efffffffffffffffffffffffffffffffffff7ffffffff3ce04c0",
+    [1069]="000000000000000000000000008100000c377f14b000f60120008f8000000000",
+    [1070]="00000000fffffffffffffffffff7802f1000000200020000000000000800c200",
+    [1071]="fff7ffffffefffff3ffff001ef1c300000000000000000000288dffd309fe152",
+    [1072]="0003000b400090c00200020000000008fff3004000000030000000000000008d",
+    [1073]="ffff5e1c32000fffff300010008810000000000000000000000800008f547acf",
+    [1074]="d387a5bdb200000000840100c7e0008200000000000000000000000000000000",
+    [1075]="000000020cf100000000008210000000000080000000000400000000004ea000",
+    [1076]="0000044000000000200000000000000ffffffffffff4a14e30004b004210434b",
+    [1077]="afd160f7000000000000000000009837c080000000408f080001082081000600",
+    [1078]="ffbf3a670000000000000008f500081087200000000020041000000008f10000",
+    [1079]="008140000008fc1000000000000ff30000000000000000000800000000008b70",
+    [1080]="00000410000000cf3000200000000000040008020000000000060c000008fb00",
+    [1081]="00004000000c3000000000000000000000000cffff120100ffffffffffffffff",
+    [1082]="fffffffffffffffffffffffffffffff80039110064000dc004cfdffdffffffff",
+    [1083]="5ef1820e053000000000a10000000000000000000000000000000004008fffff",
+    [1084]="b1cc00060000800400000000000000000000b202203000000000c70000000000",
+    [1085]="0000000000000000000003000000000000000482000010043e1007b341004000",
+    [1086]="e0060000a000420cb08060000e700000000e70000048402000002000c1000020",
+    [1087]="00000000000000000000000000000004c1000800000000040300000000008000",
+    [1088]="0008000000200000000000000000000000000000000000000000001000000000",
+    [1089]="0003000000000100000001000000000000000000000000000000000000090000",
+    [1090]="061000000040000000000000000000008ef7400000080022000cfffffffb0088",
+    [1091]="ffffff70800000000000c96ef00008000000004000f710200000a00000002000",
+    [1092]="000000000a842000000000000000000000000000000000000000000000000000",
+    [1093]="00060000000000000000000000a0000cfbbf9b7f77d6af210000000000000000",
+    [1094]="000008118800000001000000000083000080000000000000000000000000cd3a",
+    [1095]="efd00080000028000ccfd1022044040020900000000004100000000010000800",
+    [1096]="0000000b8c08000000000000081400b80000002001000004000000c2a4000008",
+    [1097]="5820000000000000000800000008000000000000000008f90c87f51181000000",
+    [1098]="0000000000008ca2000c100000000000000340f0c7fffffffffffef7fff1d000",
+    [1099]="871d00800000000000000000000000002000000000000000c00000000000c10c",
+    [1100]="1000000fc300002340a11efffffffffbf3000400000000000000000000000000",
+    [1101]="00000000801000000e00000000000000002087effb43000c30003c4010142000",
+    [1102]="0000000000000000000000000000000000000000008704000000000040400000",
+    [1103]="000100001000df0000000000000000000000000000000c8b0010000000000000",
+    [1104]="0813400e40000000000d083b2000000000000000000000000000000000000000",
+    [1106]="00000000000000000000000000000e8000000000000000000000000020000002",
+    [1107]="0000000000000000050820100000000000000020000000000000000000000000",
+    [1109]="0000000000000000000000000000000000b4400ae41000030030000000004c46",
+    [1110]="6e0630a03a00044005000000044910c200000000f00000000020000400000000",
+    [1111]="000000000000000000000000000000000000000608f002000000000000000091",
+    [1112]="000000b5b1b20000000000000000000000000000008b50804f00000000000000",
+    [1113]="00000000000000000000000000008800000000003e0f0000000000000000f300",
+    [1114]="08100001000000400e0013fffff1000000080000080b40000000000000000000",
+    [1116]="000000000000000000000000000010000000000000013000000000000000000a",
+    [1117]="30d00000000000f1200000000000028fff000010000000800030000010000073",
+    [1118]="6c000000000088fff8b9d7c5dff70e1080008c1000000000028800f000000000",
+    [1119]="00000000000000000e33000000f10000020021d0000000000000000000000000",
+    [1120]="0000006ff0000000000000000000000000000000000000000000000000000000",
+    [1121]="efffffffffff7ffff70008050000000000000000000000000000000000000000",
+    [1125]="0000000000000000000000000000000000000000000000000004000000000000",
+    [1131]="0000001000000000000000000000000000000000000000000000000000000000",
+    [1140]="0000000040000000000000000000000000000000000000000000000000000000",
+}
+function H.HasEnglishName(id)
+    local page=pages[math.floor(id/256)]
+    if not page then return false end
+    local n=math.floor(id%256/4)+1
+    return math.floor(tonumber(page:sub(n,n),16)/2^(id%4))%2==1
 end

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-16",
-  "version": "0.9.5-beta.13",
-  "archive": "GrinPriceCharts-0.9.5-beta.13.zip",
-  "package_sha256": "c979cc4add06f08edecab97612a3fbd3d0c52101243f1211afa1a740c61d0a63",
+  "date": "2026-12-17",
+  "version": "0.9.7",
+  "archive": "GrinPriceCharts-0.9.7.zip",
+  "package_sha256": "539e6f8295ca271e0483053afac39be39d2769b183f01ce21848c8639416d6fc",
   "review_record": "RELEASING.md",
-  "tests": "All 13 test groups passed on the extracted ZIP under Lua 5.1 and 5.4. Covered graph commands, Smart search and spacing, bag previews, auction lows, providers, transfers, Price Sharing consent, local-only responses, no forwarding, market isolation, limits and interrupts. Live two-player testing is pending.",
+  "tests": "All 17 test groups passed on the extracted stable ZIP under Lua 5.1 and 5.4. Covered name discovery, search, coverage, late replies, passive scan budgets, charts, providers, transfers, the Experimental heading and opt-in Price Sharing boundaries. Live two-player testing is pending.",
   "unresolved_findings": []
 }

@@ -74,6 +74,11 @@ def verify_graph_search(lua):
     expectIDs('thoriumore',10620,ore)
     expectIDs('abiggershield',260210)
     expectIDs("recruit'sshirt",38,6120)
+    expectIDs('bludg grin',10627)
+    expectIDs('grin dog',10627)
+    expectIDs('dog grin')
+    expectIDs('Gnawed Bone',5369,282654)
+    expectIDs('Serrated Knife',3581,287063)
     expectIDs('mage-staff')
     assert(#H.SearchItemNames('brill sha')==2)
     assert(#H.SearchItemNames('he')>5 and H.SearchItemNames('he').more)
@@ -196,6 +201,9 @@ def verify_graph_search(lua):
     expectIDs('mages taff')
     expectIDs('mage staff')
     expectIDs('heavythoriumore')
+    expectIDs('bludg grin')
+    expectIDs('grin dog')
+    expectIDs('Bludgeon of the Grinning Dog',10627)
     expectIDs('Defias Mage Staff',1928)
     expectIDs('Dwarven Magestaff',2072)
     assert(#H.SearchItemNames('mage')==0 and #H.SearchItemNames('mage boot')==0)
@@ -233,6 +241,15 @@ def verify_graph_search(lua):
     event('AUCTION_HOUSE_CLOSED')
     command('options'); assert(not chart:IsShown() and Settings.opens==opens+3); closeSettings()
     command(''); assert(visible('Settings') and not visible('Dock') and input:HasFocus())
+    -- Both forms must resolve without an item in the WoW cache.
+    local staff='Bludgeon of the Grinning Dog'
+    for _,query in ipairs({'bludg grin','grin dog'}) do
+        typeIn(query)
+        assert(menu:IsShown() and rows[1].title:GetText()==staff and rows[1].id.text=='#10627')
+        command(query)
+        assert(reads[#reads]==10627 and visible(staff))
+        command('')
+    end
     quietSearch('Mage')
     menu.scripts.OnMouseWheel(menu,-1)
     rows[5].scripts.OnClick()

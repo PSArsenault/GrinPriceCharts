@@ -31,6 +31,7 @@ def verify_sharing(runtime):
             StaticPopupDialogs={}; clock=1900000000; activeMarket='1 /  / Normal / Horde'
             GrinPricesDB={markets={[activeMarket]={}}, extraItems={}}; m=GrinPricesDB.markets[activeMarket]
             H={CurrentMarket=function() return activeMarket end,FinishHistoryImport=function() merges=(merges or 0)+1 end,
+               TrackHistoryItem=function(id) assert(type(id)=='number') end,
                 CreateSettings=function() end,OpenShareCode=function(s) code=s end}
             function time() return clock end
             GetTime=now; function debugprofilestop() return 0 end

@@ -130,7 +130,7 @@ TooltipDataProcessor={AddTooltipPostCall=function(kind,f) assert(kind==0); itemP
 C_AuctionHouse={SendSearchQuery=function() end,SendSellSearchQuery=function() end}
 ''')
 ns=l.table(Catalog=l.table_from([123]))
-for f in ['ItemNames.lua','Search.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
+for f in ['ItemNames.lua','Search.lua','Discovery.lua','History.lua','PeerHistory.lua','Providers.lua','Variants.lua','AuctionatorDock.lua','Dock.lua','Main.lua']:
     l.execute((root/'GrinPrices'/f).read_text(encoding='utf-8'),'GrinPrices',ns)
 l.globals().H=ns
 l.execute('''
@@ -318,11 +318,27 @@ verify_transfer(l)
 from test_peersettings import verify_peer_settings
 verify_peer_settings(l)
 
+from test_searchcounter import verify_search_counter
+verify_search_counter(l)
+
 from test_auctionpreview import verify_auction_preview
 verify_auction_preview(l)
 
 from test_graphsearch import verify_graph_search
 verify_graph_search(l)
+
+# The UI harness uses a tiny catalog. Check the actual packaged one separately.
+full=l.table()
+l.execute((root/'GrinPrices'/'Catalog.lua').read_text(encoding='utf-8'),'GrinPrices',full)
+indexed={int(i) for row in ns.EnglishItemIndex.splitlines() if row
+         for i in row.split('\t')[1].split(',')}
+missing=set(full.Catalog.values())-indexed
+assert not missing, f'Catalog items missing from English search: {sorted(missing)}'
+assert {i for i in range(max(indexed)+2) if ns.HasEnglishName(i)} == indexed
+print(f'PASS: English search covers all {len(full.Catalog)} catalog IDs')
+
+from test_discovery import verify_discovery
+verify_discovery(LuaRuntime)
 
 # Open a real graph in the mock UI. Do not let any provider fill the gap.
 l.execute("""

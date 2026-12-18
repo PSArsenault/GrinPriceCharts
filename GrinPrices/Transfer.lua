@@ -310,7 +310,12 @@ function H.ImportHistory(text,expected,yieldWork)
     for market,items in pairs(staged) do
         local target=GrinPricesDB.markets[market] or {}
         GrinPricesDB.markets[market]=target
-        for id,item in pairs(items) do if item then target[id]=item end end
+        for id,item in pairs(items) do
+            if item then
+                target[id]=item
+                H.TrackHistoryItem(id)
+            end
+        end
     end
     H.FinishHistoryImport(extras)
     return ('History merged. %d item records processed.'):format(itemCount)

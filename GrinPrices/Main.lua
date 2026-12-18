@@ -13,14 +13,7 @@ local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
 local points, chartStart, chartEnd = {}, 0, 1
 local collecting, collector, nextScan = false, nil, 0
-local catalogSet = {}
-for _, id in ipairs(H.Catalog) do catalogSet[id] = true end
-local function learn(id)
-    if type(id)=='number' and id>0 and not catalogSet[id] then
-        catalogSet[id]=true; H.Catalog[#H.Catalog+1]=id
-        GrinPricesDB.extraItems[id]=true
-    end
-end
+local learn=H.LearnItem
 local W, HEIGHT = 300, 180
 local function plain(v)
     if issecretvalue and issecretvalue(v) then return nil end
@@ -232,7 +225,7 @@ local function sample()
     end
     draw()
 end
--- Read cached TSM prices only. Never sends an auction-house query.
+-- Read cached provider prices only. Never sends an auction-house query.
 local function collect()
     if collecting or time()<nextScan then return end
     resolveMarket()
@@ -446,13 +439,12 @@ local function openGraph(query,matches)
 end
 local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     id=plain(id)
-    if type(id)~='number' or id<=0 or (key and not itemKeyOK(key)) then return end
+    if (key and not itemKeyOK(key)) or not learn(id) then return end
     link=plain(link)
     cancelNameLookup()
     local previous,previousKey=selected,selectedKey
-    selectedID=math.floor(id)
+    selectedID=id
     selected=selectedID
-    learn(selected)
     selectedLink,selectedKey,selectedName=link,key,displayName
     selectedViaAuctionator=viaAuctionator
     if link then selected=H.Variant(link) or selected end
@@ -530,6 +522,7 @@ end
 -- neither a provider sample nor a price to share or persist as a base price.
 local function commodityResults(id)
     local api=C_AuctionHouse
+    if ahOpen then learn(id) end
     if not ahOpen or not id or id~=selected or not api.GetNumCommoditySearchResults then return end
     local low
     local count=plain(api.GetNumCommoditySearchResults(id)) or 0
@@ -547,6 +540,7 @@ local function commodityResults(id)
 end
 local function capture(key,fresh)
     if not (ahOpen and itemKeyOK(key) and C_AuctionHouse and C_AuctionHouse.GetNumItemSearchResults) then return end
+    learn(key.itemID)
     resolveMarket(); if not market then return end
     local rows={}
     local count=plain(C_AuctionHouse.GetNumItemSearchResults(key)) or 0
@@ -678,13 +672,18 @@ local events=CreateFrame('Frame')
 for _, event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','PLAYER_REGEN_DISABLED','AUCTION_HOUSE_SHOW','AUCTION_HOUSE_CLOSED',
     'AUCTION_HOUSE_BROWSE_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_ADDED',
     'COMMODITY_SEARCH_RESULTS_UPDATED','COMMODITY_SEARCH_RESULTS_ADDED'}) do events:RegisterEvent(event) end
-events:SetScript('OnEvent',function(_,event,name)
+if C_AuctionHouse and C_AuctionHouse.GetReplicateItemInfo then
+    pcall(events.RegisterEvent,events,'REPLICATE_ITEM_LIST_UPDATE')
+end
+function H.WatchLateNames(active)
+    -- Full scans may fire thousands of load events. Listen only when needed.
+    if active then pcall(events.RegisterEvent,events,'ITEM_DATA_LOAD_RESULT')
+    else pcall(events.UnregisterEvent,events,'ITEM_DATA_LOAD_RESULT') end
+end
+events:SetScript('OnEvent',function(_,event,name,success)
     if event=='ADDON_LOADED' and name=='GrinPrices' then
         GrinPricesDB=GrinPricesDB or {version=1,markets={}}
-        GrinPricesDB.extraItems=GrinPricesDB.extraItems or {}
-        for id in pairs(GrinPricesDB.extraItems) do
-            if not catalogSet[id] then catalogSet[id]=true; H.Catalog[#H.Catalog+1]=id end
-        end
+        H.InitializeDiscovery()
         GrinPricesDB.version=2
         days=GrinPricesDB.defaultDays or 1
     elseif event=='PLAYER_LOGIN' then
@@ -692,11 +691,15 @@ events:SetScript('OnEvent',function(_,event,name)
         if H.CreateSettings then H.CreateSettings() end
         C_Timer.After(20,collect)
         C_Timer.NewTicker(60,collect)
+        H.StartDiscovery()
         if TooltipDataProcessor and Enum.TooltipDataType and GameTooltip then
             TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,itemTooltip)
             GameTooltip:HookScript('OnHide',tooltipEnded)
             GameTooltip:HookScript('OnTooltipCleared',tooltipEnded)
         end
+    elseif event=='ITEM_DATA_LOAD_RESULT' then H.ItemNameReady(name,success)
+    elseif event=='REPLICATE_ITEM_LIST_UPDATE' then
+        if ahOpen then H.ObserveScan() end
     elseif event=='ITEM_SEARCH_RESULTS_UPDATED' or event=='ITEM_SEARCH_RESULTS_ADDED' then capture(name,true)
     elseif event=='COMMODITY_SEARCH_RESULTS_UPDATED' or event=='COMMODITY_SEARCH_RESULTS_ADDED' then commodityResults(plain(name))
     elseif event=='AUCTION_HOUSE_BROWSE_RESULTS_UPDATED' then
@@ -733,6 +736,7 @@ events:SetScript('OnEvent',function(_,event,name)
             end
         end)
     elseif event=='AUCTION_HOUSE_CLOSED' then
+        H.EndScan()
         cancelNameLookup()
         ahOpen=false; queued=false
         resetSelection()
@@ -795,7 +799,7 @@ function H.SettingsStatus()
     local scan=GrinPricesDB.lastScan
     if collecting then return 'Collecting cached prices (pauses during combat).' end
     if scan then return ('Last collection: %s\n%d items with prices out of %d.'):format(date('%b %d %H:%M',scan.at),scan.priced,scan.total) end
-    return 'Waiting for the first collection of cached TSM prices.'
+    return 'Waiting for the first collection of cached prices.'
 end
 openManualItem=function(id,link,displayName)
     suppressed=false

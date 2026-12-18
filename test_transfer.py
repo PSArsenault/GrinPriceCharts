@@ -81,7 +81,10 @@ def verify_transfer(lua):
     H.Record(market,5,stamp,99,nil,'Auctionator')
     H.Record(market,5,stamp+1800,111,nil,'Auctionator')
     H.Record(market,19000,stamp,100,nil,'TSM')
+    local track,tracked=H.TrackHistoryItem,{}
+    H.TrackHistoryItem=function(id) tracked[id]=true; track(id) end
     local function assertUntouched()
+        assert(not next(tracked))
         assert(not market[1] and not db.markets[b] and not next(db.extraItems) and market[19000])
     end
     assert(not pcall(H.ImportHistory,history:sub(1,-3))); assertUntouched()
@@ -96,6 +99,8 @@ def verify_transfer(lua):
     assert(not dialog:IsShown())
     assert(field:GetText()=='' and market==db.markets[a] and market[10000] and market[19000])
     assert(db.extraItems[12345678] and H.ExportPreferences()==prefs)
+    assert(tracked[10000] and tracked['v:5:-2'] and not db.extraItems[10000])
+    H.TrackHistoryItem=track
     local special=db.markets[b]['v:5:-2']
     assert(special.source=='Observed' and H.Points(special)[1].low==33)
     assert(H.Points(special)[1].origin=='I')

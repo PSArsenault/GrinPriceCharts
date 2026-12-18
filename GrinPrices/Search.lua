@@ -7,7 +7,17 @@ function H.ItemQuery(text)
     return (text:match('^%s*(.-)%s*$'):gsub('%s+',' '))
 end
 
--- Match the bundled index in place, without building a second item database.
+-- Search the bundled string in place. Append discoveries to small blocks so
+-- learning a single name never copies the full index or rebuilds it on typing.
+local blocks,original={H.EnglishItemIndex},{}
+function H.IndexDiscovery(id,name)
+    if original[id] then return end
+    original[id]=name
+    local last=#blocks
+    if last==1 or #blocks[last]>=4096 then last=last+1; blocks[last]='\n' end
+    blocks[last]=blocks[last]..(strlower or string.lower)(name)..'\t'..math.floor(id)..'\n'
+end
+
 local function addMatches(out,name,ids)
     local title=name:gsub('(%S+)',function(word)
         if word=='of' or word=='the' or word=='and' then return word end
@@ -15,7 +25,8 @@ local function addMatches(out,name,ids)
     end)
     for id in ids:gmatch('%d+') do
         if #out==matchLimit then out.more=true; return end
-        out[#out+1]={id=tonumber(id),name=title}
+        local number=tonumber(id)
+        out[#out+1]={id=number,name=original[number] or title}
     end
 end
 function H.SearchItemNames(text)
@@ -23,14 +34,25 @@ function H.SearchItemNames(text)
     local out={}
     if wanted=='' or #wanted>150 or wanted:find('|',1,true) then return out end
     local ids=H.EnglishItemIDs(wanted)
-    if ids then
-        addMatches(out,wanted,ids)
-        return out
+    if ids then addMatches(out,wanted,ids) end
+    if #blocks>1 then
+        local key='\n'..wanted..'\t'
+        for i=2,#blocks do
+            local block,pos=blocks[i],1
+            while true do
+                local _,stop=block:find(key,pos,true)
+                if not stop then break end
+                pos=block:find('\n',stop+1,true)
+                addMatches(out,wanted,block:sub(stop+1,pos-1))
+                if out.more then return out end
+            end
+        end
     end
+    if #out>0 then return out end
     if GrinPricesDB.smartSearch==false or #wanted<2 or wanted:match('^%d+$') then return out end
     local words={}
     for word in wanted:gmatch('%S+') do words[#words+1]=word end
-    local index,first=H.EnglishItemIndex,words[1]
+    local index,first=blocks[1],words[1]
     for i=2,#words do words[i]=' '..words[i] end
     -- Bound each group independently so common leading prefixes can't hide
     -- later words. Check only the name portion of each newline-delimited row.
@@ -84,15 +106,17 @@ function H.SearchItemNames(text)
             end
         end
     end
-    scan('\n'..first,leading)
-    scan(' '..first,later)
-    -- Keep normal word matches first, even when one spelling already
-    -- matches an item. For example, Mage Staff and Magestaff both exist.
-    if #compact>2 or #words>1 then scan(compact:sub(1,2),spacing) end
-    scan(compact:sub(1,1)..' '..compact:sub(2,2),spacing)
-    -- Longer single terms also find compounds such as Archmage. Keep
-    -- these below full words and word prefixes, and avoid duplicates.
-    if #words==1 and #first>=4 then scan(first,inside) end
+    local startWord,laterWord='\n'..first,' '..first
+    local joined,split=compact:sub(1,2),compact:sub(1,1)..' '..compact:sub(2,2)
+    for i=1,#blocks do
+        if i>1 then index,seen=blocks[i],{} end
+        scan(startWord,leading)
+        scan(laterWord,later)
+        -- Keep literal words ahead of spacing variants and compounds.
+        if #compact>2 or #words>1 then scan(joined,spacing) end
+        scan(split,spacing)
+        if #words==1 and #first>=4 then scan(first,inside) end
+    end
     for _,group in ipairs({leading,later,spacedLeading,spacing,inside}) do
         for _,item in ipairs(group) do out[#out+1]=item end
     end

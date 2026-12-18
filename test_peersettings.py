@@ -14,7 +14,9 @@ def verify_peer_settings(lua):
         return check
     end
     local enabled=box('Share price data')
-    assert(controls['PRICE SHARING'] and not controls.Sync and not controls['Enable automatic peer sync'])
+    local heading=controls['PRICE SHARING  |cffffa65a(Experimental)|r']
+    assert(heading and heading:GetParent()==enabled:GetParent())
+    assert(not controls.Sync and not controls['Enable automatic peer sync'])
     local edge=0
     for _,name in ipairs({'Collection','Graph','Shortcuts','Price Sharing','Backup'}) do
         local tab=controls[name]
@@ -84,4 +86,4 @@ def verify_peer_settings(lua):
     db.peerHistory=previousHistory
     H.PeerOptionsChanged=changed
     """)
-    print("PASS: Price Sharing labels, tab widths, consent, groups, transfers, defaults and cache removal")
+    print("PASS: experimental Price Sharing heading, tab widths, consent, groups, transfers, defaults and cache removal")

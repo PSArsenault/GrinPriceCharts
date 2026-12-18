@@ -176,7 +176,7 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
-    local sections={{'Collection',375,84},{'Graph',398,65},{'Shortcuts',166,86},
+    local sections={{'Collection',395,84},{'Graph',398,65},{'Shortcuts',166,86},
         {'Sync',428,112,'Price Sharing'},{'Backup',476,73}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
@@ -233,14 +233,14 @@ local function createSettingsTabs(parent)
         tabs[name]=tab
     end
     selectPage('Collection')
-    return pages
+    return pages,tabs
 end
 
 function H.CreateSettings()
     if panel then return end
     panel=CreateFrame('Frame',nil,UIParent); panel:Hide()
     label(panel,'GrinPriceCharts',16,-16,'GameFontNormalLarge')
-    local pages=createSettingsTabs(panel)
+    local pages,tabs=createSettingsTabs(panel)
     local function section(page,title,y,height)
         local card=CreateFrame('Frame',nil,page,'BackdropTemplate')
         card:SetPoint('TOPLEFT',16,y); card:SetPoint('TOPRIGHT',-16,y); card:SetHeight(height)
@@ -304,7 +304,7 @@ function H.CreateSettings()
         local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
         refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
     end
-    local sync=section(pages.Sync,'PRICE SHARING',0,142)
+    local sync=section(pages.Sync,'PRICE SHARING  |cffffa65a(Experimental)|r',0,142)
     peerChoice(sync,'enabled','Share price data',-30)
     label(sync,'Charts can automatically request up to 7 days of hourly prices.\n'..
         'Other players can see your character and the item you request.\n'..
@@ -325,16 +325,32 @@ function H.CreateSettings()
         cleared:SetText('Peer history cleared.')
     end)
     pages.Sync:SetScript('OnHide',function() cleared:SetText('') end)
-    local statusCard=section(pages.Collection,'COLLECTION STATUS',-258,103)
+    local statusCard=section(pages.Collection,'COLLECTION STATUS',-258,123)
     local state=label(statusCard,'',14,-34)
+    local coverage=label(statusCard,'',14,-68)
+    local function refreshCoverage()
+        local named,tracked
+        if H.SearchCoverage then named,tracked=H.SearchCoverage() end
+        coverage:SetText(named and tracked and
+            ('Searchable items: %d / %d tracked IDs'):format(named,tracked) or
+            'Searchable items: not ready yet.')
+    end
+    function H.RefreshSearchCoverage()
+        if statusCard:IsVisible() then refreshCoverage() end
+    end
+    local function refreshStatus()
+        state:SetText(H.SettingsStatus())
+        refreshCoverage()
+    end
+    tabs.Collection:HookScript('OnClick',refreshStatus)
     local function refresh()
         for _,fn in ipairs(refreshers) do fn() end
         iconCheck:SetChecked(GrinPricesDB.showItemIcon or false)
         previewCheck:SetChecked(GrinPricesDB.previewBags~=false)
         H.RefreshSearchOption()
-        state:SetText(H.SettingsStatus())
+        if pages.Collection:IsShown() then refreshStatus() end
     end
-    button(statusCard,'Refresh status',14,-68,120,refresh)
+    button(statusCard,'Refresh status',14,-88,120,refresh)
     local defaults=section(pages.Backup,'DEFAULT SETTINGS',-238,86)
     button(defaults,'Restore defaults',14,-32,130,function()
         GrinPricesDB.peerOptions=nil
