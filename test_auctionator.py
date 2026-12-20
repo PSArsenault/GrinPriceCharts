@@ -88,8 +88,27 @@ local prices,history,posting=listing(sell),listing(sell),listing(sell)
 sell.CurrentPricesListing,sell.HistoricalPriceListing,sell.PostingHistoryListing=prices,history,posting
 history:Hide(); posting:Hide()
 sell.SaleItemFrame.itemInfo={itemID=13444,itemLink='|Hitem:13444|h[Potion]|h'}
+local api=C_AuctionHouse
+local oldCount,oldInfo=api.GetNumCommoditySearchResults,api.GetCommoditySearchResultInfo
+local current=24400
+api.GetNumCommoditySearchResults=function(id) assert(id==13444); return 1 end
+api.GetCommoditySearchResultInfo=function(id) return {itemID=id,quantity=47,unitPrice=current} end
+event(nil,'COMMODITY_SEARCH_RESULTS_UPDATED',13444)
 flush()
 assert(sampled==13444 and chart:GetParent()==sell and select(2,chart:GetPoint(1))==prices)
+local function checkSell(expected)
+    local item=GrinPricesDB.markets[H.CurrentMarket()][13444]
+    assert(item.liveLow==current and item.source=='Observed')
+    for _,child in ipairs(chart.children) do
+        local label=rawget(child,'text') or ''
+        if label:find('AH low: |r'..expected,1,true) and label:find('Saved low: |r'..expected,1,true) then return end
+    end
+    error('unmatched Auctionator selling low '..expected)
+end
+checkSell('2g 44s 0c')
+current=25500; event(nil,'COMMODITY_SEARCH_RESULTS_ADDED',13444); checkSell('2g 55s 0c')
+current=20000; event(nil,'COMMODITY_SEARCH_RESULTS_UPDATED',13444); checkSell('2g 0s 0c')
+api.GetNumCommoditySearchResults,api.GetCommoditySearchResultInfo=oldCount,oldInfo
 previewBagItem(sell.SaleItemFrame.itemInfo.itemLink)
 assert(offset(prices)==142 and offset(history)==4 and offset(posting)==4)
 prices:Hide(); history:Show(); hooks.SetView(); flush()

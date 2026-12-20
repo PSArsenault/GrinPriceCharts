@@ -41,7 +41,8 @@ def verify_auction_preview(lua):
     local function leave() tip:Hide(); flush() end
     local function showing(id) assert(text('Item #'..id), 'chart should show '..id) end
     local function checkPrice()
-        assert(text('AH low: ') and text('2g 39s 0c') and text('Saved low: ') and text('1g 80s 49c'))
+        assert(text('AH low: |r2g 39s 0c') and text('Saved low: |r2g 39s 0c') and text('Market:|r 0g 89s 2c'))
+        assert(text('Auction house · Collected locally'))
     end
     local oldPrint,oldRegion,oldRealm,oldRule=print,GetCurrentRegionName,GetRealmName,C_GameRules.IsGameRuleActive
     GetCurrentRegionName=function() return 'US' end
@@ -75,13 +76,33 @@ def verify_auction_preview(lua):
     checkPrice()
     local market=db.markets[H.CurrentMarket()]
     local saved=market[air].data
-    assert(not saved:find('23900',1,true))
+    assert(saved:find(':23900:8902:Observed;',1,true))
+    assert(#H.PeerOffer(H.CurrentMarket(),air,time())==0)
+    local plot
+    for _,child in ipairs(chart.children) do if rawget(child,'yTicks') then plot=child end end
+    local tooltipLines={}
+    local oldCursor,oldTime=GetCursorPosition,time
+    plot.IsMouseOver=function() return true end
+    plot.GetLeft=function() return 0 end
+    plot.GetEffectiveScale=function() return 1 end
+    GetCursorPosition=function() return plot:GetWidth(),0 end
+    tip.AddLine=function(_,line) tooltipLines[#tooltipLines+1]=line end
+    time=function() return oldTime()+1800 end
+    plot.scripts.OnUpdate(plot,.2)
+    local lines=table.concat(tooltipLines,'|')
+    assert(lines:find('Auction house · observed 30m ago',1,true))
+    assert(lines:find('TSM Market · cache read 30m ago',1,true))
+    assert(lines:find('Exact cache update time unavailable.',1,true))
+    GetCursorPosition,time=oldCursor,oldTime
+    tip.AddLine=nil; plot.IsMouseOver=nil; plot.GetLeft=nil; plot.GetEffectiveScale=nil
     tooltip(ore); showing(ore)
     assert(text('Bag preview') and not text('AH low: '))
     tooltip(123); tooltip(ore); flush(); tick(); showing(ore)
     assert(#calls==1 and calls[1]==air and market[air].data==saved and not market[ore])
     assert(H.PeerItemVisible(air) and not H.PeerItemVisible(ore))
+    api.GetNumCommoditySearchResults=function(id) return #rows end
     event('COMMODITY_SEARCH_RESULTS_ADDED',ore)
+    assert(market[ore].data:find(':5:8902:Observed;',1,true))
     leave(); showing(air); checkPrice()
     tooltip(ore); tip.scripts.OnTooltipCleared(tip); flush(); showing(air)
     tooltip(ore); toggle(false); showing(air)
@@ -98,6 +119,23 @@ def verify_auction_preview(lua):
     owner.TSMSetScript=function() end
     tooltip(123,'GetHyperlink'); leave(); showing(123)
     owner.TSMSetScript=false
+    -- Broad browse work yields. The visible result is immediate. Newer
+    -- details supersede delayed browse rows even before selection changes.
+    event('AUCTION_HOUSE_BROWSE_RESULTS_ADDED',{
+        {itemKey={itemID=air},minPrice=11111,totalQuantity=2},
+        {itemKey={itemID=8123},minPrice=110,totalQuantity=2},
+        {itemKey={itemID=8124},minPrice=222,totalQuantity=1},
+        {itemKey={itemID=8125},minPrice=100,totalQuantity=0},
+        {itemKey={itemID=8126,battlePetSpeciesID=4},minPrice=123,totalQuantity=2},
+        {itemKey={itemID=123},minPrice=12345,totalQuantity=1},
+    })
+    local browse=timers[#timers]
+    assert(market[123].liveLow==12345 and not market[8123])
+    api.GetNumCommoditySearchResults=function(id) return #rows end
+    event('COMMODITY_SEARCH_RESULTS_UPDATED',air)
+    browse.run()
+    assert(browse.cancelled and market[air].liveLow==23900 and market[8123].liveLow==110)
+    assert(market[8124].liveLow==222 and not market[8125] and not market[8126])
     hooks.SendSearchQuery({itemID=air})
     event('COMMODITY_SEARCH_RESULTS_UPDATED',air); checkPrice()
     tooltip(ore); hooks.SendSellSearchQuery({itemID=234}); showing(ore)
@@ -105,7 +143,24 @@ def verify_auction_preview(lua):
     hooks.SendSellSearchQuery({itemID=air})
     event('COMMODITY_SEARCH_RESULTS_UPDATED',air); checkPrice()
     rows={}; event('COMMODITY_SEARCH_RESULTS_UPDATED',air)
-    assert(not text('AH low: ') and text('1g 80s 49c'))
+    assert(not text('AH low: ') and text('Saved low: |r2g 39s 0c'))
+    -- Non-commodity results arrive before the native selection. Ignore
+    -- bid-only rows, wrong links and ambiguous/unreadable data.
+    local gearKey={itemID=55123,itemLevel=20}
+    local baseGear={{itemKey=gearKey,quantity=2,buyoutAmount=50000},
+        {itemKey=gearKey,bidAmount=1},{buyoutAmount=2},
+        {itemLink=link(123),itemKey=gearKey,buyoutAmount=3},
+        {itemKey=gearKey,buyoutAmount=77}}
+    api.GetNumItemSearchResults=function() return #baseGear end
+    api.GetItemSearchResultInfo=function(_,i) return baseGear[i] end
+    issecretvalue=function(v) return v==77 end
+    event('ITEM_SEARCH_RESULTS_ADDED',gearKey)
+    issecretvalue=nil
+    assert(market[55123].liveLow==25000)
+    hooks.SetItemKey(ah.ItemBuyFrame,gearKey)
+    assert(text('AH low: |r2g 50s 0c') and text('Saved low: |r2g 50s 0c'))
+    hooks.SetItemKey(ah.ItemBuyFrame,{itemID=55123,itemLevel=30})
+    assert(not text('AH low: '))
     -- Native purchase, modified click while hovering, and sell-side variant.
     TSM_API.IsUIVisible=function() return false end
     hooks.SetItemIDAndPrice(ah.CommoditiesBuyFrame,air)
@@ -128,6 +183,8 @@ def verify_auction_preview(lua):
     api.GetItemSearchResultInfo=function(_,i) return gear[i] end
     event('ITEM_SEARCH_RESULTS_UPDATED',{itemID=345,itemLevel=0,itemSuffix=0})
     assert(text('AH low: |r2g 80s 0c'))
+    assert(market['v:345:-35'].data:find(':28000::Observed;',1,true))
+    assert(market['v:345:-2'].data:find(':2000::Observed;',1,true) and not market[345])
     tooltip(ore); leave(); showing('v:345:-35')
     assert(text('AH low: |r2g 80s 0c'))
     tooltip(ore); event('AUCTION_HOUSE_CLOSED'); leave()

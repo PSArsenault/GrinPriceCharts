@@ -31,6 +31,16 @@ end
 function H.IsLocalProviderPoint(p)
     return p.origin=='L' and (p.source=='TSM' or p.source=='Auctionator')
 end
+-- The gold overlay is always TSM. Do not attach it to an Auctionator
+-- quote on either sharing protocol, and never relay direct AH readings.
+function H.ShareablePoint(p)
+    if not H.IsLocalProviderPoint(p) then return end
+    if p.source=='Auctionator' and p.value then
+        if p.low then return {t=p.t,low=p.low,source=p.source,origin=p.origin} end
+        return
+    end
+    return p
+end
 function H.EncodePoint(p, fallback)
     return string.format('%d:%s:%s:%s;',p.t,p.low or '',p.value or '',p.source or fallback)
 end
@@ -82,21 +92,30 @@ function H.Record(market, id, now, low, value, source)
     item.source=source
     local fallback=type(id)=='string' and 'Observed' or 'TSM'
     local kept,keys = {},{}
+    local recent=H.Interval()
     local function append(p)
         local age=now-p.t
-        local interval=age<H.DAY and H.Interval() or (age<7*H.DAY and 3600 or H.DAY)
-        local key=interval..':'..math.floor(p.t/interval)
-        local index=keys[key] or (#kept+1)
-        kept[index]=p
-        keys[key]=index
+        local interval=age<H.DAY and recent or (age<7*H.DAY and 3600 or H.DAY)
+        -- Keep a live reading even when another source changes during the
+        -- same interval. Removing the previous slot preserves time order.
+        local series=p.origin=='I' and 'I' or p.source=='Observed' and 'A' or (p.low and 'B' or 'M')
+        local key=series..interval..':'..math.floor(p.t/interval)
+        if keys[key] then kept[keys[key]]=false end
+        kept[#kept+1]=p
+        keys[key]=#kept
     end
     for _, p in ipairs(H.Points(item,fallback)) do
-        if p.t > cutoff and p.t<=now then
+        if p.t > cutoff and p.t<now then
             append(p)
         end
     end
     append({t=now,low=low,value=value,source=source,origin=origin})
-    local start=math.max(1,#kept-599)
+    local count=0
+    for i=1,#kept do
+        if kept[i] then count=count+1; kept[count]=kept[i] end
+    end
+    for i=count+1,#kept do kept[i]=nil end
+    local start=math.max(1,count-599)
     local data={}
     for i=start,#kept do data[#data+1]=H.EncodePoint(kept[i],fallback) end
     item.origins=H.EncodeOrigins(kept,start)
@@ -106,7 +125,8 @@ end
 function H.Range(item, now, days, fallback)
     local result, lo, hi = {}, math.huge, 0
     for _, p in ipairs(H.Points(item,fallback)) do
-        if p.t >= now - days * H.DAY then
+        if p.t >= now - days * H.DAY and p.t<=now and
+            not (p.origin=='I' and item.liveAt and item.liveAt>=now-days*H.DAY and p.t>=item.liveAt) then
             result[#result+1] = p
             for _, key in ipairs({'low', 'value'}) do
                 if p[key] then lo = math.min(lo, p[key]); hi = math.max(hi, p[key]) end

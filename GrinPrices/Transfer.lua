@@ -108,8 +108,10 @@ local function exportHistory(share, yieldWork)
                 local entries={}
                 local fallback=type(id)=='string' and 'Observed' or 'TSM'
                 local previousDay
-                for _,p in ipairs(H.Points(item,share and 'Unknown' or fallback)) do
-                    if not share or (H.IsLocalProviderPoint(p) and p.t>=share.cutoff and p.t<=share.at) then
+                for _,row in ipairs(H.Points(item,share and 'Unknown' or fallback)) do
+                    local p=row
+                    if share then p=H.ShareablePoint(row) end
+                    if p and (not share or (p.t>=share.cutoff and p.t<=share.at)) then
                         local day=math.floor(p.t/H.DAY)
                         local pos=#entries+1
                         if share and previousDay==day then pos=pos-1 end
@@ -227,8 +229,15 @@ local function mergeItem(existing, data, now, variant, received)
         encoded[#encoded+1]=H.EncodePoint(points[i],variant and 'Observed' or 'TSM')
     end
     local last=points[#points]
-    return {data=table.concat(encoded),origins=H.EncodeOrigins(points,start),last=last.t,
+    local merged={data=table.concat(encoded),origins=H.EncodeOrigins(points,start),last=last.t,
         source=last.source or (variant and 'Observed' or 'TSM')}
+    -- An import cannot grant a live-price lock or reset the local baseline.
+    if existing then
+        merged.tsmLow,merged.atrLow,merged.preferred=existing.tsmLow,existing.atrLow,existing.preferred
+        merged.liveAt,merged.liveLow,merged.liveMarket=existing.liveAt,existing.liveLow,existing.liveMarket
+        merged.rechecked=existing.rechecked
+    end
+    return merged
 end
 
 function H.ImportHistory(text,expected,yieldWork)
