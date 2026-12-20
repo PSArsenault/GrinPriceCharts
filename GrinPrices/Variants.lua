@@ -16,26 +16,46 @@ local function usable(value)
     if issecretvalue and issecretvalue(value) then return false end
     return type(value)~='table' or not canaccesstable or canaccesstable(value)
 end
--- The first result is the historical series for suffixes. The second is
--- just the lowest loaded buyout matching the open chart, including base gear.
-function H.AuctionMinimum(rows,wanted,level)
-    local result,low={}
+-- Resolve the result's own identity, independent of the active chart.
+-- A partial item key can inherit a suffix from the query, but a conflicting
+-- link, different item or different requested level must not pollute it.
+local function resultKey(row,query)
+    local info,link=row.itemKey,row.itemLink
+    if not usable(info) or not usable(link) then return end
+    if info and (type(info)~='table' or not usable(info.itemID) or not usable(info.itemLevel)
+        or not usable(info.itemSuffix) or not usable(info.battlePetSpeciesID)
+        or (info.battlePetSpeciesID or 0)~=0) then return end
+    local key,id=H.Variant(link)
+    if link and not id then return end
+    if id and info and info.itemID and info.itemID~=id then return end
+    id=id or (info and info.itemID)
+    if type(id)~='number' or id<=0 or (query and id~=query.itemID) then return end
+    local level=(info and info.itemLevel) or (query and query.itemLevel)
+    if query and (query.itemLevel or 0)>0 and level~=query.itemLevel then return end
+    local suffix=info and info.itemSuffix
+    if not suffix or suffix==0 then suffix=query and query.itemSuffix end
+    if suffix and suffix~=0 then
+        if type(suffix)~='number' then return end
+        local variant='v:'..id..':'..suffix
+        if type(key)=='string' and key~=variant then return end
+        key=variant
+    end
+    if query and (query.itemSuffix or 0)~=0 and key~='v:'..id..':'..query.itemSuffix then return end
+    return key or id,level
+end
+function H.AuctionMinimum(rows,wanted,level,query)
+    local result,levels,low={},{}
     for _, row in ipairs(rows) do
-        local amount,quantity,info=row.buyoutAmount,row.quantity,row.itemKey
-        if usable(row.itemLink) and usable(amount) and usable(quantity) and usable(info)
-            and type(amount)=='number' and amount>0 and (quantity==nil or quantity>0)
-            and (not info or (usable(info.itemID) and usable(info.itemSuffix)
-                and usable(info.itemLevel) and usable(info.battlePetSpeciesID) and (info.battlePetSpeciesID or 0)==0)) then
-            local key=H.Variant(row.itemLink) or (info and info.itemID)
-            if type(key)=='number' and info and (info.itemSuffix or 0)~=0 then
-                key='v:'..key..':'..info.itemSuffix
-            end
+        local amount,quantity=row.buyoutAmount,row.quantity
+        if usable(amount) and usable(quantity) and type(amount)=='number' and amount>0 and amount<math.huge
+            and (quantity==nil or (type(quantity)=='number' and quantity>0)) then
+            local key,rowLevel=resultKey(row,query)
             local n=math.floor(amount/(quantity or 1))
-            if type(key)=='string' then result[key]=math.min(result[key] or n,n) end
-            if key and key==wanted and (not level or level==0 or (info and info.itemLevel==level)) then
-                low=math.min(low or n,n)
+            if n>0 and key and (key~=wanted or not level or level==0 or rowLevel==level) then
+                if not result[key] or n<result[key] then result[key],levels[key]=n,rowLevel or 0 end
+                if key==wanted then low=result[key] end
             end
         end
     end
-    return result,low
+    return result,low,levels
 end

@@ -27,8 +27,9 @@ function H.PeerOffer(market,id,now)
     local first,last=window(market,id,now)
     if not first then return {} end
     local hours,offer={},{}
-    for _,p in ipairs(history(market,id)) do
-        if valid(p,first,now) and H.IsLocalProviderPoint(p) then
+    for _,row in ipairs(history(market,id)) do
+        local p=H.ShareablePoint(row)
+        if p and valid(p,first,now) then
             local hour=math.floor(p.t/HOUR)
             if not hours[hour] or p.t>hours[hour].t then hours[hour]=p end
         end

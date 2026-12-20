@@ -112,16 +112,32 @@ def verify_transfer(lua):
     local currentMarket=H.CurrentMarket
     H.CurrentMarket=function() return b end
     assert(not pcall(H.MakeShare,1)) -- Only an imported random-stat variant.
-    H.Record(db.markets[b],201,stamp,701,nil,'Auctionator')
+    H.Record(db.markets[b],201,stamp,701,900,'Auctionator')
+    H.SamplePrices(db.markets[b],203,stamp,24400)
+    local private=H.ExportHistory()
+    H.SamplePrices(db.markets[b],203,stamp-1,23000)
+    H.ImportHistory(private)
+    local locked=db.markets[b][203]
+    assert(locked.liveAt==stamp-1 and locked.liveLow==23000)
+    H.Record(db.markets[b],203,stamp+5,nil,10399,'TSM')
+    local prices=H.Range(locked,time(),1)
+    assert(#prices==2 and prices[1].low==23000 and prices[2].value==10399)
+    assert(#H.Points(locked)==3) -- the import remains available in the backup
+    db.markets[b][203]=nil
+    H.SamplePrices(db.markets[b],203,stamp,24400)
     H.Record(db.markets[b],'v:7:-3',stamp,123,nil,'Observed')
     assert(H.PeerStore(b,202,{{t=stamp,low=998,source='TSM'}},time())==1)
     local header,payload=H.MakeShare(1)
     assert(H.ParseShareHeader(header).items==1)
+    local offer=H.PeerOffer(b,201,time())
+    assert(#offer==1 and offer[1].low==701 and not offer[1].value)
+    assert(#H.PeerOffer(b,203,time())==0)
     db.markets[b]={}
     startImport(); field:SetText(header..'~'..payload)
     assert(action.enabled and action.text=='Merge history' and not next(db.markets[b]))
     click('Apply import')
     assert(not dialog:IsShown() and H.Points(db.markets[b][201])[1].origin=='I')
+    assert(not H.Points(db.markets[b][201])[1].value and not db.markets[b][203])
     assert(not db.markets[b][202] and not db.markets[b]['v:5:-2'] and not db.markets[b]['v:7:-3'])
     assert(not pcall(H.MakeShare,1) and #H.PeerOffer(b,201,time())==0)
     H.ClearPeerHistory()

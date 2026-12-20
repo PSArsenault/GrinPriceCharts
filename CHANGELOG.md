@@ -2,6 +2,22 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.10
+
+**Changes since 0.9.7**
+
+- The blue line now records the lowest matching unit price as auction results arrive while you browse, buy or sell. GrinPriceCharts processes broad searches in small batches and never starts a scan.
+- **Auto** checks for changes in TSM and Auctionator buyouts. An unchanged cached quote can no longer overwrite a newer auction low. The yellow TSM Market estimate can update independently.
+- Hover over a chart point to see the source and age of each price. A cache timestamp tells you when GrinPriceCharts read the provider's data. The underlying scan may be older.
+- On Blizzard's **Sell** tab, both chart sizes now sit below the auction house. This keeps the full price list visible and avoids a missing item ID error that could occur when reopening the window.
+- Hover over the icon beside the item name to see WoW's item tooltip, including random stats when available. To show the icon, open `/gpc settings` → **Graph** → **Show item icon beside its name**.
+
+**Price Sharing (Experimental)** stays off by default and keeps your existing choice. Only locally collected TSM and Auctionator prices qualify for sharing. Direct auction observations, imports and received prices stay out of automatic replies, party offers and share codes. If you opt in, eligible players can see your character's presence and the item you request. Live two-player testing is still pending.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+Share feedback in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or report a bug through [GitHub Issues](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include your version, ruleset and steps to reproduce. Please leave out player names, logs and SavedVariables.
+
 ## 0.9.7
 
 **Changes since 0.9.5-beta.13**

@@ -9,6 +9,8 @@ local selectedViaAuctionator
 -- A bag preview changes only the view. Sampling, sharing and auction results
 -- always use the chosen item, even during a tooltip refresh.
 local preview, listedLow
+local sessionLows={}
+local pending,queue,head,worker={},{},1
 local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
 local points, chartStart, chartEnd = {}, 0, 1
@@ -23,9 +25,14 @@ local function readable(value)
     return type(plain(value))=='table' and (not canaccesstable or canaccesstable(value))
 end
 local function itemKeyOK(key)
-    return readable(key) and type(plain(key.itemID))=='number' and
+    return readable(key) and type(plain(key.itemID))=='number' and key.itemID>0 and
         (not issecretvalue or not (issecretvalue(key.itemSuffix) or issecretvalue(key.itemLevel)
             or issecretvalue(key.battlePetSpeciesID))) and (key.battlePetSpeciesID or 0)==0
+        and type(key.itemSuffix or 0)=='number' and type(key.itemLevel or 0)=='number'
+end
+local function resultID(key)
+    if (key.itemSuffix or 0)~=0 then return 'v:'..key.itemID..':'..key.itemSuffix end
+    return key.itemID
 end
 local function tsmVisible()
     return TSM_API and TSM_API.IsUIVisible and TSM_API.IsUIVisible('AUCTION')
@@ -82,18 +89,59 @@ end
 -- Peer rows exist only in the view. Always rebuild it from the two stores so
 -- a new local reading or a cleared cache immediately takes effect.
 local function graphPoints(now,variant,item)
-    local rows,_,high=H.Range(market and market[item],now,days,variant and 'Observed' or 'TSM')
+    local history=market and market[item]
+    local rows,_,high=H.Range(history,now,days,variant and 'Observed' or 'TSM')
     if not variant and market and H.PeerOption('enabled') then
         local gaps=H.PeerGaps(marketKey,item,now,days)
         if #gaps>0 then
             for _,p in ipairs(gaps) do
-                rows[#rows+1]=p
-                high=math.max(high,p.low or 0,p.value or 0)
+                if not history or not history.liveAt or history.liveAt<now-days*H.DAY or p.t<history.liveAt then
+                    rows[#rows+1]=p
+                    high=math.max(high,p.low or 0,p.value or 0)
+                end
             end
             table.sort(rows,function(a,b) return a.t<b.t end)
         end
     end
     return rows,high
+end
+local function sourceLabel(p)
+    if p.source=='Observed' then return 'Auction house' end
+    return p.source or 'Unknown'
+end
+local function ageLabel(stamp)
+    local seconds=math.max(0,time()-stamp)
+    if seconds<60 then return seconds..'s ago' end
+    if seconds<3600 then return math.floor(seconds/60)..'m ago' end
+    if seconds<H.DAY then return math.floor(seconds/3600)..'h '..(math.floor(seconds/60)%60)..'m ago' end
+    return math.floor(seconds/H.DAY)..'d '..(math.floor(seconds/3600)%24)..'h ago'
+end
+local function seriesInfo(p,low)
+    local direct=low and p.source=='Observed'
+    local name=low and sourceLabel(p) or 'TSM Market'
+    local kind=direct and 'observed' or 'cache read'
+    if p.origin~='L' then kind='recorded' end
+    return name..' · '..kind..' '..ageLabel(p.t)
+end
+local function ownsTooltip(owner)
+    return plain(GameTooltip:IsForbidden())==false and plain(GameTooltip:IsOwned(owner))
+end
+local function hideTooltip(owner)
+    if ownsTooltip(owner) then GameTooltip:Hide() end
+end
+local function showIconTooltip(icon)
+    if not selectedID or preview or not icon:IsVisible() or plain(GameTooltip:IsForbidden())~=false then return end
+    local key=selectedKey
+    GameTooltip:SetOwner(icon,'ANCHOR_RIGHT')
+    -- Some auction rows supply a base link alongside a more specific suffix.
+    if selectedLink and H.Variant(selectedLink)==selected then
+        GameTooltip:SetHyperlink(selectedLink)
+    elseif key and ((key.itemSuffix or 0)~=0 or (key.itemLevel or 0)~=0) then
+        local required=C_AuctionHouse.GetItemKeyRequiredLevel and plain(C_AuctionHouse.GetItemKeyRequiredLevel(key))
+        GameTooltip:SetItemKey(selectedID,key.itemLevel or 0,key.itemSuffix or 0,required)
+    else
+        GameTooltip:SetItemByID(selectedID)
+    end
 end
 local function draw()
     if not frame then return end
@@ -117,7 +165,11 @@ local function draw()
     if GrinPricesDB.showItemIcon and C_Item and C_Item.GetItemIconByID then
         icon=C_Item.GetItemIconByID(itemRef)
     end
-    itemIcon:SetTexture(icon); itemIcon:SetShown(icon~=nil)
+    local level=selectedKey and selectedKey.itemLevel or 0
+    local changed=itemIcon.ref~=itemRef or itemIcon.item~=item or itemIcon.itemLevel~=level
+    itemIcon.ref,itemIcon.item,itemIcon.itemLevel=itemRef,item,level
+    itemIcon.texture:SetTexture(icon); itemIcon:SetShown(icon~=nil)
+    if icon and changed and ownsTooltip(itemIcon) then showIconTooltip(itemIcon) end
     heading:ClearAllPoints(); heading:SetPoint('TOPLEFT',icon and 150 or 130,-8)
     heading:SetWidth(math.max(30,frame:GetWidth()-(icon and 310 or 290)))
     local prefix=preview and 'Bag preview · ' or ''
@@ -156,14 +208,29 @@ local function draw()
     detail:SetText('Hover for details')
     local listing=not preview and listedLow and ('|cff8beba6AH low: |r'..money(listedLow)..'   ') or ''
     if #points == 0 then
-        status:SetText(listing..(variant and 'No saved prices for this variant yet.' or 'No saved prices yet.'))
+        local history=market and market[item]
+        local note=history and 'No saved prices in this range.' or (variant and 'No saved prices for this variant yet.' or 'No saved prices yet.')
+        if history and history.liveLow and history.liveAt and now-history.liveAt<90*H.DAY then
+            note='Last AH low: '..money(history.liveLow)..' · '..ageLabel(history.liveAt)..' (outside range)'
+        end
+        status:SetText(listing..note)
         return
     end
-    local latest = points[#points]
-    local provider=latest.source or (variant and 'Observed' or 'TSM')
-    marketLabel:SetText((preview and 'Bag preview' or provider)..' · '..H.OriginLabel(latest))
-    local summary=listing..'|cff66ccffSaved low: |r'..money(latest.low)
-    status:SetText(summary..(latest.value and '   |cffffcc55Market:|r '..money(latest.value) or ''))
+    local lastLow,lastValue
+    for i=#points,1,-1 do
+        local p=points[i]
+        if not lastLow and p.low then lastLow=p end
+        if not lastValue and p.value then lastValue=p end
+        if lastLow and lastValue then break end
+    end
+    local latest=lastLow or lastValue
+    marketLabel:SetText((preview and 'Bag preview' or sourceLabel(latest))..' · '..H.OriginLabel(latest))
+    local summary=listing..'|cff66ccffSaved low: |r'..money(lastLow and lastLow.low)
+    local marketText=lastValue and '   |cffffcc55Market:|r '..money(lastValue.value) or ''
+    status:SetText(summary..marketText)
+    if status:IsTruncated() and listing~='' and lastLow and listedLow==lastLow.low then
+        status:SetText(listing..marketText)
+    end
     if status:IsTruncated() then status:SetText(summary) end
     local lineN, dotN = 0, 0
     local function marker(series,x,y,size,alpha)
@@ -174,9 +241,13 @@ local function draw()
         dot:SetSize(size,size)
         dot:ClearAllPoints(); dot:SetPoint('CENTER',plot,'BOTTOMLEFT',x,y); dot:Show()
     end
-    local visible=H.Thin(points,180)
     for _, series in ipairs({{'low', .4,.8,1}, {'value',1,.8,.33}}) do
         local previous
+        local samples={}
+        for _,p in ipairs(points) do
+            if p[series[1]] then samples[#samples+1]=p end
+        end
+        local visible=H.Thin(samples,180)
         for _, p in ipairs(visible) do
             if p[series[1]] then
                 local x = (p.t-chartStart)/(chartEnd-chartStart)*W
@@ -184,7 +255,8 @@ local function draw()
                 local peer=p.origin=='P'
                 marker(series,x,y,peer and 4 or 3,peer and .6 or 1)
                 -- Do not draw a continuous line across more than 24 hours of missing observations.
-                if previous and previous.source==p.source and p.t-previous.t <= H.DAY then
+                if previous and p.t-previous.t <= H.DAY and
+                    (series[1]=='value' or previous.source==p.source or previous.source=='Observed' or p.source=='Observed') then
                     if peer or previous.peer then
                         -- One dot per six horizontal pixels bounds the texture pool.
                         local steps=math.floor((x-previous.x)/6)
@@ -201,7 +273,7 @@ local function draw()
                     end
                 end
                 previous = {x=x,y=y,t=p.t,source=p.source,peer=peer}
-            else previous = nil end
+            end
         end
     end
     if #points == 1 then detail:SetText('1 point; waiting for next sample') end
@@ -216,12 +288,28 @@ function H.PeerOptionsChanged()
     if H.ResetPeerSync then H.ResetPeerSync() end
     if frame and frame:IsVisible() then draw() end
 end
+local function saveListing(destination,id,at,low)
+    pending[id]=nil
+    if type(id)=='number' then
+        H.SamplePrices(destination,id,at,low)
+    else
+        H.Record(destination,id,at,low,nil,'Observed')
+    end
+end
+local function flushListing(id)
+    local row=pending[id]
+    if row then
+        pending[id]=nil
+        local item=row.market[id]
+        if not item or not item.last or item.last<=row.at then saveListing(row.market,id,row.at,row.low) end
+    end
+end
 local function sample()
     if not selected then return end
     resolveMarket()
+    flushListing(selected)
     if market and type(selected)=='number' then
-        local low,value,source=H.ReadPrices(selected,market[selected] and market[selected].source)
-        H.Record(market,selected,time(),low,value,source)
+        H.SamplePrices(market,selected,time(),nil,ahOpen and listedLow)
     end
     draw()
 end
@@ -243,8 +331,8 @@ local function collect()
                 if frame and frame:IsShown() then draw() end
                 return
             end
-            local low,value,source=H.ReadPrices(id,destination[id] and destination[id].source)
-            if low or value then H.Record(destination,id,time(),low,value,source); count=count+1
+            flushListing(id)
+            if H.SamplePrices(destination,id,time(),nil,ahOpen and selected==id and listedLow) then count=count+1
             elseif destination[id] and destination[id].last<time()-90*H.DAY then destination[id]=nil end
             index=index+1
             if debugprofilestop()-started>=2 then break end
@@ -346,8 +434,17 @@ local function create()
     local close = CreateFrame('Button',nil,frame,'UIPanelCloseButton'); close:SetPoint('TOPRIGHT',-3,-3)
     close:SetScript('OnClick',function() if H.Detached then saveWindow() end; suppressed=true; frame:Hide(); H.RestoreDock() end)
     heading=label(frame,'GameFontHighlight',130,-8); heading:SetWidth(190); heading:SetJustifyH('LEFT')
-    itemIcon=frame:CreateTexture(nil,'ARTWORK'); itemIcon:SetSize(16,16)
+    itemIcon=CreateFrame('Frame',nil,frame); itemIcon:SetSize(16,16)
     itemIcon:SetPoint('TOPLEFT',130,-6); itemIcon:Hide()
+    itemIcon.texture=itemIcon:CreateTexture(nil,'ARTWORK'); itemIcon.texture:SetAllPoints()
+    itemIcon:SetMouseMotionEnabled(true); itemIcon:SetMouseClickEnabled(false)
+    itemIcon:SetScript('OnEnter',function(self)
+        -- The bag tooltip can linger one frame after the pointer leaves a slot.
+        clearPreview()
+        showIconTooltip(self)
+    end)
+    itemIcon:SetScript('OnLeave',hideTooltip)
+    itemIcon:SetScript('OnHide',hideTooltip)
     marketLabel=label(frame,nil,10,-27); marketLabel:SetWidth(230); marketLabel:SetJustifyH('LEFT')
     for i, d in ipairs({1,7,30,90}) do
         local b=button(frame,d==1 and '24h' or d..'d',30,0,0,function() days=d; draw() end)
@@ -389,7 +486,7 @@ local function create()
     resizeGrip:SetScript('OnMouseDown',function() if H.Detached then frame:StartSizing('BOTTOMRIGHT') end end)
     resizeGrip:SetScript('OnMouseUp',function() frame:StopMovingOrSizing(); saveWindow(); draw() end)
     resizeGrip:Hide()
-    local elapsedPreview=0
+    local elapsedPreview,elapsedTip=0,0
     plot:SetScript('OnUpdate',function(self,elapsed)
         -- A bag addon can leave its tooltip visible after the cursor moves.
         -- Standalone graphs have no auction refresh timer to catch that.
@@ -398,25 +495,54 @@ local function create()
             if elapsedPreview>=.12 then elapsedPreview=0; checkPreview() end
         end
         if not self:IsMouseOver() or #points==0 then return end
+        elapsedTip=elapsedTip+elapsed
+        if elapsedTip<.04 then return end
+        elapsedTip=0
         local x=GetCursorPosition(); local position=(x/self:GetEffectiveScale()-self:GetLeft())/W
         local stamp=chartStart+position*(chartEnd-chartStart)
-        local nearest, distance=nil,math.huge
-        for _, p in ipairs(points) do if math.abs(p.t-stamp)<distance then nearest,distance=p,math.abs(p.t-stamp) end end
+        local index,distance=1,math.huge
+        for i,p in ipairs(points) do
+            local delta=math.abs(p.t-stamp)
+            if delta>distance then break end
+            index,distance=i,delta
+        end
+        local nearest=points[index]
+        -- A market-only update can sit on the same screen pixel as the
+        -- last buyout. Keep that low's own age and origin in the tooltip.
+        local quote=nearest
+        if not nearest.low and nearest.origin=='L' then
+            for i=index-1,1,-1 do
+                if points[i].low then
+                    if points[i].origin=='L' then quote=points[i] end
+                    break
+                end
+            end
+        end
         GameTooltip:SetOwner(self,'ANCHOR_TOPLEFT'); GameTooltip:AddLine(date('%b %d %H:%M',nearest.t))
         GameTooltip:AddLine(marketName(marketKey),.8,.8,.8)
-        GameTooltip:AddLine('Saved low: '..money(nearest.low),.4,.8,1)
-        if nearest.value then GameTooltip:AddLine('Market value: '..money(nearest.value),1,.8,.33) end
-        GameTooltip:AddLine((nearest.source or (type(selected)=='string' and 'Observed' or 'TSM'))..' · '..H.OriginLabel(nearest),.8,.8,.8)
+        if quote.low then
+            GameTooltip:AddLine('Saved low: '..money(quote.low),.4,.8,1)
+            GameTooltip:AddLine(seriesInfo(quote,true),.8,.8,.8)
+        end
+        if nearest.value then
+            GameTooltip:AddLine('Market value: '..money(nearest.value),1,.8,.33)
+            GameTooltip:AddLine(seriesInfo(nearest,false),.8,.8,.8)
+        end
+        GameTooltip:AddLine(H.OriginLabel(nearest),.8,.8,.8)
+        if nearest.origin=='L' and (nearest.source~='Observed' or nearest.value) then
+            GameTooltip:AddLine('Exact cache update time unavailable.',.75,.75,.75)
+        end
         if nearest.origin=='P' then GameTooltip:AddLine('Source reported by a peer.',.75,.75,.75) end
         GameTooltip:Show()
     end)
-    plot:SetScript('OnLeave',function() GameTooltip:Hide() end)
+    plot:SetScript('OnLeave',hideTooltip)
     frame:SetScript('OnHide',function()
         preview=nil
         cancelNameLookup()
         if search then search:Reset() end
         if standalone then resetSelection() end
-        if plain(GameTooltip:IsForbidden())==false and GameTooltip:IsOwned(plot) then GameTooltip:Hide() end
+        hideTooltip(plot)
+        hideTooltip(itemIcon)
     end)
     table.insert(UISpecialFrames,'GrinPricesFrame')
 end
@@ -451,7 +577,11 @@ local function selectItem(id,link,key,manual,displayName,viaAuctionator)
     if type(selected)=='number' and key and key.itemSuffix and key.itemSuffix~=0 then
         selected='v:'..selected..':'..key.itemSuffix
     end
-    if selected~=previous or (key and key.itemLevel or 0)~=(previousKey and previousKey.itemLevel or 0) then listedLow=nil end
+    if selected~=previous or (key and key.itemLevel or 0)~=(previousKey and previousKey.itemLevel or 0) then
+        local row=ahOpen and sessionLows[selected]
+        local level=key and key.itemLevel or 0
+        listedLow=row and time()-row.at<=15 and (not row.level or level==0 or row.level==level) and row.low or nil
+    end
     if manual then preview=nil end
     create()
     if manual and not ahOpen then showStandalone() end
@@ -488,7 +618,7 @@ local function itemTooltip(tip)
     local info=tip.GetProcessingTooltipInfo and tip:GetProcessingTooltipInfo()
     if not readable(info) or plain(info.append) then return end
     local owner=plain(tip:GetOwner())
-    if not owner or plain(owner:IsForbidden())~=false then return end
+    if not owner or owner==itemIcon or plain(owner:IsForbidden())~=false then return end
     local getter=plain(info.getterName)
     if getter=='GetBagItem' or getter=='GetContainerItem' then
         if GrinPricesDB.previewBags==false or not frame or not frame:IsVisible() then return end
@@ -518,40 +648,104 @@ local function itemTooltip(tip)
         end
     end
 end
--- Read only results the client received for this AH session. A listing is
--- neither a provider sample nor a price to share or persist as a base price.
-local function commodityResults(id)
-    local api=C_AuctionHouse
-    if ahOpen then learn(id) end
-    if not ahOpen or not id or id~=selected or not api.GetNumCommoditySearchResults then return end
-    local low
-    local count=plain(api.GetNumCommoditySearchResults(id)) or 0
-    for i=1,math.min(count,2000) do
-        local row=api.GetCommoditySearchResultInfo(id,i)
-        if readable(row) and plain(row.itemID)==id and (plain(row.quantity) or 0)>0 then
-            local n=plain(row.unitPrice)
-            if n and n>0 then low=math.min(low or n,n) end
-        end
-    end
-    if low~=listedLow then
+-- Only fresh result events establish a low. UI selection hooks may run
+-- before or after a result and must never refresh an old listing's age.
+local function showListing(id,low,level)
+    sessionLows[id]=low and {low=low,level=level,at=time()} or nil
+    if id==selected then
         listedLow=low
         if frame and frame:IsVisible() then draw() end
     end
 end
-local function capture(key,fresh)
-    if not (ahOpen and itemKeyOK(key) and C_AuctionHouse and C_AuctionHouse.GetNumItemSearchResults) then return end
-    learn(key.itemID)
+-- Process broad browse pages in short slices. A detail result immediately
+-- supersedes any older pending work for that item.
+local function drainBrowse()
+    if InCombatLockdown() then return end
+    local start=debugprofilestop()
+    for _=1,10 do
+        local id=queue[head]
+        if not id then
+            worker:Cancel(); worker=nil
+            queue,head={},1
+            return
+        end
+        head=head+1
+        flushListing(id)
+        if debugprofilestop()-start>=1 then break end
+    end
+end
+local function browseResults(results)
+    local lows,levels={},{}
+    local level=selectedKey and selectedKey.itemLevel or 0
+    for _,result in ipairs(results) do
+        if readable(result) and itemKeyOK(result.itemKey) and learn(result.itemKey.itemID) and ahOpen then
+            local n,qty=plain(result.minPrice),plain(result.totalQuantity)
+            if type(n)=='number' and n>0 and n<math.huge and type(qty)=='number' and qty>0 then
+                local id=resultID(result.itemKey)
+                local rowLevel=result.itemKey.itemLevel or 0
+                if (id~=selected or level==0 or level==rowLevel) and (not lows[id] or n<lows[id]) then
+                    lows[id],levels[id]=n,rowLevel
+                end
+            end
+        end
+    end
+    if not next(lows) then return end
+    resolveMarket(); if not market then return end
+    local now=time()
+    for id,low in pairs(lows) do
+        if id==selected or #results==1 then
+            saveListing(market,id,now,low)
+        else
+            if not pending[id] then queue[#queue+1]=id end
+            pending[id]={at=now,market=market,low=low}
+        end
+        showListing(id,low,levels[id])
+    end
+    if next(pending) and not worker then worker=C_Timer.NewTicker(.05,drainBrowse) end
+end
+local function commodityResults(id)
+    local api=C_AuctionHouse
+    if not ahOpen or not learn(id) or not api or not api.GetNumCommoditySearchResults
+        or not api.GetCommoditySearchResultInfo then return end
+    resolveMarket(); if not market then return end
+    local low
+    local count=plain(api.GetNumCommoditySearchResults(id)) or 0
+    for i=1,math.min(count,2000) do
+        local row=api.GetCommoditySearchResultInfo(id,i)
+        if readable(row) and plain(row.itemID)==id then
+            local n,qty=plain(row.unitPrice),plain(row.quantity)
+            if type(n)=='number' and n>0 and n<math.huge and type(qty)=='number' and qty>0 then
+                low=math.min(low or n,n)
+            end
+        end
+    end
+    if low then saveListing(market,id,time(),low) end
+    showListing(id,low)
+end
+local function capture(key)
+    local api=C_AuctionHouse
+    if not (ahOpen and itemKeyOK(key) and api and api.GetNumItemSearchResults
+        and api.GetItemSearchResultInfo and learn(key.itemID)) then return end
     resolveMarket(); if not market then return end
     local rows={}
-    local count=plain(C_AuctionHouse.GetNumItemSearchResults(key)) or 0
+    local count=plain(api.GetNumItemSearchResults(key)) or 0
     for i=1,math.min(count,2000) do
-        local row=C_AuctionHouse.GetItemSearchResultInfo(key,i)
+        local row=api.GetItemSearchResultInfo(key,i)
         if readable(row) then rows[#rows+1]=row end
     end
-    local variants,low=H.AuctionMinimum(rows,selected,selectedKey and selectedKey.itemLevel)
-    for variant,n in pairs(variants) do H.Record(market,variant,time(),n,nil) end
-    if fresh and key.itemID==selectedID then listedLow=low end
-    if frame and frame:IsShown() then draw() end
+    local level=selectedKey and selectedKey.itemLevel
+    local prices,low,levels=H.AuctionMinimum(rows,selected,level,key)
+    local now=time()
+    for id,n in pairs(prices) do
+        saveListing(market,id,now,n)
+        sessionLows[id]={low=n,level=levels[id],at=now}
+    end
+    local query=resultID(key)
+    if not prices[query] then sessionLows[query]=nil end
+    if key.itemID==selectedID and (query==selected or query==key.itemID)
+        and (not level or level==0 or (key.itemLevel or 0)==0 or key.itemLevel==level) then
+        showListing(selected,low,levels[selected])
+    end
 end
 local hooked = {}
 function H.ClickShortcut()
@@ -592,7 +786,7 @@ local function hooks()
                     local id=C_Item.GetItemID(location)
                     local link=C_Item.GetItemLink(location)
                     local key=C_AuctionHouse.GetItemKeyFromItem(location)
-                    selectItem(id,link,key); capture(key)
+                    selectItem(id,link,key)
                 end)
             end
         end
@@ -605,7 +799,7 @@ local function hooks()
     end
     if ah and ah.ItemBuyFrame and ah.ItemBuyFrame.SetItemKey and not hooked.item then
         hooked.item=true
-        hooksecurefunc(ah.ItemBuyFrame,'SetItemKey',function(_,key) if ahOpen and key then selectKey(key); capture(key) end end)
+        hooksecurefunc(ah.ItemBuyFrame,'SetItemKey',function(_,key) if ahOpen and key then selectKey(key) end end)
     end
     if ah and ah.CommoditiesBuyFrame and ah.CommoditiesBuyFrame.SetItemIDAndPrice and not hooked.commodity then
         hooked.commodity=true
@@ -615,7 +809,7 @@ local function hooks()
         hooked.row=true
         hooksecurefunc(ah.ItemBuyFrame,'OnAuctionSelected',function(self,row)
             if ahOpen and row and row.itemLink then
-                local _,id=H.Variant(row.itemLink); if id then selectItem(id,row.itemLink,self.itemKey); capture(self.itemKey) end
+                local _,id=H.Variant(row.itemLink); if id then selectItem(id,row.itemLink,self.itemKey) end
             end
         end)
     end
@@ -624,7 +818,10 @@ local function hooks()
             hooked[method]=true
             hooksecurefunc(C_AuctionHouse,method,function(key)
                 if not ahOpen or not itemKeyOK(key) then return end
-                if listedLow and plain(key.itemID)==selectedID then
+                local query=resultID(key)
+                sessionLows[query]=nil
+                if listedLow and key.itemID==selectedID and (query==selected or query==selectedID) then
+                    sessionLows[selected]=nil
                     listedLow=nil
                     draw()
                 end
@@ -670,7 +867,7 @@ refreshAH=function()
 end
 local events=CreateFrame('Frame')
 for _, event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','PLAYER_REGEN_DISABLED','AUCTION_HOUSE_SHOW','AUCTION_HOUSE_CLOSED',
-    'AUCTION_HOUSE_BROWSE_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_ADDED',
+    'AUCTION_HOUSE_BROWSE_RESULTS_UPDATED','AUCTION_HOUSE_BROWSE_RESULTS_ADDED','ITEM_SEARCH_RESULTS_UPDATED','ITEM_SEARCH_RESULTS_ADDED',
     'COMMODITY_SEARCH_RESULTS_UPDATED','COMMODITY_SEARCH_RESULTS_ADDED'}) do events:RegisterEvent(event) end
 if C_AuctionHouse and C_AuctionHouse.GetReplicateItemInfo then
     pcall(events.RegisterEvent,events,'REPLICATE_ITEM_LIST_UPDATE')
@@ -700,15 +897,15 @@ events:SetScript('OnEvent',function(_,event,name,success)
     elseif event=='ITEM_DATA_LOAD_RESULT' then H.ItemNameReady(name,success)
     elseif event=='REPLICATE_ITEM_LIST_UPDATE' then
         if ahOpen then H.ObserveScan() end
-    elseif event=='ITEM_SEARCH_RESULTS_UPDATED' or event=='ITEM_SEARCH_RESULTS_ADDED' then capture(name,true)
+    elseif event=='ITEM_SEARCH_RESULTS_UPDATED' or event=='ITEM_SEARCH_RESULTS_ADDED' then capture(name)
     elseif event=='COMMODITY_SEARCH_RESULTS_UPDATED' or event=='COMMODITY_SEARCH_RESULTS_ADDED' then commodityResults(plain(name))
+    elseif event=='AUCTION_HOUSE_BROWSE_RESULTS_ADDED' then
+        if readable(name) then browseResults(name) end
     elseif event=='AUCTION_HOUSE_BROWSE_RESULTS_UPDATED' then
         if C_AuctionHouse and C_AuctionHouse.GetBrowseResults then
             local results=C_AuctionHouse.GetBrowseResults()
             if not readable(results) then return end
-            for _, result in ipairs(results) do
-                if readable(result) and itemKeyOK(result.itemKey) then learn(result.itemKey.itemID) end
-            end
+            browseResults(results)
             if ahOpen and not suppressed and #results==1 and readable(results[1]) and tsmVisible() then
                 local key=results[1].itemKey
                 if readable(key) and plain(key.itemID)~=selectedID then selectKey(key) end
@@ -738,7 +935,7 @@ events:SetScript('OnEvent',function(_,event,name,success)
     elseif event=='AUCTION_HOUSE_CLOSED' then
         H.EndScan()
         cancelNameLookup()
-        ahOpen=false; queued=false
+        ahOpen=false; queued=false; sessionLows={}
         resetSelection()
         lastPane,lastID,lastLink,lastSuffix=nil,nil,nil,nil
         if ticker then ticker:Cancel(); ticker=nil end

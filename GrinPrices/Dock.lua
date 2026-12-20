@@ -44,6 +44,11 @@ local function tsmHost()
     local parent=best and best:GetParent()
     if usable(parent) then return parent,best end
 end
+local function placeBelow(panel,outer)
+    panel:SetPoint('TOPLEFT',outer,'BOTTOMLEFT',4,-34)
+    panel:SetPoint('TOPRIGHT',outer,'BOTTOMRIGHT',-18,-34)
+    panel:SetHeight(H.Expanded and 280 or 130)
+end
 local function dockAuctionator(panel,pane,ah)
     local area,base
     if not H.Expanded then area,base=H.AuctionatorLayout(pane) end
@@ -61,9 +66,7 @@ local function dockAuctionator(panel,pane,ah)
         panel:SetPoint('BOTTOMRIGHT',base,'BOTTOMRIGHT',16,3)
         panel:SetHeight(130)
     else
-        panel:SetPoint('TOPLEFT',ah,'BOTTOMLEFT',4,-34)
-        panel:SetPoint('TOPRIGHT',ah,'BOTTOMRIGHT',-18,-34)
-        panel:SetHeight(H.Expanded and 280 or 130)
+        placeBelow(panel,ah)
     end
     return true
 end
@@ -72,7 +75,7 @@ function H.Dock(panel)
     if InCombatLockdown() then return false end
     local target,scroll=tsmHost()
     local ah=AuctionHouseFrame
-    local commodity, sellList
+    local commodity, selling
     if not target and shown(ah) then
         local pane=H.AuctionatorPane()
         if pane then return dockAuctionator(panel,pane,ah) end
@@ -80,42 +83,35 @@ function H.Dock(panel)
             target=ah.CommoditiesBuyFrame; commodity=true
         elseif shown(ah.ItemBuyFrame) then target=ah.ItemBuyFrame
         elseif shown(ah.CommoditiesSellFrame) then
-            target=ah.CommoditiesSellFrame; sellList=ah.CommoditiesSellList
+            target=ah.CommoditiesSellFrame; selling=true
         elseif shown(ah.ItemSellFrame) then
-            target=ah.ItemSellFrame; sellList=ah.ItemSellList
+            target=ah.ItemSellFrame; selling=true
         end
     end
     if target then
         if host~=target or wasExpanded~=H.Expanded then
             restore(); host=target; tsmScroll=scroll; wasExpanded=H.Expanded
-            if H.Expanded then -- no space reservation while the graph sits below the AH
-            elseif scroll then reserve(scroll,138)
-            elseif sellList then reserve(sellList,138)
-            elseif commodity then reserve(target.ItemList,138)
-            elseif target.BuyoutFrame then reserve(target.BuyoutFrame,138) end
+            -- Blizzard anchors the commodity list to the item list. Resizing either
+            -- can redraw old rows after ClearPostItem has cleared the item ID.
+            if not selling and not H.Expanded then
+                if scroll then reserve(scroll,138)
+                elseif commodity then reserve(target.ItemList,138)
+                elseif target.BuyoutFrame then reserve(target.BuyoutFrame,138) end
+            end
         end
         panel:SetParent(target); panel:SetFrameStrata(target:GetFrameStrata())
         panel:SetFrameLevel(target:GetFrameLevel()+10)
-        panel:ClearAllPoints(); panel:SetPoint('BOTTOMLEFT',target,'BOTTOMLEFT',4,4)
-        panel:SetPoint('BOTTOMRIGHT',target,'BOTTOMRIGHT',-18,4); panel:SetHeight(130)
-        if sellList then
-            panel:ClearAllPoints(); panel:SetPoint('TOPLEFT',sellList,'BOTTOMLEFT',4,-8)
-            panel:SetPoint('TOPRIGHT',sellList,'BOTTOMRIGHT',-18,-8)
-            panel:SetHeight(130)
-        end
-        if H.Expanded then
-            -- Unfold below the complete AH frame, leaving buy/sell buttons and tabs clear.
+        panel:ClearAllPoints()
+        if selling then
+            placeBelow(panel,ah)
+        elseif H.Expanded then
             local outer=target
             while usable(outer:GetParent()) and outer:GetParent()~=UIParent do outer=outer:GetParent() end
-            panel:ClearAllPoints()
-            if sellList then
-                panel:SetPoint('TOPLEFT',sellList,'BOTTOMLEFT',4,-34)
-                panel:SetPoint('TOPRIGHT',sellList,'BOTTOMRIGHT',-18,-34)
-            else
-                panel:SetPoint('TOPLEFT',outer,'BOTTOMLEFT',4,-34)
-                panel:SetPoint('TOPRIGHT',outer,'BOTTOMRIGHT',-18,-34)
-            end
-            panel:SetHeight(280)
+            placeBelow(panel,outer)
+        else
+            panel:SetPoint('BOTTOMLEFT',target,'BOTTOMLEFT',4,4)
+            panel:SetPoint('BOTTOMRIGHT',target,'BOTTOMRIGHT',-18,4)
+            panel:SetHeight(130)
         end
         return true
     end

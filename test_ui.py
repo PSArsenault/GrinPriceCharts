@@ -17,6 +17,8 @@ function methods:GetPoint(i) return unpack(self.points[i]) end
 function methods:GetNumPoints() return #self.points end
 function methods:ClearAllPoints() self.points={} end
 function methods:SetSize(w,h) self.w,self.h=w,h end
+function methods:SetMouseMotionEnabled(v) self.motion=v end
+function methods:SetMouseClickEnabled(v) self.clicks=v end
 function methods:SetWidth(w) self.w=w end
 function methods:SetHeight(h) self.h=h end
 function methods:SetColorTexture(r,g,b,a) self.rgba={r,g,b,a} end
@@ -98,8 +100,11 @@ ah.ItemSellFrame=CreateFrame('Frame',nil,ah); ah.ItemSellFrame:Hide()
 ah.CommoditiesSellFrame.SetItem=function() end; ah.ItemSellFrame.SetItem=function() end
 ah.CommoditiesSellList=CreateFrame('Frame',nil,ah)
 ah.ItemSellList=CreateFrame('Frame',nil,ah)
-ah.CommoditiesSellList:SetPoint('TOPLEFT',ah,'TOPLEFT',0,0)
-ah.CommoditiesSellList:SetPoint('BOTTOMRIGHT',ah,'BOTTOMRIGHT',0,0)
+ah.ItemSellList:SetPoint('TOPLEFT',ah.ItemSellFrame,'TOPRIGHT',1,0)
+ah.ItemSellList:SetPoint('RIGHT',ah,'RIGHT',-5,0)
+ah.ItemSellList:SetPoint('BOTTOMLEFT',ah.ItemSellFrame,'BOTTOMRIGHT',1,0)
+ah.CommoditiesSellList:SetPoint('TOPLEFT',ah.ItemSellList,'TOPLEFT',0,0)
+ah.CommoditiesSellList:SetPoint('BOTTOMRIGHT',ah.ItemSellList,'BOTTOMRIGHT',0,0)
 function hooksecurefunc(obj,name,fn)
  if type(obj)=='string' then hooks[obj]=name else
   hooks[name]=fn
@@ -172,12 +177,14 @@ AuctionHouseFrame.CommoditiesBuyFrame:Hide(); AuctionHouseFrame.CommoditiesSellF
 assert(H.Dock(GrinPricesFrame))
 assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesSellFrame)
 local point,relative,relativePoint,x,y=GrinPricesFrame:GetPoint(1)
-assert(point=='TOPLEFT' and relative==AuctionHouseFrame.CommoditiesSellList and relativePoint=='BOTTOMLEFT' and y==-8)
-local _,right=GrinPricesFrame:GetPoint(2); assert(right==AuctionHouseFrame.CommoditiesSellList)
-local _,_,_,_,offset=AuctionHouseFrame.CommoditiesSellList:GetPoint(2); assert(offset==138)
+assert(point=='TOPLEFT' and relative==AuctionHouseFrame and relativePoint=='BOTTOMLEFT' and x==4 and y==-34)
+local p,right,corner,dx,dy=GrinPricesFrame:GetPoint(2)
+assert(p=='TOPRIGHT' and right==AuctionHouseFrame and corner=='BOTTOMRIGHT' and dx==-18 and dy==-34)
+local _,base,_,_,offset=AuctionHouseFrame.CommoditiesSellList:GetPoint(2)
+assert(base==AuctionHouseFrame.ItemSellList and offset==0)
 H.Expanded=true; assert(H.Dock(GrinPricesFrame)); assert(GrinPricesFrame:GetHeight()==280)
-local point=GrinPricesFrame:GetPoint(1); assert(point=='TOPLEFT')
-local _,relative=GrinPricesFrame:GetPoint(1); assert(relative==AuctionHouseFrame.CommoditiesSellList)
+local point,relative,relativePoint,_,y=GrinPricesFrame:GetPoint(1)
+assert(point=='TOPLEFT' and relative==AuctionHouseFrame and relativePoint=='BOTTOMLEFT' and y==-34)
 H.RestoreDock(); H.Detached=true
 GrinPricesFrame:SetParent(UIParent); GrinPricesFrame:SetSize(800,400)
 assert(H.Dock(GrinPricesFrame) and GrinPricesFrame:GetWidth()==800 and GrinPricesFrame:GetHeight()==400)
@@ -244,6 +251,9 @@ assert(not controls.Settings:IsShown())
 ''')
 from test_auctionator import verify_auctionator
 verify_auctionator(l)
+
+from test_native_dock import verify_native_dock
+verify_native_dock(LuaRuntime)
 for name in ['Transfer.lua','Settings.lua']:
     l.execute((root/'GrinPrices'/name).read_text(encoding='utf-8'), 'GrinPrices', ns)
 l.execute('''
@@ -387,6 +397,9 @@ H.ReadPrices=prices
 H.RequestPeerSync=nil
 """)
 print("PASS: opt-in graph requests, labeled peer dots, variant isolation and peer-free private backup")
+
+from test_itemtooltip import verify_item_tooltip
+verify_item_tooltip(l)
 
 from test_sharing import verify_sharing
 verify_sharing(LuaRuntime)
