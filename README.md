@@ -6,7 +6,7 @@ Local auction price history graphs for WoW Forever, using auction results and pr
 
 - Graphs alongside Blizzard, TSM and Auctionator auction windows.
 - Enable **Show item icon beside its name** under **Graph**, then hover over the icon to see the WoW item tooltip in any chart.
-- On Blizzard's **Sell** tab, the chart sits below the auction house. **Expand** gives it more height while keeping the price list and Create Auction button clear.
+- On Blizzard's **Sell** tab, the compact chart sits under the price list on the right, clear of **Create Auction**. **Expand** moves the chart below the auction house. The space stays reserved when you expand, detach or hide the chart. If the list already has rows before setup or another addon has changed its layout, the chart can appear below the window.
 - Type `/gpc` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
 - In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
 - A movable, resizable standalone graph from `/gringraph [item link]` or a modified click in chat or bags. Choose your Ctrl, Shift and Alt combination under **Open from an item** in settings. Ctrl+Shift is the default. Choose **Off** to disable it.

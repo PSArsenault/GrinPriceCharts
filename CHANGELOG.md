@@ -2,6 +2,22 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.11
+
+**Changes since 0.9.10**
+
+- The compact chart is back inside Blizzard's **Sell** tab, under the prices on the right. The **Create Auction** button and the scrollbar stay clear.
+- GrinPriceCharts reserves space once while both Sell lists are empty. The space stays reserved when you expand, detach or hide the chart. This avoids resizing stale rows when you reopen the auction house.
+- **Expand** still opens the larger chart below the window. The compact chart also appears there if GrinPriceCharts finds a modified layout or cannot safely make room.
+
+Reading the chart works as in 0.9.10. **AH low** shows the cheapest matching unit price in loaded results. **Saved low** shows the latest recorded price. An unchanged TSM or Auctionator quote cannot replace a newer observed low.
+
+**Price Sharing** remains experimental and off by default. Your existing settings are preserved. Live two-player testing is still pending.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+Share feedback in [CurseForge comments](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [report a bug on GitHub](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). For layout issues, include the item type, the auction interface you used and whether you had just reopened the window. Please remove player names and keep logs and SavedVariables private.
+
 ## 0.9.10
 
 **Changes since 0.9.7**
