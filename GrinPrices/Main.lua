@@ -779,6 +779,7 @@ local function hooks()
     local ah=AuctionHouseFrame
     if ah and not hooked.sell then
         hooked.sell=true
+        H.PrepareSellDock(ah)
         for _, sell in ipairs({ah.CommoditiesSellFrame,ah.ItemSellFrame}) do
             if sell and sell.SetItem then
                 hooksecurefunc(sell,'SetItem',function(_,location)

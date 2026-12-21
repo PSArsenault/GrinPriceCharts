@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-19",
-  "version": "0.9.10",
-  "archive": "GrinPriceCharts-0.9.10.zip",
-  "package_sha256": "5fe04b0f656e95c477d5f289e0fdbf7c45f35d628e82994f40a3075f96706316",
+  "date": "2026-12-21",
+  "version": "0.9.11",
+  "archive": "GrinPriceCharts-0.9.11.zip",
+  "package_sha256": "103ec73e2131bb2e555b121c63169381bd597093bb689c805cb3a1fa6b726c03",
   "review_record": "RELEASING.md",
-  "tests": "All 20 offline test groups passed on the extracted stable ZIP under Lua 5.1 and 5.4. Covered live auction lows, provider freshness, market isolation, Sell close and reopen, item tooltips, variants, bag previews, search, transfers and opt-in sharing exclusions. Live two-player testing is pending.",
+  "tests": "All 20 offline groups passed on the extracted stable ZIP under both Lua 5.1 and 5.4. The packaged docking code also passed 400 simulated Sell reopen cycles across both runtimes. Tests covered empty, populated, changed and restricted layouts, expansion, detachment, prices, history, previews, search and sharing. Live two-player testing remains pending.",
   "unresolved_findings": []
 }

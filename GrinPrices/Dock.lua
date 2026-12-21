@@ -1,7 +1,7 @@
 local _, H = ...
 local altered, host, tsmScroll, wasExpanded
 local function usable(frame)
-    return frame and not frame:IsForbidden()
+    return type(frame)=='table' and type(frame.IsForbidden)=='function' and not frame:IsForbidden()
 end
 local function shown(frame)
     return usable(frame) and frame:IsShown()
@@ -49,6 +49,47 @@ local function placeBelow(panel,outer)
     panel:SetPoint('TOPRIGHT',outer,'BOTTOMRIGHT',-18,-34)
     panel:SetHeight(H.Expanded and 280 or 130)
 end
+-- Blizzard anchors both Sell lists to ItemSellList. ClearPostItem can clear
+-- the commodity ID while its scroll box still holds the old row indices.
+-- Make room once, before either list fills. Never undo this in restore():
+-- even a temporary height change can redraw those rows on the next open.
+local insetList
+local function emptyList(list)
+    local box=list.ScrollBox
+    if not usable(box) or type(box.GetDataProviderSize)~='function' then return false end
+    local count=box:GetDataProviderSize()
+    return not (issecretvalue and issecretvalue(count)) and count==0
+end
+local function matchesAnchor(frame,point,relative,corner,x,y)
+    for i=1,frame:GetNumPoints() do
+        local p,r,c,dx,dy=frame:GetPoint(i)
+        if issecretvalue and (issecretvalue(p) or issecretvalue(r) or issecretvalue(c)
+            or issecretvalue(dx) or issecretvalue(dy)) then return false end
+        if p==point then
+            return r==relative and c==corner and type(dx)=='number' and type(dy)=='number'
+                and math.abs(dx-x)<0.01 and math.abs(dy-y)<0.01
+        end
+    end
+    return false
+end
+function H.PrepareSellDock(ah)
+    if InCombatLockdown() or not usable(ah) then return end
+    local base,prices,items=ah.ItemSellList,ah.CommoditiesSellList,ah.ItemSellFrame
+    if not usable(base) or not usable(prices) or not usable(items)
+        or base:GetNumPoints()~=3 or prices:GetNumPoints()~=2
+        or not matchesAnchor(prices,'TOPLEFT',base,'TOPLEFT',0,0)
+        or not matchesAnchor(prices,'BOTTOMRIGHT',base,'BOTTOMRIGHT',0,0)
+        or not matchesAnchor(base,'TOPLEFT',items,'TOPRIGHT',1,0)
+        or not matchesAnchor(base,'RIGHT',ah,'RIGHT',-5,0) then return end
+    if insetList~=base then
+        if not matchesAnchor(base,'BOTTOMLEFT',items,'BOTTOMRIGHT',1,0)
+            or (base.IsProtected and base:IsProtected()) or (prices.IsProtected and prices:IsProtected())
+            or not emptyList(base) or not emptyList(prices) then return end
+        base:SetPoint('BOTTOMLEFT',items,'BOTTOMRIGHT',1,138)
+        insetList=base
+    end
+    if matchesAnchor(base,'BOTTOMLEFT',items,'BOTTOMRIGHT',1,138) then return base end
+end
 local function dockAuctionator(panel,pane,ah)
     local area,base
     if not H.Expanded then area,base=H.AuctionatorLayout(pane) end
@@ -91,8 +132,7 @@ function H.Dock(panel)
     if target then
         if host~=target or wasExpanded~=H.Expanded then
             restore(); host=target; tsmScroll=scroll; wasExpanded=H.Expanded
-            -- Blizzard anchors the commodity list to the item list. Resizing either
-            -- can redraw old rows after ClearPostItem has cleared the item ID.
+            -- Sell uses a persistent inset, separate from these temporary ones.
             if not selling and not H.Expanded then
                 if scroll then reserve(scroll,138)
                 elseif commodity then reserve(target.ItemList,138)
@@ -103,7 +143,14 @@ function H.Dock(panel)
         panel:SetFrameLevel(target:GetFrameLevel()+10)
         panel:ClearAllPoints()
         if selling then
-            placeBelow(panel,ah)
+            local list=not H.Expanded and H.PrepareSellDock(ah)
+            if list then
+                panel:SetPoint('TOPLEFT',list,'BOTTOMLEFT',4,-8)
+                panel:SetPoint('TOPRIGHT',list,'BOTTOMRIGHT',-18,-8)
+                panel:SetHeight(130)
+            else
+                placeBelow(panel,ah)
+            end
         elseif H.Expanded then
             local outer=target
             while usable(outer:GetParent()) and outer:GetParent()~=UIParent do outer=outer:GetParent() end

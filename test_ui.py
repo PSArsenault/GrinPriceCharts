@@ -105,6 +105,11 @@ ah.ItemSellList:SetPoint('RIGHT',ah,'RIGHT',-5,0)
 ah.ItemSellList:SetPoint('BOTTOMLEFT',ah.ItemSellFrame,'BOTTOMRIGHT',1,0)
 ah.CommoditiesSellList:SetPoint('TOPLEFT',ah.ItemSellList,'TOPLEFT',0,0)
 ah.CommoditiesSellList:SetPoint('BOTTOMRIGHT',ah.ItemSellList,'BOTTOMRIGHT',0,0)
+for _,list in ipairs({ah.ItemSellList,ah.CommoditiesSellList}) do
+ list.ScrollBox=CreateFrame('Frame',nil,list)
+ function list.ScrollBox:GetDataProviderSize() return self.rows end
+ list.ScrollBox.rows=0
+end
 function hooksecurefunc(obj,name,fn)
  if type(obj)=='string' then hooks[obj]=name else
   hooks[name]=fn
@@ -142,6 +147,10 @@ l.execute('''
 local event=frames[#frames].scripts.OnEvent
 auctionEvent=event
 event(nil,'ADDON_LOADED','GrinPrices'); event(nil,'PLAYER_LOGIN'); event(nil,'AUCTION_HOUSE_SHOW')
+-- The first Sell selection may already have prices cached. Prepare before it.
+local _,_,_,_,inset=AuctionHouseFrame.ItemSellList:GetPoint(3)
+assert(inset==138)
+AuctionHouseFrame.CommoditiesSellList.ScrollBox.rows=25
 hooks.SetItemIDAndPrice(AuctionHouseFrame.CommoditiesBuyFrame,123)
 assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesBuyFrame)
 local list=AuctionHouseFrame.CommoditiesBuyFrame.ItemList
@@ -177,9 +186,9 @@ AuctionHouseFrame.CommoditiesBuyFrame:Hide(); AuctionHouseFrame.CommoditiesSellF
 assert(H.Dock(GrinPricesFrame))
 assert(GrinPricesFrame:GetParent()==AuctionHouseFrame.CommoditiesSellFrame)
 local point,relative,relativePoint,x,y=GrinPricesFrame:GetPoint(1)
-assert(point=='TOPLEFT' and relative==AuctionHouseFrame and relativePoint=='BOTTOMLEFT' and x==4 and y==-34)
+assert(point=='TOPLEFT' and relative==AuctionHouseFrame.ItemSellList and relativePoint=='BOTTOMLEFT' and x==4 and y==-8)
 local p,right,corner,dx,dy=GrinPricesFrame:GetPoint(2)
-assert(p=='TOPRIGHT' and right==AuctionHouseFrame and corner=='BOTTOMRIGHT' and dx==-18 and dy==-34)
+assert(p=='TOPRIGHT' and right==AuctionHouseFrame.ItemSellList and corner=='BOTTOMRIGHT' and dx==-18 and dy==-8)
 local _,base,_,_,offset=AuctionHouseFrame.CommoditiesSellList:GetPoint(2)
 assert(base==AuctionHouseFrame.ItemSellList and offset==0)
 H.Expanded=true; assert(H.Dock(GrinPricesFrame)); assert(GrinPricesFrame:GetHeight()==280)
