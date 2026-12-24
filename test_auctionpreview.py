@@ -144,6 +144,20 @@ def verify_auction_preview(lua):
     event('COMMODITY_SEARCH_RESULTS_UPDATED',air); checkPrice()
     rows={}; event('COMMODITY_SEARCH_RESULTS_UPDATED',air)
     assert(not text('AH low: ') and text('Saved low: |r2g 39s 0c'))
+    -- Wizard Oil is grouped by unit buyout. The simulated last group gives a
+    -- false low of 163 copper if divided by the number available.
+    local oilKey={itemID=20750}
+    local oil={{itemKey=oilKey,buyoutAmount=19000,quantity=48},
+        {itemKey=oilKey,buyoutAmount=19500,quantity=116},
+        {itemKey=oilKey,buyoutAmount=19700,quantity=45},
+        {itemKey=oilKey,buyoutAmount=20000,quantity=122}}
+    api.GetNumItemSearchResults=function() return #oil end
+    api.GetItemSearchResultInfo=function(_,i) return oil[i] end
+    hooks.SetItemKey(ah.ItemBuyFrame,oilKey)
+    event('ITEM_SEARCH_RESULTS_UPDATED',oilKey)
+    showing(20750)
+    assert(chart:IsVisible() and text('AH low: |r1g 90s 0c') and text('Saved low: |r1g 90s 0c'))
+    assert(market[20750].liveLow==19000 and market[20750].data:find(':19000:8902:Observed;',1,true))
     -- Non-commodity results arrive before the native selection. Ignore
     -- bid-only rows, wrong links and ambiguous/unreadable data.
     local gearKey={itemID=55123,itemLevel=20}
@@ -156,9 +170,9 @@ def verify_auction_preview(lua):
     issecretvalue=function(v) return v==77 end
     event('ITEM_SEARCH_RESULTS_ADDED',gearKey)
     issecretvalue=nil
-    assert(market[55123].liveLow==25000)
+    assert(market[55123].liveLow==50000)
     hooks.SetItemKey(ah.ItemBuyFrame,gearKey)
-    assert(text('AH low: |r2g 50s 0c') and text('Saved low: |r2g 50s 0c'))
+    assert(text('AH low: |r5g 0s 0c') and text('Saved low: |r5g 0s 0c'))
     hooks.SetItemKey(ah.ItemBuyFrame,{itemID=55123,itemLevel=30})
     assert(not text('AH low: '))
     -- Native purchase, modified click while hovering, and sell-side variant.
@@ -182,11 +196,11 @@ def verify_auction_preview(lua):
     api.GetNumItemSearchResults=function() return #gear end
     api.GetItemSearchResultInfo=function(_,i) return gear[i] end
     event('ITEM_SEARCH_RESULTS_UPDATED',{itemID=345,itemLevel=0,itemSuffix=0})
-    assert(text('AH low: |r2g 80s 0c'))
-    assert(market['v:345:-35'].data:find(':28000::Observed;',1,true))
+    assert(text('AH low: |r5g 60s 0c'))
+    assert(market['v:345:-35'].data:find(':56000::Observed;',1,true))
     assert(market['v:345:-2'].data:find(':2000::Observed;',1,true) and not market[345])
     tooltip(ore); leave(); showing('v:345:-35')
-    assert(text('AH low: |r2g 80s 0c'))
+    assert(text('AH low: |r5g 60s 0c'))
     tooltip(ore); event('AUCTION_HOUSE_CLOSED'); leave()
     assert(not chart:IsShown())
     ah:Hide(); ah.ItemSellFrame:Hide()

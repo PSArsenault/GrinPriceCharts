@@ -16,6 +16,14 @@ Local auction price history graphs for WoW Forever, using auction results and pr
 - Separate observations for random-stat variants encountered in auction search results.
 - Settings for coin icons or g/s/c letters, optional item icons, default range and click shortcut.
 
+## Checking older buyouts after updating
+
+The first time you load 0.9.12, GrinPriceCharts checks old local auction observations in small batches outside combat. Earlier versions sometimes divided an item’s unit buyout by the quantity available. They did not save the original quantity, so exact prices cannot be reconstructed.
+
+The check sets aside unusually low buyouts only when other local prices for the same item and market support the correction. It preserves TSM market values, provider prices, imports, peer history and random-stat variants. Ambiguous prices can remain. If WoW hasn't identified an item's auction type yet, opening its auction results lets the check finish for that item.
+
+Use `/gpc cleanup` to check progress and see the number set aside. For up to 90 days after the check starts, `/gpc cleanup undo` restores buyouts whose original points are still present. This leaves newer prices in place. Normal history compaction and expiration still apply.
+
 ## Getting started
 
 Install the `GrinPrices` folder in your AddOns directory. Keep this folder name to preserve your saved history. GrinPriceCharts records prices from the auction results you view. For additional cached prices, enable TSM or Auctionator. Reload your UI after installation.

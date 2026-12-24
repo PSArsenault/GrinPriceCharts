@@ -14,10 +14,12 @@ local eagle='|Hitem:123:0:0:0:0:0:42:0|h[Test of the Eagle]|h'
 local bear='|Hitem:123:0:0:0:0:0:43:0|h[Test of the Bear]|h'
 assert(H.Variant(eagle)=='v:123:42' and H.Variant(bear)=='v:123:43')
 assert(H.Variant('item:123:0:0:0:0:0:0')==123)
-local min=H.AuctionMinimum({{itemLink=eagle,buyoutAmount=100,quantity=2},
+local min,low=H.AuctionMinimum({{itemLink=eagle,buyoutAmount=100,quantity=2},
  {itemLink=eagle,buyoutAmount=90,quantity=1},{itemLink=bear,buyoutAmount=500},
- {itemLink=eagle,buyoutAmount=0}})
-assert(min['v:123:42']==50 and min['v:123:43']==500)
+ {itemLink=eagle,buyoutAmount=0},{itemLink=eagle,bidAmount=1},
+ {itemLink=eagle,buyoutAmount=2,quantity=0},{itemLink=eagle,buyoutAmount=3,quantity=-1}},
+ 'v:123:42')
+assert(low==90 and min['v:123:42']==90 and min['v:123:43']==500)
 local m={}
 assert(H.AxisMaximum(0)==1)
 assert(H.AxisMaximum(100)==105)
@@ -59,6 +61,92 @@ assert(#condensed<=600 and condensed[#condensed].low==2500)
 for i=2,#condensed do assert(condensed[i].t>condensed[i-1].t) end
 GrinPricesDB=nil
 ''')
+# The old grouped buyout was stored without the original count. Exercise
+# quarantine with an isolated runtime so fake metadata cannot leak into UI tests.
+repair=LuaRuntime(unpack_returned_tuples=True)
+repair.globals().H=repair.table()
+for name in ('History','Providers'):
+    repair.execute((root/'GrinPrices'/(name+'.lua')).read_bytes(),'GrinPrices',repair.globals().H)
+repair.execute('''
+local m,b={},{}
+GrinPricesDB={markets={test=m,other=b},intervalMinutes=5}
+local clock,combat,tick,redraw=100000,true,nil,0
+function time() return clock end
+function InCombatLockdown() return combat end
+function debugprofilestop() return 0 end
+C_Timer={NewTicker=function(_,run) assert(not tick); tick=run; return {Cancel=function() tick=nil end} end}
+local function refresh() redraw=redraw+1 end
+local function finish()
+    for i=1,100 do if not tick then return end; clock=clock+1; tick() end
+    error('cleanup did not stop')
+end
+local cold=0
+C_AuctionHouse={MakeItemKey=function(id) return {itemID=id} end,
+    GetItemKeyInfo=function(key)
+        if key.itemID==10 then return nil end
+        if key.itemID==11 then return {} end
+        if key.itemID==12 then error('unavailable') end
+        if key.itemID==13 then cold=cold+1; if cold==1 then return end end
+        if key.itemID==14 then return {isCommodity='secret'} end
+        return {isCommodity=key.itemID==9}
+    end}
+function issecretvalue(value) return value=='secret' end
+local function history()
+    return {data='90000:18000:11111:TSM;93000:19000:11222:Auctionator;96000:91:11250:Observed;99000:163:11337:Observed;',
+        last=99000,origins='90000L3000L3000L3000L',source='Observed',preferred='Auctionator',
+        tsmLow=16893,atrLow=19000,liveAt=99000,liveLow=163,liveMarket=11337,rechecked=true}
+end
+for i=1,18 do m[i]=history() end
+for i=100,500 do m[i]={data='100:10:2:TSM;'} end
+local variant='v:1:-42'
+m[variant]=history()
+b[1]=history(); b[1].atrLow=170
+m[2].origins='90000L3000L3000I3000I'
+m[3].origins='90000L3000L'
+m[4].origins='90000I3000I3000L3000L'
+m[5].data=m[5].data:gsub('93000:19000','93000:175')
+m[6].data=m[6].data:gsub('96000:91','96000:19000') -- single ambiguous low
+m[7].data=m[7].data:gsub('96000:91','96000:19000'):gsub('99000:163','99000:18800')
+m[8].data=m[8].data:gsub(':11337:', '::'):gsub(':11250:', '::')
+m[15].data=m[15].data:gsub('96000:91','98800:19000')
+m[15].origins='90000L3000L5800L200L' -- abrupt fall with two earlier provider readings
+m[16].data=m[16].data:gsub('96000:91','96000:3001'):gsub('99000:163','99000:3101')
+local original=history()
+H.StartGroupedRepair(refresh)
+local state=GrinPricesDB.groupedRepair
+tick(); assert(state.count==0 and not state.done and redraw==0)
+-- A fresh result during the repair must survive, even if it looks just as low.
+H.SamplePrices(m,17,clock,45)
+combat=false; tick(); assert(tick and not state.done)
+finish()
+assert(state.done and redraw==1 and cold==2 and state.count==9)
+local item=m[1]
+assert(not item.liveAt and not item.liveLow and not item.rechecked and not item.liveMarket)
+assert(item.origins==original.origins and item.atrLow==19000 and item.tsmLow==16893)
+assert(item.data=='90000:18000:11111:TSM;93000:19000:11222:Auctionator;96000::11250:Observed;99000::11337:Observed;')
+assert(not H.ShareablePoint(H.Points(item)[4]))
+assert(m[15].data:find('98800:19000:11250:Observed;99000::11337:Observed;',1,true))
+assert(m[17].liveLow==45 and m[17].liveAt==state.before)
+for _,id in ipairs({2,3,4,5,6,7,8,9,10,11,12,14,16,variant}) do assert(m[id].liveLow==163,id) end
+assert(m[variant].data==original.data and b[1].data==original.data)
+H.StartGroupedRepair(refresh); assert(not tick)
+assert(state.pending.test[10] and not state.pending.test[9])
+H.ConfirmGroupedItem('test',10); H.ConfirmGroupedItem('test',10)
+assert(state.count==11 and not m[10].liveLow)
+-- The former live guard cannot block the next provider observation.
+Auctionator={API={v1={GetAuctionPriceByItemID=function() return 19000 end}}}
+H.SamplePrices(m,13,clock+1)
+assert(m[13].data:find((clock+1)..':19000::Auctionator;',1,true))
+H.SamplePrices(m,10,clock+1,19500)
+m[18].origins='90000L3000L3000L3000I' -- foreign replacement
+H.UndoGroupedRepair()
+assert(state.restored==10 and not next(state.pending))
+for k,v in pairs(original) do assert(item[k]==v,k) end
+assert(m[10].liveLow==19500 and m[17].liveLow==45 and not m[13].liveAt)
+assert(m[18].data:find('99000::11337:Observed;',1,true))
+H.StartGroupedRepair(refresh); H.UndoGroupedRepair(); assert(not tick and state.restored==10)
+''')
+print('PASS: bounded grouped-price repair, provenance, commodity and cache checks, cutoff, guard release, undo and newer prices')
 # Compile every shipped Lua file without interacting with a game.
 compile_lua=lua.eval('function(s) return assert((loadstring or load)(s)) end')
 for path in (root/'GrinPrices').glob('*.lua'): compile_lua(path.read_text(encoding='utf-8'))

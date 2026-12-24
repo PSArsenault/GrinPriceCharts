@@ -2,6 +2,20 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.12
+
+**Changes since 0.9.11**
+
+- Fixed **AH low** and **Saved low** for grouped listings such as Wizard Oil. The chart now uses the listed unit buyout directly. Dividing it again by the quantity available made some prices appear far too low.
+- On first login after the update, GrinPriceCharts checks older local auction observations in small batches outside combat. It sets aside likely affected buyouts and keeps TSM market values, provider prices, imports and shared history. Older records lack the original quantities, so some ambiguous prices may remain.
+- Use `/gpc cleanup` to check progress. If an item needs auction details, opening its listings can finish the check. Use `/gpc cleanup undo` to restore surviving points for up to 90 days. Newer prices stay in place.
+
+**Price Sharing** remains experimental and off by default. Live two-player testing is pending.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+[Leave feedback on CurseForge](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [report a bug on GitHub](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). For price discrepancies, include the item, auction interface, displayed buyout and chart reading. Hide player names and keep logs, saved data and exports private.
+
 ## 0.9.11
 
 **Changes since 0.9.10**

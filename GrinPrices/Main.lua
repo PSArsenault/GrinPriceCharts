@@ -106,7 +106,7 @@ local function graphPoints(now,variant,item)
     return rows,high
 end
 local function sourceLabel(p)
-    if p.source=='Observed' then return 'Auction house' end
+    if p.source=='Observed' then return p.low and 'Auction house' or 'TSM Market' end
     return p.source or 'Unknown'
 end
 local function ageLabel(stamp)
@@ -510,7 +510,7 @@ local function create()
         -- A market-only update can sit on the same screen pixel as the
         -- last buyout. Keep that low's own age and origin in the tooltip.
         local quote=nearest
-        if not nearest.low and nearest.origin=='L' then
+        if not nearest.low and nearest.origin=='L' and nearest.source~='Observed' then
             for i=index-1,1,-1 do
                 if points[i].low then
                     if points[i].origin=='L' then quote=points[i] end
@@ -737,6 +737,7 @@ local function capture(key)
     local prices,low,levels=H.AuctionMinimum(rows,selected,level,key)
     local now=time()
     for id,n in pairs(prices) do
+        H.ConfirmGroupedItem(marketKey,id)
         saveListing(market,id,now,n)
         sessionLows[id]={low=n,level=levels[id],at=now}
     end
@@ -890,6 +891,9 @@ events:SetScript('OnEvent',function(_,event,name,success)
         C_Timer.After(20,collect)
         C_Timer.NewTicker(60,collect)
         H.StartDiscovery()
+        H.StartGroupedRepair(function()
+            if frame and frame:IsVisible() then draw() end
+        end)
         if TooltipDataProcessor and Enum.TooltipDataType and GameTooltip then
             TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,itemTooltip)
             GameTooltip:HookScript('OnHide',tooltipEnded)
@@ -1079,6 +1083,27 @@ SlashCmdList.GRINPRICES=function(text)
     text=text:match('^%s*(.-)%s*$')
     if text=='' then openGraph(); return end
     local lower=text:lower()
+    if lower=='cleanup' or lower=='cleanup undo' then
+        local state=GrinPricesDB.groupedRepair
+        local message='Checking old auction prices. This pauses during combat.'
+        if state and state.done then
+            if lower=='cleanup undo' and not state.restored and #state.entries>0 then
+                H.UndoGroupedRepair()
+                if frame and frame:IsVisible() then draw() end
+            end
+            if state.restored then
+                message='Restored '..state.restored..' of '..state.count..' old buyouts. Newer prices were kept.'
+            elseif state.count==0 then
+                message='Checked old auction prices. No matching outliers found.'
+            else
+                message='Set aside '..state.count..' suspect buyouts. Market values were kept.'
+                if #state.entries>0 then message=message..' Use /gpc cleanup undo to restore surviving points.' end
+            end
+            if next(state.pending) then message=message..' Some items still need auction result details.' end
+        end
+        print('|cffffcc55GrinPriceCharts:|r '..message)
+        return
+    end
     if lower=='settings' or lower=='options' then openSettings(); return end
     local command,args=text:match('^(%S+)%s*(.-)$')
     if command and command:lower()=='graph' then
