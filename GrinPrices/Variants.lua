@@ -50,7 +50,9 @@ function H.AuctionMinimum(rows,wanted,level,query)
         if usable(amount) and usable(quantity) and type(amount)=='number' and amount>0 and amount<math.huge
             and (quantity==nil or (type(quantity)=='number' and quantity>0)) then
             local key,rowLevel=resultKey(row,query)
-            local n=math.floor(amount/(quantity or 1))
+            -- Forever groups listings at a unit buyout. Quantity is the
+            -- number available at that price, even for non-commodities.
+            local n=math.floor(amount)
             if n>0 and key and (key~=wanted or not level or level==0 or rowLevel==level) then
                 if not result[key] or n<result[key] then result[key],levels[key]=n,rowLevel or 0 end
                 if key==wanted then low=result[key] end

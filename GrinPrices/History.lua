@@ -144,3 +144,190 @@ function H.Thin(points, limit)
     end
     return out
 end
+
+-- Before 0.9.12, grouped item results were divided by the quantity again.
+-- Old rows have neither quantity nor the kind of AH query. Quarantine only
+-- corroborated outliers, leaving the independent TSM market series in place.
+local function commodity(id)
+    local api=C_AuctionHouse
+    if not (api and api.MakeItemKey and api.GetItemKeyInfo) then return end
+    local key=api.MakeItemKey(id)
+    if (issecretvalue and issecretvalue(key)) or not key then return end
+    if canaccesstable and not canaccesstable(key) then return end
+    local info=api.GetItemKeyInfo(key)
+    if (issecretvalue and issecretvalue(info)) or not info then return end
+    if canaccesstable and not canaccesstable(info) then return end
+    if issecretvalue and issecretvalue(info.isCommodity) then return end
+    return info.isCommodity
+end
+
+local function suspicious(p,providers,item,before)
+    if p.origin~='L' or p.source~='Observed' or p.t>=before or not p.low or p.low<=0
+        or not p.value or p.value<p.low*5 then return end
+    -- A provider quoting a similar cheap price is evidence against the bug.
+    if (item.tsmLow and item.tsmLow<p.low*5) or (item.atrLow and item.atrLow<p.low*5) then return end
+    local count,minimum,divided=0,math.huge,false
+    for _,q in ipairs(providers) do
+        local elapsed=p.t-q.t
+        if elapsed < -H.DAY then break end
+        if elapsed<=H.DAY then
+            if q.low<p.low*5 then return end
+            minimum=math.min(minimum,q.low)
+            if elapsed>0 then count=count+1 end
+            -- For moderate drops, also require a nearby quote that
+            -- reproduces this low under the old integer division.
+            if math.floor(q.low/math.floor(q.low/p.low))==p.low then divided=true end
+        end
+    end
+    return count>=2 and (divided or math.min(minimum,p.value)>=p.low*10)
+end
+
+local function repairItem(state,key,id,item,confirmed)
+    if type(id)~='number' or type(item)~='table' or item.points or type(item.data)~='string'
+        or not item.data:find(':Observed;',1,true) then return end
+    -- Avoid decoding full histories for ordinary prices.
+    local candidate=false
+    for low,value in item.data:gmatch(':(%d+):(%d+):Observed;') do
+        if tonumber(value)>=tonumber(low)*5 then candidate=true; break end
+    end
+    if not candidate then return end
+    local points,rows,providers=H.Points(item),{},{}
+    local last=0
+    for _,p in ipairs(points) do
+        if p.t<=last then return end
+        last=p.t
+        if p.t<state.before and p.low and H.IsLocalProviderPoint(p) then
+            providers[#providers+1]=p
+        end
+    end
+    if #providers<2 then return end
+    local count,drop,previous=0,false
+    for _,p in ipairs(points) do
+        if suspicious(p,providers,item,state.before) then
+            count=count+1
+            rows[p.t]={low=p.low,value=p.value}
+            if previous and p.t-previous.t<=300 and previous.low>=p.low*5 then drop=true end
+        end
+        if p.origin=='L' and p.source=='Observed' and p.low then previous=p end
+    end
+    -- A single bargain is ambiguous without a preceding, much higher AH
+    -- observation minutes earlier. Never guess a replacement unit price.
+    if count==0 or (count==1 and not drop) then return end
+    -- A cold item cache isn't evidence of a grouped listing. Defer until
+    -- metadata arrives or an actual non-commodity result confirms the ID.
+    if not confirmed then
+        local ok,isCommodity=pcall(commodity,id)
+        if not ok or type(isCommodity)~='boolean' then
+            state.pending[key]=state.pending[key] or {}
+            state.pending[key][id]=true
+            return
+        end
+        if isCommodity then return end
+    end
+    local entry={market=key,id=id,rows=rows}
+    local changed=0
+    local data=item.data:gsub('(%d+):(%d+):(%d+):Observed;',function(t,low,value)
+        local row=rows[tonumber(t)]
+        if row and row.low==tonumber(low) and row.value==tonumber(value) then
+            changed=changed+1
+            return t..'::'..value..':Observed;'
+        end
+    end)
+    if changed~=count then return end
+    local live=rows[item.liveAt]
+    if live and live.low==item.liveLow then
+        entry.liveAt,entry.liveMarket,entry.rechecked=item.liveAt,item.liveMarket,item.rechecked
+        entry.last=item.last
+        item.liveAt,item.liveLow,item.liveMarket,item.rechecked=nil,nil,nil,nil
+    end
+    state.entries[#state.entries+1]=entry
+    state.count=state.count+count
+    item.data=data
+end
+
+function H.ConfirmGroupedItem(key,id)
+    local state=GrinPricesDB.groupedRepair
+    local pending=state and state.pending[key]
+    if not (pending and pending[id]) then return end
+    pending[id]=nil
+    if not next(pending) then state.pending[key]=nil end
+    repairItem(state,key,id,GrinPricesDB.markets[key][id],true)
+end
+
+-- The cutoff survives an interrupted login. New observations are always
+-- excluded, including ones made while this one-time pass is still running.
+function H.StartGroupedRepair(refresh)
+    local db=GrinPricesDB
+    local state=db.groupedRepair or {before=time(),count=0,entries={},pending={}}
+    db.groupedRepair=state
+    if state.done then
+        if time()-state.before>90*H.DAY then state.entries,state.pending={},{} end
+        return
+    end
+    state.pending={}
+    local keys,cursor,timer,retries,retryAt={}
+    for key,market in pairs(db.markets) do
+        if type(market)=='table' and next(market) then keys[#keys+1]=key end
+    end
+    if #keys==0 then state.done=true; return end
+    timer=C_Timer.NewTicker(.03,function()
+        if InCombatLockdown() then return end
+        if retryAt and time()<retryAt then return end
+        local start=debugprofilestop()
+        for _=1,128 do
+            local key=keys[#keys]
+            if not key then
+                if not retries and next(state.pending) then
+                    retries=state.pending
+                    state.pending={}
+                    retryAt=time()+2
+                    for retryKey in pairs(retries) do keys[#keys+1]=retryKey end
+                    return
+                end
+                timer:Cancel()
+                state.done=true
+                if state.count>0 then refresh() end
+                return
+            end
+            local market=db.markets[key]
+            local source=retries and retries[key] or market
+            if cursor and not source[cursor] then cursor=nil end
+            cursor=next(source,cursor)
+            if cursor then repairItem(state,key,cursor,market[cursor])
+            else keys[#keys]=nil end
+            if debugprofilestop()-start>=.75 then break end
+        end
+    end)
+end
+
+function H.UndoGroupedRepair()
+    local db=GrinPricesDB
+    local state=db.groupedRepair
+    if not state or not state.done or state.restored then return end
+    local restored=0
+    for _,entry in ipairs(state.entries) do
+        local market=db.markets[entry.market]
+        local item=market and market[entry.id]
+        if item and item.data then
+            local rows={}
+            for _,p in ipairs(H.Points(item)) do
+                local row=entry.rows[p.t]
+                if row and p.origin=='L' and p.source=='Observed' and not p.low and p.value==row.value then
+                    rows[p.t]=row
+                end
+            end
+            item.data=item.data:gsub('(%d+)::(%d+):Observed;',function(t,value)
+                local row=rows[tonumber(t)]
+                if row and row.value==tonumber(value) then
+                    restored=restored+1
+                    return t..':'..row.low..':'..value..':Observed;'
+                end
+            end)
+            if rows[entry.liveAt] and item.last==entry.last and not item.liveAt then
+                item.liveAt,item.liveLow=entry.liveAt,rows[entry.liveAt].low
+                item.liveMarket,item.rechecked=entry.liveMarket,entry.rechecked
+            end
+        end
+    end
+    state.restored,state.entries,state.pending=restored,{},{}
+end

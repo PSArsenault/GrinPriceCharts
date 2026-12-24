@@ -147,6 +147,15 @@ l.execute('''
 local event=frames[#frames].scripts.OnEvent
 auctionEvent=event
 event(nil,'ADDON_LOADED','GrinPrices'); event(nil,'PLAYER_LOGIN'); event(nil,'AUCTION_HOUSE_SHOW')
+do
+    local savedPrint,message=print
+    print=function(s) message=s end
+    SlashCmdList.GRINPRICES('cleanup')
+    assert(message:find('No matching outliers',1,true))
+    SlashCmdList.GRINPRICES('cleanup undo')
+    assert(GrinPricesDB.groupedRepair.done and not GrinPricesDB.groupedRepair.restored)
+    print=savedPrint
+end
 -- The first Sell selection may already have prices cached. Prepare before it.
 local _,_,_,_,inset=AuctionHouseFrame.ItemSellList:GetPoint(3)
 assert(inset==138)
