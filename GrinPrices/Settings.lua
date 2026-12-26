@@ -176,7 +176,7 @@ local function createTransferDialog(refresh,feedback)
 end
 
 local function createSettingsTabs(parent)
-    local sections={{'Collection',395,84},{'Graph',398,65},{'Shortcuts',166,86},
+    local sections={{'Collection',519,84},{'Graph',398,65},{'Shortcuts',192,86},
         {'Sync',428,112,'Price Sharing'},{'Backup',476,73}}
     local bar=CreateFrame('Frame',nil,parent)
     bar:SetPoint('TOPLEFT',16,-50)
@@ -293,13 +293,14 @@ function H.CreateSettings()
     end)
     H.RefreshSearchOption=function() smartCheck:SetChecked(GrinPricesDB.smartSearch~=false) end
     label(hover,'Start with any word. “Mage staff” and “magestaff” find the same items.\nTurn this off to use full names, item IDs or links.',14,-110)
-    local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,146)
+    local access=section(pages.Shortcuts,'OPEN FROM AN ITEM',0,172)
     local modifiers = {}
     for _, keys in ipairs({'Off','Ctrl','Shift','Alt','Ctrl+Shift','Ctrl+Alt','Shift+Alt','Ctrl+Shift+Alt'}) do
         modifiers[#modifiers+1] = {keys, keys}
     end
     choices(access, modifiers, H.ClickShortcut, function(keys) GrinPricesDB.clickShortcut = keys end)
     label(access,'Type /gpc for the graph or /gpc settings for this page.\nOr hold the selected keys and click an item in chat or your bags.',14,-102)
+    label(access,'With chat open, Shift-click the chart icon to insert the item link.',14,-141)
     local function peerChoice(card,key,title,y)
         local box=checkbox(card,title,y,function(value) H.SetPeerOption(key,value) end)
         refreshers[#refreshers+1]=function() box:SetChecked(H.PeerOption(key)) end
@@ -325,7 +326,11 @@ function H.CreateSettings()
         cleared:SetText('Peer history cleared.')
     end)
     pages.Sync:SetScript('OnHide',function() cleared:SetText('') end)
-    local statusCard=section(pages.Collection,'COLLECTION STATUS',-258,123)
+    local rulesets=section(pages.Collection,'OTHER RULESETS',-258,114)
+    local otherCheck=checkbox(rulesets,'Save prices for other rulesets',-30,H.SetOtherRulesets)
+    label(rulesets,'Each ruleset has its own history. Charts always show your current ruleset.',14,-60)
+    local otherState=label(rulesets,'',14,-78)
+    local statusCard=section(pages.Collection,'COLLECTION STATUS',-382,123)
     local state=label(statusCard,'',14,-34)
     local coverage=label(statusCard,'',14,-68)
     local function refreshCoverage()
@@ -340,7 +345,12 @@ function H.CreateSettings()
     end
     local function refreshStatus()
         state:SetText(H.SettingsStatus())
+        otherCheck:SetChecked(GrinPricesDB.collectOtherRulesets==true)
+        otherState:SetText(H.OtherRulesetsStatus())
         refreshCoverage()
+    end
+    function H.RefreshCollection()
+        if statusCard:IsVisible() then refreshStatus() end
     end
     tabs.Collection:HookScript('OnClick',refreshStatus)
     local function refresh()
@@ -355,6 +365,7 @@ function H.CreateSettings()
     button(defaults,'Restore defaults',14,-32,130,function()
         GrinPricesDB.peerOptions=nil
         H.PeerOptionsChanged()
+        H.SetOtherRulesets(false)
         H.SetProvider('Auto'); H.SetInterval(30); H.SetDefaultRange(1); GrinPricesDB.clickShortcut=nil
         H.SetAppearance('priceFormat','letters'); H.SetAppearance('showItemIcon',false)
         H.SetAppearance('previewBags',true)

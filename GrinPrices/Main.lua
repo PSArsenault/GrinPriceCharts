@@ -56,7 +56,8 @@ local function scope()
     for _, key in ipairs({'HardcoreRuleset','PvPRuleset','RPRuleset'}) do
         if e[key] == nil then return end
         local ok, v = pcall(C_GameRules.IsGameRuleActive, e[key])
-        v = ok and plain(v)
+        if not ok then return end
+        v = plain(v)
         if type(v) ~= 'boolean' then return end
         flags[key] = v
     end
@@ -64,7 +65,8 @@ local function scope()
         (flags.RPRuleset and (flags.PvPRuleset and 'RP PvP' or 'RP') or (flags.PvPRuleset and 'PvP' or 'Normal'))
     local faction, realm = plain(UnitFactionGroup('player')), plain(GetRealmName())
     local region = GetCurrentRegion and plain(GetCurrentRegion())
-    if not faction or not realm or not region then return end
+    if (faction~='Horde' and faction~='Alliance') or type(realm)~='string'
+        or type(region)~='number' or region<=0 then return end
     return table.concat({region, realm, rule, faction}, ' / ')
 end
 H.CurrentMarket=scope
@@ -75,7 +77,11 @@ local function marketName(key)
     return (GetCurrentRegionName and plain(GetCurrentRegionName()) or region)..' · '..rule..' · '..faction
 end
 local function resolveMarket()
-    marketKey = scope()
+    local active=scope()
+    if active~=marketKey then
+        sessionLows,listedLow,pending,queue,head={},nil,{},{},1
+        marketKey=active
+    end
     if not marketKey then market = nil; return end
     local db = GrinPricesDB.markets
     db[marketKey] = db[marketKey] or {}
@@ -106,6 +112,7 @@ local function graphPoints(now,variant,item)
     return rows,high
 end
 local function sourceLabel(p)
+    if p.source=='TSMAlt' then return 'TSM (background)' end
     if p.source=='Observed' then return p.low and 'Auction house' or 'TSM Market' end
     return p.source or 'Unknown'
 end
@@ -118,7 +125,7 @@ local function ageLabel(stamp)
 end
 local function seriesInfo(p,low)
     local direct=low and p.source=='Observed'
-    local name=low and sourceLabel(p) or 'TSM Market'
+    local name=low and sourceLabel(p) or (p.source=='TSMAlt' and 'TSM Market (background)' or 'TSM Market')
     local kind=direct and 'observed' or 'cache read'
     if p.origin~='L' then kind='recorded' end
     return name..' · '..kind..' '..ageLabel(p.t)
@@ -143,8 +150,50 @@ local function showIconTooltip(icon)
         GameTooltip:SetItemByID(selectedID)
     end
 end
+-- Only insert a complete link for the item on the chart. A search string
+-- can contain extra text and an AH sample can describe just the base item.
+local function chartLink(ref)
+    ref=plain(ref)
+    if type(ref)=='string' then
+        if H.Variant(ref)~=selected then return end
+        local full=ref:match('|c%x%x%x%x%x%x%x%x|Hitem:[^|%c]+|h%[[^|%c]+%]|h|r')
+            or ref:match('|cn[%w_]+:|Hitem:[^|%c]+|h%[[^|%c]+%]|h|r')
+            or ref:match('|Hitem:[^|%c]+|h%[[^|%c]+%]|h')
+        if full and H.Variant(full)==selected then return full end
+        ref=ref:match('^(item:[%d:%-]+)$')
+    end
+    if not ref or not (C_Item and C_Item.GetItemInfo) then return end
+    local _,link=C_Item.GetItemInfo(ref)
+    link=plain(link)
+    if type(link)=='string' and link:find('|Hitem:',1,true) and H.Variant(link)==selected then return link end
+end
+local function linkIconToChat(icon,button)
+    if button~='LeftButton' or not IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown()
+        or not icon:IsVisible() or preview or not selectedID or icon.item~=selected then return end
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and plain(C_ChatInfo.InChatMessagingLockdown())~=false then return end
+    local getChat=(ChatFrameUtil and ChatFrameUtil.GetActiveWindow) or ChatEdit_GetActiveWindow
+    local box=getChat and plain(getChat())
+    if not box or plain(box:IsForbidden())~=false or not plain(box:IsVisible()) or not plain(box:HasFocus()) then return end
+    local key=selectedKey
+    if key and (not itemKeyOK(key) or key.itemID~=selectedID
+        or ((key.itemSuffix or 0)~=0 and resultID(key)~=selected)) then return end
+    local link=chartLink(selectedLink)
+    local specific=key and ((key.itemSuffix or 0)~=0 or (key.itemLevel or 0)~=0)
+    if not link and specific and C_AuctionHouse and C_AuctionHouse.GetItemKeySampleLink then
+        link=chartLink(C_AuctionHouse.GetItemKeySampleLink(key))
+    end
+    if not link and not specific and selected==selectedID then link=chartLink(selectedID) end
+    -- General modified-click handlers can start an AH search or reopen the
+    -- chart. Write to this focused draft only, never on a later callback.
+    if link then
+        box:Insert(link)
+    elseif UIErrorsFrame then
+        UIErrorsFrame:AddMessage('Item link unavailable. Try Shift-clicking again in a moment.',1,.82,0)
+    end
+end
 local function draw()
     if not frame then return end
+    resolveMarket()
     local item=preview and preview.key or selected
     if not item then
         points={}
@@ -253,10 +302,11 @@ local function draw()
                 local x = (p.t-chartStart)/(chartEnd-chartStart)*W
                 local y = (p[series[1]]-floorValue)/(ceilValue-floorValue)*HEIGHT
                 local peer=p.origin=='P'
+                local provider=p.source=='TSMAlt' and 'TSM' or p.source
                 marker(series,x,y,peer and 4 or 3,peer and .6 or 1)
                 -- Do not draw a continuous line across more than 24 hours of missing observations.
                 if previous and p.t-previous.t <= H.DAY and
-                    (series[1]=='value' or previous.source==p.source or previous.source=='Observed' or p.source=='Observed') then
+                    (series[1]=='value' or previous.source==provider or previous.source=='Observed' or provider=='Observed') then
                     if peer or previous.peer then
                         -- One dot per six horizontal pixels bounds the texture pool.
                         local steps=math.floor((x-previous.x)/6)
@@ -272,7 +322,7 @@ local function draw()
                         line:SetEndPoint('BOTTOMLEFT',plot,x,y); line:Show()
                     end
                 end
-                previous = {x=x,y=y,t=p.t,source=p.source,peer=peer}
+                previous = {x=x,y=y,t=p.t,source=provider,peer=peer}
             end
         end
     end
@@ -290,7 +340,7 @@ function H.PeerOptionsChanged()
 end
 local function saveListing(destination,id,at,low)
     pending[id]=nil
-    if type(id)=='number' then
+    if type(id)=='number' and H.CacheMatches(marketKey) then
         H.SamplePrices(destination,id,at,low)
     else
         H.Record(destination,id,at,low,nil,'Observed')
@@ -300,6 +350,7 @@ local function flushListing(id)
     local row=pending[id]
     if row then
         pending[id]=nil
+        if row.market~=market then return end
         local item=row.market[id]
         if not item or not item.last or item.last<=row.at then saveListing(row.market,id,row.at,row.low) end
     end
@@ -308,33 +359,55 @@ local function sample()
     if not selected then return end
     resolveMarket()
     flushListing(selected)
-    if market and type(selected)=='number' then
+    if market and H.CacheMatches(marketKey) and type(selected)=='number' then
         H.SamplePrices(market,selected,time(),nil,ahOpen and listedLow)
     end
     draw()
 end
--- Read cached provider prices only. Never sends an auction-house query.
+local function restartCollection()
+    if collector then collector:Cancel() end
+    collecting,collector,nextScan=false,nil,0
+end
+-- Both markets share the original time and work budgets. A background
+-- sample uses one slot and never changes the selected market or graph.
 local function collect()
     if collecting or time()<nextScan then return end
     resolveMarket()
-    if not market or not (H.ProviderAvailable('TSM') or H.ProviderAvailable('Auctionator')) then return end
+    if not market or not H.CacheMatches(marketKey) or not (H.ProviderAvailable('TSM') or H.ProviderAvailable('Auctionator')) then return end
     collecting=true
     local destination, index, count = market, 1, 0
+    local active,alternate=marketKey,H.AlternateMarket(marketKey)
+    local extraCount,extraID=0,nil
     collector=C_Timer.NewTicker(.1,function()
         if InCombatLockdown() then return end
+        if scope()~=active or GrinPricesDB.markets[active]~=destination then
+            restartCollection()
+            resolveMarket()
+            if frame and frame:IsShown() then draw() end
+            return
+        end
+        if alternate and alternate~=H.AlternateMarket(active) then alternate,extraID=nil,nil end
         local started=debugprofilestop()
         for _=1,10 do
-            local id=H.Catalog[index]
-            if not id then
-                collector:Cancel(); collector=nil; collecting=false; nextScan=time()+H.Interval()
-                GrinPricesDB.lastScan={market=marketKey,at=time(),priced=count,total=#H.Catalog}
+            local id=extraID or H.Catalog[index]
+            if extraID then
+                if H.SampleAlternate(alternate,id,time()) then extraCount=extraCount+1 end
+                extraID=nil
+            elseif not id then
+                restartCollection()
+                nextScan=time()+H.Interval()
+                GrinPricesDB.lastScan={market=active,at=time(),priced=count,total=#H.Catalog,
+                    alternate=alternate,alternatePriced=alternate and extraCount or nil}
+                if H.RefreshCollection then H.RefreshCollection() end
                 if frame and frame:IsShown() then draw() end
                 return
+            else
+                flushListing(id)
+                if H.SamplePrices(destination,id,time(),nil,ahOpen and selected==id and listedLow) then count=count+1
+                elseif destination[id] and destination[id].last<time()-90*H.DAY then destination[id]=nil end
+                if alternate then extraID=id end
+                index=index+1
             end
-            flushListing(id)
-            if H.SamplePrices(destination,id,time(),nil,ahOpen and selected==id and listedLow) then count=count+1
-            elseif destination[id] and destination[id].last<time()-90*H.DAY then destination[id]=nil end
-            index=index+1
             if debugprofilestop()-started>=2 then break end
         end
     end)
@@ -434,10 +507,12 @@ local function create()
     local close = CreateFrame('Button',nil,frame,'UIPanelCloseButton'); close:SetPoint('TOPRIGHT',-3,-3)
     close:SetScript('OnClick',function() if H.Detached then saveWindow() end; suppressed=true; frame:Hide(); H.RestoreDock() end)
     heading=label(frame,'GameFontHighlight',130,-8); heading:SetWidth(190); heading:SetJustifyH('LEFT')
-    itemIcon=CreateFrame('Frame',nil,frame); itemIcon:SetSize(16,16)
+    itemIcon=CreateFrame('Button',nil,frame); itemIcon:SetSize(16,16)
     itemIcon:SetPoint('TOPLEFT',130,-6); itemIcon:Hide()
     itemIcon.texture=itemIcon:CreateTexture(nil,'ARTWORK'); itemIcon.texture:SetAllPoints()
-    itemIcon:SetMouseMotionEnabled(true); itemIcon:SetMouseClickEnabled(false)
+    itemIcon:SetMouseMotionEnabled(true); itemIcon:SetMouseClickEnabled(true)
+    itemIcon:RegisterForClicks('LeftButtonUp')
+    itemIcon:SetScript('OnClick',linkIconToChat)
     itemIcon:SetScript('OnEnter',function(self)
         -- The bag tooltip can linger one frame after the pointer leaves a slot.
         clearPreview()
@@ -661,6 +736,7 @@ end
 -- supersedes any older pending work for that item.
 local function drainBrowse()
     if InCombatLockdown() then return end
+    resolveMarket()
     local start=debugprofilestop()
     for _=1,10 do
         local id=queue[head]
@@ -886,7 +962,7 @@ events:SetScript('OnEvent',function(_,event,name,success)
         GrinPricesDB.version=2
         days=GrinPricesDB.defaultDays or 1
     elseif event=='PLAYER_LOGIN' then
-        resolveMarket(); hooks()
+        resolveMarket(); H.BindAlternate(marketKey); hooks()
         if H.CreateSettings then H.CreateSettings() end
         C_Timer.After(20,collect)
         C_Timer.NewTicker(60,collect)
@@ -956,12 +1032,32 @@ SLASH_GRINPRICES5='/grinpricegraph'
 SLASH_GRINPRICES6='/gpc'
 function H.SetProvider(name)
     if name~='Auto' and name~='TSM' and name~='Auctionator' then return end
-    GrinPricesDB.priceProvider=name; nextScan=0
+    GrinPricesDB.priceProvider=name; restartCollection()
+    if H.RefreshCollection then H.RefreshCollection() end
     if frame and frame:IsShown() then sample() end
+end
+function H.SetOtherRulesets(enabled)
+    GrinPricesDB.collectOtherRulesets=enabled==true
+    restartCollection()
+    if H.RefreshCollection then H.RefreshCollection() end
+end
+function H.OtherRulesetsStatus()
+    if GrinPricesDB.collectOtherRulesets~=true then
+        return 'TSM can supply one additional ruleset for your faction.'
+    end
+    local active=scope()
+    local key,info=H.AlternateMarket(active)
+    if not key then return info end
+    local scan=GrinPricesDB.lastScan
+    if scan and scan.market==active and scan.alternate==key and scan.alternatePriced then
+        if scan.alternatePriced==0 then return info..' - no cached TSM prices found.' end
+        return info..' - '..scan.alternatePriced..' items priced in the last collection.'
+    end
+    return info..' - waiting for the first collection.'
 end
 function H.SetInterval(minutes)
     if minutes~=5 and minutes~=15 and minutes~=30 and minutes~=60 then return end
-    GrinPricesDB.intervalMinutes=minutes; nextScan=0
+    GrinPricesDB.intervalMinutes=minutes; restartCollection()
 end
 function H.SetDefaultRange(value)
     if value~=1 and value~=7 and value~=30 and value~=90 then return end
@@ -991,7 +1087,7 @@ function H.ApplyImportedSettings()
     if search then search:Refresh() end
     if H.RefreshSearchOption then H.RefreshSearchOption() end
     days=GrinPricesDB.defaultDays
-    nextScan=0
+    restartCollection()
     if frame and frame:IsShown() then
         if H.Detached then floatWindow() end
         draw()
@@ -1000,7 +1096,7 @@ end
 function H.SettingsStatus()
     local scan=GrinPricesDB.lastScan
     if collecting then return 'Collecting cached prices (pauses during combat).' end
-    if scan then return ('Last collection: %s\n%d items with prices out of %d.'):format(date('%b %d %H:%M',scan.at),scan.priced,scan.total) end
+    if scan and scan.market==scope() then return ('Last collection: %s\n%d items with prices out of %d.'):format(date('%b %d %H:%M',scan.at),scan.priced,scan.total) end
     return 'Waiting for the first collection of cached prices.'
 end
 openManualItem=function(id,link,displayName)
@@ -1128,7 +1224,8 @@ SlashCmdList.GRINPRICES=function(text)
         print('|cffffcc55GrinPriceCharts:|r Market: '..marketName(scope()))
         local scan=GrinPricesDB.lastScan
         print('|cffffcc55GrinPriceCharts:|r '..#H.Catalog..' catalog items; '..(collecting and 'collecting (pauses in combat)' or 'idle'))
-        if scan then print('Last sweep: '..scan.priced..' items with prices / '..scan.total..' at '..date('%b %d %H:%M',scan.at)..' — '..marketName(scan.market)) end
+        if scan and scan.market==scope() then print('Last sweep: '..scan.priced..' items with prices / '..scan.total..' at '..date('%b %d %H:%M',scan.at)..' — '..marketName(scan.market)) end
+        if GrinPricesDB.collectOtherRulesets==true then print('Other rulesets: '..H.OtherRulesetsStatus()) end
         return
     end
     lookupItem(text)

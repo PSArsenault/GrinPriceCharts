@@ -5,7 +5,7 @@ Local auction price history graphs for WoW Forever, using auction results and pr
 ## Features
 
 - Graphs alongside Blizzard, TSM and Auctionator auction windows.
-- Enable **Show item icon beside its name** under **Graph**, then hover over the icon to see the WoW item tooltip in any chart.
+- Enable **Show item icon beside its name** under **Graph**. Hover over the icon for the item tooltip. With chat open, **Shift-click the icon** to insert the item link at the cursor. Press Enter when you're ready to send it. This works independently of your shortcut for opening charts.
 - On Blizzard's **Sell** tab, the compact chart sits under the price list on the right, clear of **Create Auction**. **Expand** moves the chart below the auction house. The space stays reserved when you expand, detach or hide the chart. If the list already has rows before setup or another addon has changed its layout, the chart can appear below the window.
 - Type `/gpc` anywhere to open a movable chart with item search. Hover over a bag item to preview saved prices on any open chart. Move away to restore the selected item or the empty search view. Turn this off under **Graph → Preview bag items on hover**.
 - In Auctionator, open an item in **Shopping** or select a bag item in **Selling**. The graph fits below the item details or active price list. **Expand** moves it below the auction house and **Detach** lets you move and resize it. In split view or when space is tight, it opens below the auction house.
@@ -13,6 +13,7 @@ Local auction price history graphs for WoW Forever, using auction results and pr
 - 24-hour, 7-day, 30-day and 90-day views; labeled axes starting at zero with 5% headroom above the highest price.
 - Configurable 5, 15, 30 or 60-minute snapshots. Older observations become hourly, then daily, with bounded storage.
 - Live auction results take priority. Choose Auto, TSM or Auctionator for cached prices. Hover over a point to see its source and age.
+- Optionally collect one other ruleset from TSM while you play. Charts always use your current ruleset.
 - Separate observations for random-stat variants encountered in auction search results.
 - Settings for coin icons or g/s/c letters, optional item icons, default range and click shortcut.
 
@@ -54,6 +55,20 @@ Learned names stay on this account across characters using the same game languag
 
 The addon records observations while logged in. It never downloads online history or automates auction scans, purchases or posting. One observation appears as a dot. A line needs two points. Background collection pauses in combat.
 
+## Keeping another ruleset up to date
+
+GrinPriceCharts already keeps separate histories for each market you visit. To save prices for a second ruleset while you play, enable **Save prices for other rulesets**. This account-wide setting starts off.
+
+1. Type `/tsm` to open TradeSkillMaster. Click **Settings**, then **General Settings** at the top of the left sidebar. Under **General Options**, look to the right of **Destroy value source**, just above **Profiles**. In **AuctionDB data alternate realm**, choose another ruleset in your region for the same faction. For example, choose **Normal-Horde** while playing on **PvP-Horde**.
+2. Type `/reload` to load TSM's alternate prices.
+3. Open `/gpc settings` → **Collection**, select **Auto** or **TSM**, and check **Save prices for other rulesets**. Check the selected market and the last count here or with `/gpc status`.
+
+To collect in both directions, choose **PvP-Horde** in TSM when playing on **Normal-Horde** and reload there too. You can turn off background collection for other rulesets without deleting either history.
+
+TSM supplies one alternate cache per session. GrinPriceCharts reads the name from TSM's realm preference because its price API does not return a market name. If the selection changes, is unrecognized or has no prices, GrinPriceCharts skips those readings. Auctionator and live auctions contribute only to the active market. The timestamp is when the addon checked the cache. A shorter interval cannot make TSM refresh its data.
+
+The chart and bag previews always show the character's current market. When you log into the other ruleset, its earlier background prices are labeled **TSM (background)**. These points are included in your private history backup and excluded from automatic sharing, party offers and share codes.
+
 ## Price Sharing (Experimental)
 
 Price Sharing is optional. Live testing between two players is still pending.
@@ -80,7 +95,7 @@ When WoW restricts party addon messages, or a large transfer would take too long
 
 ## Moving to another PC
 
-Open `/gringraph settings` and select **Backup**. On the old PC, choose **Export history** and press Ctrl+C. Save the entire string in a plain text file. On the new PC, choose **Import from string**, press Ctrl+V to paste and click **Merge history**. Transfer strings are compatible with 0.7.6. The Backup tab is available in 0.7.8.
+Open `/gpc settings` and select **Backup**. On the old PC, choose **Export history** and press Ctrl+C. Save the entire string in a plain text file. On the new PC, choose **Import from string**, press Ctrl+V to paste and click **Merge history**. Use release 0.9.14 or later on the destination PC for alternate ruleset prices or settings. The settings string includes the checkbox. Select the alternate market separately in TSM on the new PC.
 
 Keep **Export history** strings private. They include your local and imported observations across all markets and random-stat variants. Peer cache entries are excluded. On import, new points are marked **Imported** and cannot be shared onward. Each market stays separate. At the same item and timestamp the destination copy wins. The import keeps observations from the last 90 days and the newest 600 per item. Importing the same string twice keeps a single copy of each observation.
 

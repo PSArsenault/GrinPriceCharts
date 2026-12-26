@@ -212,3 +212,6 @@ assert(H.SearchItemNames('star wan')[1].id==4)
 ''')
 print('PASS: background collection without AH, combat pause, missing-price exclusion, new item discovery, repeat sweeps')
 print('PASS: daily deduplication, missing prices, market isolation, 10,000 items, 90-day retention, compact storage, migration, graph cap, Lua syntax')
+
+from test_rulesets import verify_ruleset_collection
+verify_ruleset_collection(lua)

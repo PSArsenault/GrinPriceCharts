@@ -2,6 +2,30 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.14
+
+**Changes since 0.9.12**
+
+**Link items from the chart.** Open chat and Shift-click the item icon beside the chart title to insert a link at the cursor. You choose when to send it. This works on docked and standalone charts, independently of your shortcut for opening graphs. To show the icon, open `/gpc settings` → **Graph** → **Show item icon beside its name**. If the exact random-stat variant is unavailable, the addon leaves your draft untouched.
+
+**Keep a second ruleset’s history up to date.** The optional **Save prices for other rulesets** setting records prices from one additional TSM cache while you play. It starts off. Charts and bag previews always show your current market.
+
+1. Type `/tsm` and open **Settings → General Settings → General Options**. Set **AuctionDB data alternate realm** to another ruleset for the same faction.
+2. Type `/reload`. In `/gpc settings` → **Collection**, select **Auto** or **TSM** and enable **Save prices for other rulesets**.
+3. Check **Collection** or `/gpc status` for the alternate market and its item count. Reload after changing TSM’s selection.
+
+If the addon cannot identify the current ruleset, it pauses collection. Live auction results and Auctionator prices stay in the active market. Private backups include alternate prices. Price Sharing, party offers and share codes exclude them. Turning off collection for other rulesets preserves their history.
+
+**Price Sharing** remains experimental and off by default. Live two-player testing is pending.
+
+Thanks to [BetterBags - Forever](https://www.curseforge.com/wow/addons/betterbags-forever) and [WoWSims Forever](https://github.com/wowsims/forever) for the English item names.
+
+[Leave feedback on CurseForge](https://www.curseforge.com/wow/addons/grinpricecharts/comments) or [report a bug on GitHub](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose). Include your addon version, ruleset and steps to reproduce. Hide player names and keep saved data and exports private.
+
+## 0.9.13 (local testing)
+
+Introduced optional collection for one additional TSM market. The first public release with this feature is 0.9.14.
+
 ## 0.9.12
 
 **Changes since 0.9.11**
