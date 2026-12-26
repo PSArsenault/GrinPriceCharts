@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-24",
-  "version": "0.9.12",
-  "archive": "GrinPriceCharts-0.9.12.zip",
-  "package_sha256": "7921e159d7571b4107eab80c95ddefc7b3e70baf11e379e5b6f53799ddd00b77",
+  "date": "2026-12-26",
+  "version": "0.9.14",
+  "archive": "GrinPriceCharts-0.9.14.zip",
+  "package_sha256": "c7914052f1bc307cc5904a4b3e448eba89fd48069dc94428b0f1afcb3356dbdd",
   "review_record": "RELEASING.md",
-  "tests": "All 21 offline groups passed on the extracted release in Lua 5.1 and 5.4, including grouped unit buyouts, deferred item classification, combat pauses, history integrity, provider and sharing boundaries, undo, and preservation of newer observations. A separate interrupted cleanup simulation passed on both runtimes. Live two-player Price Sharing testing remains pending.",
+  "tests": "All 24 offline groups passed on the extracted stable ZIP in Lua 5.1 and 5.4. Coverage includes active and alternate market isolation, unavailable or changed caches, combat pauses, privacy, backups, focused Shift-click insertion and exact variants. The runtime matches the installed local build except for the manifest version. Live two-player Price Sharing testing remains pending.",
   "unresolved_findings": []
 }

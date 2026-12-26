@@ -29,12 +29,15 @@ function H.ExportPreferences()
     -- Keep default exports compatible with older GPGS1 readers.
     if db.previewBags==false then fields[#fields+1]='bags=0' end
     if db.smartSearch==false then fields[#fields+1]='smart=0' end
+    if db.collectOtherRulesets==true then fields[#fields+1]='rulesets=1' end
     return table.concat(fields, ':')
 end
 function H.ImportPreferences(text)
     check(#text <= 512, 'Expected a short GrinPriceCharts settings string.')
     local fields = {}
     for value in (trim(text)..':'):gmatch('(.-):') do fields[#fields+1] = value end
+    local otherRulesets=fields[#fields]=='rulesets=1'
+    if otherRulesets then table.remove(fields) end
     local smartSearch=fields[#fields]~='smart=0'
     if not smartSearch then table.remove(fields) end
     local previewBags=fields[#fields]~='bags=0'
@@ -61,6 +64,7 @@ function H.ImportPreferences(text)
     db.showItemIcon, db.clickShortcut, db.window = prefs.showItemIcon=='1', prefs.clickShortcut, window
     db.previewBags=previewBags
     db.smartSearch=smartSearch
+    db.collectOtherRulesets=otherRulesets
     H.ApplyImportedSettings()
     return 'Settings imported.'
 end
@@ -194,7 +198,7 @@ local function itemKey(s)
     return ('v:%d:%d'):format(base,suffix)
 end
 
-local sources={TSM=true,Auctionator=true,Observed=true}
+local sources={TSM=true,TSMAlt=true,Auctionator=true,Observed=true}
 local function mergeItem(existing, data, now, variant, received)
     local points, seen = {}, {}
     local function keep(p)
@@ -235,7 +239,7 @@ local function mergeItem(existing, data, now, variant, received)
     if existing then
         merged.tsmLow,merged.atrLow,merged.preferred=existing.tsmLow,existing.atrLow,existing.preferred
         merged.liveAt,merged.liveLow,merged.liveMarket=existing.liveAt,existing.liveLow,existing.liveMarket
-        merged.rechecked=existing.rechecked
+        merged.rechecked,merged.altLow=existing.rechecked,existing.altLow
     end
     return merged
 end

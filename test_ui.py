@@ -419,5 +419,8 @@ print("PASS: opt-in graph requests, labeled peer dots, variant isolation and pee
 from test_itemtooltip import verify_item_tooltip
 verify_item_tooltip(l)
 
+from test_rulesets import verify_ruleset_ui
+verify_ruleset_ui(l)
+
 from test_sharing import verify_sharing
 verify_sharing(LuaRuntime)
