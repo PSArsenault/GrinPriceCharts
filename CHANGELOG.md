@@ -2,6 +2,18 @@
 
 The early versions below were local development builds. Dates group the December 3–4, 2026 development session; no historical public releases are implied.
 
+## 0.9.15
+
+**Follow price trends across missing days.** Faded dashes now connect the last price before a gap to the first one after it, even on the 90-day chart. Hover over the dashes to see how many full UTC days had no readings. Hover over either end to see the recorded price.
+
+- The blue saved low and gold market value track gaps separately. You can still see a recorded price for one when the other is missing.
+- Busy charts check every saved reading before choosing which points to draw. Consecutive days can stay connected even when readings are more than 24 hours apart.
+- Price Sharing keeps its dimmed markers and dotted lines. Dashes always mean missing days, including gaps between shared readings.
+
+This update leaves your price history and settings unchanged. It never saves estimates for missing days.
+
+[Report a problem on GitHub](https://github.com/PSArsenault/GrinPriceCharts/issues/new/choose) or [leave feedback on CurseForge](https://www.curseforge.com/wow/addons/grinpricecharts/comments). Include the item and time range. Hide player names and keep backups and saved data private.
+
 ## 0.9.14
 
 **Changes since 0.9.12**

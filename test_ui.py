@@ -71,7 +71,13 @@ function methods:ClearFocus()
 end
 function methods:CreateFontString() return CreateFrame('FontString',nil,self) end
 function methods:CreateTexture() return CreateFrame('Texture',nil,self) end
-function methods:CreateLine() return CreateFrame('Line',nil,self) end
+function methods:CreateLine(_,layer)
+ local line=CreateFrame('Line',nil,self)
+ line.layer=layer
+ return line
+end
+function methods:SetStartPoint(_,_,x,y) self.x1,self.y1=x,y end
+function methods:SetEndPoint(_,_,x,y) self.x2,self.y2=x,y end
 setmetatable(methods,{__index=function() return function() end end})
 function CreateFrame(kind,name,parent,template)
  local f=setmetatable({kind=kind,parent=parent,points={},children={},scripts={}}, {__index=methods})
@@ -415,6 +421,9 @@ H.ReadPrices=prices
 H.RequestPeerSync=nil
 """)
 print("PASS: opt-in graph requests, labeled peer dots, variant isolation and peer-free private backup")
+
+from test_graphgaps import verify_graph_gaps
+verify_graph_gaps(l)
 
 from test_itemtooltip import verify_item_tooltip
 verify_item_tooltip(l)

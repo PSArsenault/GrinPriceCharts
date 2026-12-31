@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-26",
-  "version": "0.9.14",
-  "archive": "GrinPriceCharts-0.9.14.zip",
-  "package_sha256": "c7914052f1bc307cc5904a4b3e448eba89fd48069dc94428b0f1afcb3356dbdd",
+  "date": "2026-12-31",
+  "version": "0.9.15",
+  "archive": "GrinPriceCharts-0.9.15.zip",
+  "package_sha256": "199fc02e160b82e0cb5a4b34a212e9ebafa3a51289dc40e6afdba1cd8fbbe8dd",
   "review_record": "RELEASING.md",
-  "tests": "All 24 offline groups passed on the extracted stable ZIP in Lua 5.1 and 5.4. Coverage includes active and alternate market isolation, unavailable or changed caches, combat pauses, privacy, backups, focused Shift-click insertion and exact variants. The runtime matches the installed local build except for the manifest version. Live two-player Price Sharing testing remains pending.",
+  "tests": "All 25 offline groups passed on the extracted stable ZIP in Lua 5.1 and 5.4. Tests cover daily compaction, long gaps, actual endpoint prices, independent series, dense charts, peer markers, privacy, backups and market isolation. All 17 files match the installed test build except for the manifest version. Live two-player Price Sharing testing remains pending.",
   "unresolved_findings": []
 }

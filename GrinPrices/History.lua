@@ -135,14 +135,49 @@ function H.Range(item, now, days, fallback)
     end
     return result, lo, hi
 end
--- Bound rendered UI objects independently of saved history size.
+-- Work on one price series at a time. Use the same UTC days as compaction:
+-- prices on adjacent dates may be almost 48 hours apart. Detect gaps before
+-- sampling and keep their exact endpoints so a busy day can't move a gap.
 function H.Thin(points, limit)
-    if #points <= limit then return points end
-    local out = {}
-    for i=0,limit-1 do
-        out[#out+1] = points[1+math.floor(i*(#points-1)/(limit-1))]
+    local gaps,keep={},{}
+    local previousDay
+    for i,p in ipairs(points) do
+        local day=math.floor(p.t/H.DAY)
+        if previousDay and day>previousDay+1 then
+            gaps[#gaps+1]={start=points[i-1].t,finish=p.t,days=day-previousDay-1}
+            keep[i-1],keep[i]=true,true
+        end
+        previousDay=day
     end
-    return out
+    if #points<=limit then return points,gaps end
+    keep[1],keep[#points]=true,true
+    local fixed=0
+    for _ in pairs(keep) do fixed=fixed+1 end
+    -- Retain a representative of each shared run. Otherwise a lone peer
+    -- reading could disappear between two solid local strokes.
+    for i=2,#points-1 do
+        if fixed>=limit then break end
+        if not keep[i] and points[i].origin=='P' and points[i-1].origin~='P' then
+            keep[i]=true
+            fixed=fixed+1
+        end
+    end
+    -- Even alternating missing days over 90 days fit in the 180-point cap.
+    -- Spread the remaining slots evenly among unpinned observations.
+    local available,budget=#points-fixed,limit-fixed
+    local carry,out=math.floor(available/2),{}
+    for i,p in ipairs(points) do
+        if keep[i] then
+            out[#out+1]=p
+        else
+            carry=carry+budget
+            if carry>=available then
+                out[#out+1]=p
+                carry=carry-available
+            end
+        end
+    end
+    return out,gaps
 end
 
 -- Before 0.9.12, grouped item results were divided by the quantity again.
