@@ -55,6 +55,8 @@ Learned names stay on this account across characters using the same game languag
 
 The addon records observations while logged in. It never downloads online history or automates auction scans, purchases or posting. One observation appears as a dot. A line needs two points. Background collection pauses in combat.
 
+**Faded dashes** connect readings across missing days, including long gaps. Hover over the dashes to see how many full UTC dates had no reading. The blue saved low and gold market value are checked separately. Hover over either endpoint for its recorded price. The chart never fills in missing prices or saves estimates for those days.
+
 ## Keeping another ruleset up to date
 
 GrinPriceCharts already keeps separate histories for each market you visit. To save prices for a second ruleset while you play, enable **Save prices for other rulesets**. This account-wide setting starts off.
@@ -79,7 +81,7 @@ When a base-item chart opens or switches items, Price Sharing can look for missi
 
 Other players can see which character sent an addon message. If you use Battle.net **Appear Offline** and want to keep your presence private, leave **Share price data** off.
 
-Peer prices appear as dimmed dots with dotted connections. Hover to see **Price Sharing** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and turning off **Share price data** hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
+Peer prices appear as dimmed dots with dotted connections. Faded dashes still mark missing days between readings. Hover over a shared point to see **Price Sharing** and the reported provider. Your own and imported prices always take priority for the same hour. The separate cache holds up to 128 items across markets. **Clear peer history** removes it, and turning off **Share price data** hides it. A checksum detects damage during transmission. It cannot prove what a sender originally observed.
 
 Automatic replies, party offers and share codes include only base-item prices that GrinPriceCharts read locally from TSM or Auctionator. Direct auction observations, imported prices, data from peers, observations with unknown origin and random-stat variants are excluded. A local reading can reflect an older price in the provider's cache.
 

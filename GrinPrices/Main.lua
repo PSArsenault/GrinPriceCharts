@@ -14,6 +14,7 @@ local pending,queue,head,worker={},{},1
 local standalone, previousDetached
 local days, strokes, dots = 1, {}, {}
 local points, chartStart, chartEnd = {}, 0, 1
+local gapsBySeries = {}
 local collecting, collector, nextScan = false, nil, 0
 local learn=H.LearnItem
 local W, HEIGHT = 300, 180
@@ -194,9 +195,11 @@ end
 local function draw()
     if not frame then return end
     resolveMarket()
+    gapsBySeries.low,gapsBySeries.value=nil,nil
     local item=preview and preview.key or selected
     if not item then
         points={}
+        hideTooltip(plot)
         plot:Hide(); itemIcon:Hide(); heading:SetText(''); detail:SetText('')
         marketLabel:SetText(marketName(marketKey))
         prompt:SetText(GrinPricesDB.previewBags==false and 'Search for an item' or 'Search for an item or hover over your bags')
@@ -257,6 +260,7 @@ local function draw()
     detail:SetText('Hover for details')
     local listing=not preview and listedLow and ('|cff8beba6AH low: |r'..money(listedLow)..'   ') or ''
     if #points == 0 then
+        hideTooltip(plot)
         local history=market and market[item]
         local note=history and 'No saved prices in this range.' or (variant and 'No saved prices for this variant yet.' or 'No saved prices yet.')
         if history and history.liveLow and history.liveAt and now-history.liveAt<90*H.DAY then
@@ -290,40 +294,53 @@ local function draw()
         dot:SetSize(size,size)
         dot:ClearAllPoints(); dot:SetPoint('CENTER',plot,'BOTTOMLEFT',x,y); dot:Show()
     end
+    local function stroke(series,x1,y1,x2,y2,alpha)
+        lineN=lineN+1
+        local line=strokes[lineN] or plot:CreateLine(nil,'ARTWORK')
+        strokes[lineN]=line
+        line:SetThickness(2); line:SetColorTexture(series[2],series[3],series[4],alpha)
+        line:SetStartPoint('BOTTOMLEFT',plot,x1,y1)
+        line:SetEndPoint('BOTTOMLEFT',plot,x2,y2); line:Show()
+    end
     for _, series in ipairs({{'low', .4,.8,1}, {'value',1,.8,.33}}) do
-        local previous
+        local key=series[1]
         local samples={}
         for _,p in ipairs(points) do
-            if p[series[1]] then samples[#samples+1]=p end
+            if p[key] then samples[#samples+1]=p end
         end
-        local visible=H.Thin(samples,180)
+        local visible,gaps=H.Thin(samples,180)
+        if #samples>0 then gapsBySeries[key]=gaps end
+        local previous,px,py,prevProvider
+        local gapIndex=1
         for _, p in ipairs(visible) do
-            if p[series[1]] then
-                local x = (p.t-chartStart)/(chartEnd-chartStart)*W
-                local y = (p[series[1]]-floorValue)/(ceilValue-floorValue)*HEIGHT
-                local peer=p.origin=='P'
-                local provider=p.source=='TSMAlt' and 'TSM' or p.source
-                marker(series,x,y,peer and 4 or 3,peer and .6 or 1)
-                -- Do not draw a continuous line across more than 24 hours of missing observations.
-                if previous and p.t-previous.t <= H.DAY and
-                    (series[1]=='value' or previous.source==provider or previous.source=='Observed' or provider=='Observed') then
-                    if peer or previous.peer then
-                        -- One dot per six horizontal pixels bounds the texture pool.
-                        local steps=math.floor((x-previous.x)/6)
-                        for i=1,steps-1 do
-                            local f=i/steps
-                            marker(series,previous.x+(x-previous.x)*f,previous.y+(y-previous.y)*f,2,.55)
-                        end
-                    else
-                        lineN = lineN+1
-                        local line = strokes[lineN] or plot:CreateLine(nil,'ARTWORK'); strokes[lineN] = line
-                        line:SetThickness(2); line:SetColorTexture(series[2],series[3],series[4],1)
-                        line:SetStartPoint('BOTTOMLEFT',plot,previous.x,previous.y)
-                        line:SetEndPoint('BOTTOMLEFT',plot,x,y); line:Show()
-                    end
+            local x=(p.t-chartStart)/(chartEnd-chartStart)*W
+            local y=(p[key]-floorValue)/(ceilValue-floorValue)*HEIGHT
+            local peer=p.origin=='P'
+            local provider=p.source=='TSMAlt' and 'TSM' or p.source
+            marker(series,x,y,peer and 4 or 3,peer and .6 or 1)
+            local gap=gaps[gapIndex]
+            if previous and gap and gap.finish==p.t then
+                -- Spend strokes by screen width, never by missing sample count.
+                -- Peer endpoints keep their dim markers on either side of a gap.
+                local dx,dy=x-px,y-py
+                local count=math.max(2,math.floor(dx/11+.5))
+                for i=0,count-1 do
+                    local a,b=i/(count-.4),(i+.6)/(count-.4)
+                    stroke(series,px+dx*a,py+dy*a,px+dx*b,py+dy*b,.45)
                 end
-                previous = {x=x,y=y,t=p.t,source=provider,peer=peer}
+                gapIndex=gapIndex+1
+            elseif previous and (key=='value' or prevProvider==provider or prevProvider=='Observed' or provider=='Observed') then
+                if peer or previous.origin=='P' then
+                    local steps=math.floor((x-px)/6)
+                    for i=1,steps-1 do
+                        local f=i/steps
+                        marker(series,px+(x-px)*f,py+(y-py)*f,2,.55)
+                    end
+                else
+                    stroke(series,px,py,x,y,1)
+                end
             end
+            previous,px,py,prevProvider=p,x,y,provider
         end
     end
     if #points == 1 then detail:SetText('1 point; waiting for next sample') end
@@ -486,6 +503,21 @@ local function checkPreview()
         or plain(GameTooltip:GetOwner())~=preview.owner or plain(preview.owner:IsForbidden())~=false
         or not plain(preview.owner:IsMouseOver())) then clearPreview() end
 end
+-- Leave a little space to target a real endpoint, even in a narrow 90-day view.
+local function gapAt(gaps,stamp)
+    if not gaps then return end
+    for _,gap in ipairs(gaps) do
+        if stamp<=gap.start then return end
+        if stamp<gap.finish then
+            local margin=math.min(2*(chartEnd-chartStart)/W,(gap.finish-gap.start)*.2)
+            if stamp>gap.start+margin and stamp<gap.finish-margin then return gap end
+            return
+        end
+    end
+end
+local function gapText(label,daysMissing)
+    return 'No '..label..' recorded for '..daysMissing..(daysMissing==1 and ' day.' or ' days.')
+end
 local function create()
     if frame then return end
     frame = CreateFrame('Frame','GrinPricesFrame',UIParent,'BackdropTemplate')
@@ -569,12 +601,23 @@ local function create()
             elapsedPreview=elapsedPreview+elapsed
             if elapsedPreview>=.12 then elapsedPreview=0; checkPreview() end
         end
-        if not self:IsMouseOver() or #points==0 then return end
+        if not self:IsMouseOver() or #points==0 or plain(GameTooltip:IsForbidden())~=false then return end
         elapsedTip=elapsedTip+elapsed
         if elapsedTip<.04 then return end
         elapsedTip=0
         local x=GetCursorPosition(); local position=(x/self:GetEffectiveScale()-self:GetLeft())/W
         local stamp=chartStart+position*(chartEnd-chartStart)
+        local lowGap=gapAt(gapsBySeries.low,stamp)
+        local valueGap=gapAt(gapsBySeries.value,stamp)
+        local gap=lowGap or valueGap
+        GameTooltip:SetOwner(self,'ANCHOR_TOPLEFT')
+        if gap and (not gapsBySeries.low or not gapsBySeries.value or
+            (lowGap and valueGap and lowGap.start==valueGap.start and lowGap.finish==valueGap.finish)) then
+            GameTooltip:AddLine(gapText('price data',gap.days))
+            GameTooltip:AddLine(marketName(marketKey),.8,.8,.8)
+            GameTooltip:Show()
+            return
+        end
         local index,distance=1,math.huge
         for i,p in ipairs(points) do
             local delta=math.abs(p.t-stamp)
@@ -585,7 +628,7 @@ local function create()
         -- A market-only update can sit on the same screen pixel as the
         -- last buyout. Keep that low's own age and origin in the tooltip.
         local quote=nearest
-        if not nearest.low and nearest.origin=='L' and nearest.source~='Observed' then
+        if not lowGap and not nearest.low and nearest.origin=='L' and nearest.source~='Observed' then
             for i=index-1,1,-1 do
                 if points[i].low then
                     if points[i].origin=='L' then quote=points[i] end
@@ -593,21 +636,29 @@ local function create()
                 end
             end
         end
-        GameTooltip:SetOwner(self,'ANCHOR_TOPLEFT'); GameTooltip:AddLine(date('%b %d %H:%M',nearest.t))
+        local hasLow=quote.low and not lowGap
+        local hasMarket=nearest.value and not valueGap
+        if hasLow or hasMarket then GameTooltip:AddLine(date('%b %d %H:%M',nearest.t)) end
         GameTooltip:AddLine(marketName(marketKey),.8,.8,.8)
-        if quote.low then
+        if lowGap then
+            GameTooltip:AddLine(gapText('saved low',lowGap.days),.4,.8,1)
+        elseif hasLow then
             GameTooltip:AddLine('Saved low: '..money(quote.low),.4,.8,1)
             GameTooltip:AddLine(seriesInfo(quote,true),.8,.8,.8)
         end
-        if nearest.value then
+        if valueGap then
+            GameTooltip:AddLine(gapText('market value',valueGap.days),1,.8,.33)
+        elseif hasMarket then
             GameTooltip:AddLine('Market value: '..money(nearest.value),1,.8,.33)
             GameTooltip:AddLine(seriesInfo(nearest,false),.8,.8,.8)
         end
-        GameTooltip:AddLine(H.OriginLabel(nearest),.8,.8,.8)
-        if nearest.origin=='L' and (nearest.source~='Observed' or nearest.value) then
-            GameTooltip:AddLine('Exact cache update time unavailable.',.75,.75,.75)
+        if hasLow or hasMarket then
+            GameTooltip:AddLine(H.OriginLabel(nearest),.8,.8,.8)
+            if nearest.origin=='L' and (nearest.source~='Observed' or hasMarket) then
+                GameTooltip:AddLine('Exact cache update time unavailable.',.75,.75,.75)
+            end
+            if nearest.origin=='P' then GameTooltip:AddLine('Source reported by a peer.',.75,.75,.75) end
         end
-        if nearest.origin=='P' then GameTooltip:AddLine('Source reported by a peer.',.75,.75,.75) end
         GameTooltip:Show()
     end)
     plot:SetScript('OnLeave',hideTooltip)
